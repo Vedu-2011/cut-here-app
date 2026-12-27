@@ -11,7 +11,8 @@ export function siteFrom(text: string | undefined): string {
 
 /** Tells search engines which address is the real one for this page. `file` is index.html, method.html and so on. */
 export function withAddress(html: string, file: string, site: string): string {
-  if (!site) return html;
+  // The page for testers asks not to be listed, so it gets no address either.
+  if (!site || html.includes('content="noindex')) return html;
   const at = site + file.replace(/^\/?/, "/").replace(/index\.html$/, "").replace(/\.html$/, "");
   return html.replace("</title>\n", `</title>\n    <link rel="canonical" href="${at}" />\n    <meta property="og:url" content="${at}" />\n`);
 }

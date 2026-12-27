@@ -11,7 +11,7 @@ import { Limit, network } from "../src/feedback/limit.ts";
 import { DAY_MOST, save } from "../src/feedback/slots.ts";
 import type { Slots } from "../src/feedback/slots.ts";
 import { forSearch, siteFrom, withAddress } from "../src/address.ts";
-import feedback from "../functions/feedback.ts";
+import feedback, { config } from "../functions/feedback.ts";
 import { keepFlagged } from "../src/flag.ts";
 import { fileSlots } from "../tools/file-slots.ts";
 
@@ -190,6 +190,22 @@ test("a request that breaks off halfway gives a quiet 503 and saves nothing", as
   expect(slots.all.size).toBe(0);
 });
 
+test("deleting answers never blocks new ones and never opens room past the cap", async () => {
+  const slots = memory();
+  const one = { answer: "no", version: 1 } as const;
+  for (let i = 0; i < 40; i++) await save(slots, "2026-12-28", one);
+  for (let i = 1; i <= 35; i++) slots.all.delete(`2026-12-28/${String(i).padStart(4, "0")}`);
+  expect(await save(slots, "2026-12-28", one)).toBe("saved");
+  expect(slots.all.has("2026-12-28/0041")).toBe(true);
+  slots.all.set("2026-12-28/0300", "{}");
+  slots.all.delete("2026-12-28/0041");
+  expect(await save(slots, "2026-12-28", one)).toBe("full");
+});
+
+test("Netlify is told to count too, and only for this one route", () => {
+  expect(config).toEqual({ path: "/api/feedback", rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] } });
+});
+
 describe("the note", () => {
   test("is cut to 200 letters on the server too", () => {
     expect([...readSent({ ...YES, note: "é".repeat(500) })!.note!]).toHaveLength(200);
@@ -320,6 +336,7 @@ describe("the site's address", () => {
     const site = siteFrom("https://cut-here.example/");
     expect(withAddress(page, "/index.html", site)).toContain('rel="canonical" href="https://cut-here.example/"');
     expect(withAddress(page, "/method.html", site)).toContain('rel="canonical" href="https://cut-here.example/method"');
+    expect(withAddress(`${page}<meta name="robots" content="noindex" />`, "/test.html", site)).not.toContain("canonical");
     const files = forSearch(site);
     expect(files["robots.txt"]).toContain("Sitemap: https://cut-here.example/sitemap.xml");
     expect(files["sitemap.xml"]!.match(/<loc>.*?<\/loc>/g)).toEqual(["/", "/method", "/privacy"].map((p) => `<loc>https://cut-here.example${p}</loc>`));

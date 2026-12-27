@@ -7,6 +7,8 @@
  *   add --notes                                 also writes what people wrote to feedback-notes.csv (not in git, for my eyes only)
  *
  * To delete a note somebody asks about, look up its place in that file, then: netlify blobs:delete did-this-help <place>
+ * For a note from a preview the store is did-this-help-previews: the same place can be in both, and is somebody else's there.
+ * Then delete feedback-notes.csv too, or make it again, so the note is really gone.
  */
 import { existsSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";

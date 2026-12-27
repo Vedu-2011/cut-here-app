@@ -3,7 +3,7 @@ import { createHmac, randomBytes } from "node:crypto";
 /**
  * How often one connection may answer in a day. It lives in this server's memory only: never written down, never logged.
  * The address itself isn't kept, only a scrambled form of it, and the key for that is made up anew each day.
- * All of it is dropped at midnight UTC, by a timer, so it never lasts longer than the day it belongs to.
+ * All of it is dropped at midnight UTC, by a timer. A server that is asleep then drops it as soon as it wakes, before anything else.
  */
 export class Limit {
   private key = randomBytes(32);
@@ -42,7 +42,7 @@ export class Limit {
   }
 
   /** A new day: forget everything. */
-  private turn(now: Date) {
+  turn(now: Date) {
     const day = now.toISOString().slice(0, 10);
     if (day === this.day) return;
     this.forget();

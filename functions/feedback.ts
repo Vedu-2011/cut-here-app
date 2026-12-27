@@ -8,7 +8,7 @@ import { Limit } from "../src/feedback/limit.ts";
 export const config = {
   path: "/api/feedback",
   // Netlify counts this one itself, in front of all copies of the function. src/feedback/limit.ts counts the day, in each copy.
-  rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip", "domain"] },
+  rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };
 
 const limit = new Limit();

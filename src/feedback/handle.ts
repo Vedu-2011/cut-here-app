@@ -27,6 +27,7 @@ export async function handle(request: Request, around: Around): Promise<Response
 }
 
 async function take(request: Request, { address, limit, slots, now }: Around): Promise<Response> {
+  limit.turn(now());
   if (request.method !== "POST") return say(405, { allow: "POST" });
   if (request.headers.get("origin") !== new URL(request.url).origin) return say(403);
   if ((request.headers.get("sec-fetch-site") ?? "same-origin") !== "same-origin") return say(403);
