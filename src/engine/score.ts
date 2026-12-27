@@ -29,9 +29,8 @@ export function score(tree: Tree, sun: ReadonlyMap<number, number> = light(tree)
   return { share30: spots ? lit30 / spots : 0, share20: spots ? lit20 / spots : 0, lit30, lit20, spots };
 }
 
-/** Chance that a well lit piece on flat wood carries fruit. Wood that points straight up carries a quarter of that. */
-const FRUIT_ON_FLAT = 0.4;
-const FRUIT_ON_UPRIGHT = 0.1;
+/** Chance that a well lit piece carries fruit: on flat wood, and on wood that points straight up. */
+export const FRUIT = { onFlat: 0.4, onUpright: 0.1 };
 
 /**
  * Pieces that carry fruit: 2 or 3 years old, at least 30% of full sun, and more often on flat wood than on upright wood.
@@ -42,7 +41,7 @@ export function fruit(tree: Tree, sun: ReadonlyMap<number, number> = light(tree)
   for (const n of tree.nodes) {
     if (!isYoungWood(tree, n) || woodAge(tree, n) < 2 || (sun.get(n.id) ?? 0) < GOOD_LIGHT) continue;
     const upright = Math.max(0, n.direction[1]);
-    const chance = FRUIT_ON_FLAT + (FRUIT_ON_UPRIGHT - FRUIT_ON_FLAT) * upright;
+    const chance = FRUIT.onFlat + (FRUIT.onUpright - FRUIT.onFlat) * upright;
     // -id, so this luck is never the same draw as the luck the buds get.
     if (randomFor(tree.seed, tree.year, -n.id)() < chance) ids.push(n.id);
   }

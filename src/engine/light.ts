@@ -37,10 +37,10 @@ function skyWays(rays: number): Vec3[] {
   });
 }
 
-/** What lies over each square of the flat picture: `items[start[s]]` up to `items[start[s + 1]]`. */
+/** What lies over square s of the flat picture: `items[start[s]]` up to `items[start[s + 1]]`. */
 class Picture {
-  private start = new Int32Array(1);
-  private items = new Int32Array(1);
+  start = new Int32Array(1);
+  items = new Int32Array(1);
   private box = new Int32Array(0);
   private readonly wide: number;
   private readonly high: number;
@@ -76,9 +76,8 @@ class Picture {
     }
   }
 
-  at(x: number, y: number): Int32Array {
-    const s = Math.min(this.high - 1, Math.max(0, Math.floor(y))) * this.wide + Math.min(this.wide - 1, Math.max(0, Math.floor(x)));
-    return this.items.subarray(this.start[s]!, this.start[s + 1]!);
+  square(x: number, y: number): number {
+    return Math.min(this.high - 1, Math.max(0, Math.floor(y))) * this.wide + Math.min(this.wide - 1, Math.max(0, Math.floor(x)));
   }
 }
 
@@ -89,6 +88,7 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
   const bars = wood.length;
   const foot: Vec3[] = wood.map((n) => at.get(n.parent!)!);
   const run: Vec3[] = wood.map((n, i) => minus(n.position, foot[i]!));
+  const radius = Float64Array.from(wood, (n) => n.radius);
 
   // Balls of leaves, and whose they are.
   const balls: Vec3[] = [];
@@ -114,19 +114,20 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
     let limb = -1;
     let off: Vec3 = [0, 0, 0];
     for (let j = 0; j < bars; j++) {
-      const r = wood[j]!.radius;
-      if (j === me || (limb >= 0 && r <= wood[limb]!.radius)) continue;
-      const w = minus(p, foot[j]!);
-      const u = Math.min(1, Math.max(0, dot(w, run[j]!) / dot(run[j]!, run[j]!)));
-      const away = minus(w, [run[j]![0] * u, run[j]![1] * u, run[j]![2] * u]);
-      if (dot(away, away) >= r * r) continue;
+      const r = radius[j]!;
+      if (j === me || (limb >= 0 && r <= radius[limb]!)) continue;
+      const a = foot[j]!, d = run[j]!;
+      const wx = p[0] - a[0], wy = p[1] - a[1], wz = p[2] - a[2];
+      const u = Math.min(1, Math.max(0, (wx * d[0] + wy * d[1] + wz * d[2]) / (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])));
+      const x = wx - d[0] * u, y = wy - d[1] * u, z = wz - d[2] * u;
+      if (x * x + y * y + z * z >= r * r) continue;
       limb = j;
-      off = away;
+      off = [x, y, z];
     }
     if (limb < 0) return p;
     const far = size(off);
     const way = far > 1e-9 ? unit(off) : unit(cross(run[limb]!, Math.abs(run[limb]![1]) > 0.9 * size(run[limb]!) ? [1, 0, 0] : [0, 1, 0]));
-    return along(p, way, wood[limb]!.radius + BARK - far);
+    return along(p, way, radius[limb]! + BARK - far);
   }
 
   let reach = 0;
@@ -148,7 +149,7 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
     const side = unit(cross(way, way[1] < 0.9 ? [0, 1, 0] : [1, 0, 0]));
     const up = cross(way, side);
     for (let j = 0; j < bars; j++) {
-      const a = foot[j]!, d = run[j]!, r = wood[j]!.radius;
+      const a = foot[j]!, d = run[j]!, r = radius[j]!;
       const x = dot(a, side), y = dot(a, up), dx = dot(d, side), dy = dot(d, up);
       bar[j * 6] = x; bar[j * 6 + 1] = y; bar[j * 6 + 2] = dot(a, way);
       bar[j * 6 + 3] = dx; bar[j * 6 + 4] = dy; bar[j * 6 + 5] = dot(d, way);
@@ -173,11 +174,12 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
       const p = spotAt[s]!, me = spots[s]!;
       const x = dot(p, side), y = dot(p, up), z = dot(p, way);
       const sx = (x + reach) / SQUARE, sy = (y + reach) / SQUARE;
-      if (tree.walls.some((w) => hitsWall(p, way, w)) || behindWood(x, y, z, me, woodOver.at(sx, sy))) continue;
+      if (tree.walls.some((w) => hitsWall(p, way, w)) || behindWood(x, y, z, me, woodOver.square(sx, sy))) continue;
       let fade = 0;
-      const near = leavesOver.at(sx, sy);
-      for (let k = 0; k < near.length; k++) {
-        const j = near[k]!;
+      const { start, items } = leavesOver;
+      const square = leavesOver.square(sx, sy);
+      for (let k = start[square]!; k < start[square + 1]!; k++) {
+        const j = items[k]!;
         if (owner[j] === me) continue;
         const dx = ball[j * 3]! - x, dy = ball[j * 3 + 1]! - y;
         const h2 = r2 - dx * dx - dy * dy;
@@ -190,13 +192,14 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
   }
 
   /** Does the ray that starts at height z over the dot (x, y) touch one of these bars? */
-  function behindWood(x: number, y: number, z: number, me: number, over: Int32Array): boolean {
-    for (let k = 0; k < over.length; k++) {
-      const j = over[k]!;
+  function behindWood(x: number, y: number, z: number, me: number, square: number): boolean {
+    const { start, items } = woodOver;
+    for (let k = start[square]!; k < start[square + 1]!; k++) {
+      const j = items[k]!;
       if (j === me) continue;
       const wx = x - bar[j * 6]!, wy = y - bar[j * 6 + 1]!, wz = z - bar[j * 6 + 2]!;
       const dx = bar[j * 6 + 3]!, dy = bar[j * 6 + 4]!, dz = bar[j * 6 + 5]!;
-      const r = wood[j]!.radius;
+      const r = radius[j]!;
       let u = barLong[j]! > 1e-18 ? (wx * dx + wy * dy) / barLong[j]! : dz > 0 ? 1 : 0;
       u = u < 0 ? 0 : u > 1 ? 1 : u;
       const ex = wx - u * dx, ey = wy - u * dy;

@@ -20,8 +20,6 @@ export const RULES = {
   upright: 0.8,
   /** How hard a sleeping bud on older wood asks, next to 1 for a fresh one. */
   sleeping: 0.02,
-  /** The same, for the four buds nearest a heading cut made in older wood. */
-  sleepingAtCut: 0.3,
   /** Taking off more than this share of the live wood in one winter wakes sleeping buds: water sprouts. */
   tooMuch: 0.25,
   /** Share of sleeping buds that wake for each further 10% taken off, and how hard they ask. */
@@ -99,13 +97,12 @@ export function season(before: Tree, seed: Seed): Tree {
     const luck = 0.7 + 0.6 * random();
     const tip = nodes[end[i]!]!;
     const isCut = headed.has(tip.id);
-    const fade = pow(RULES.lessPerPiece, below[i]!);
     let ask: number;
     if (m < 0) ask = 1 + RULES.upright * n.direction[1];
     else if (woodAge(before, n) === 1) {
       const holds = !isCut && tip.alive && tip.bud !== "spent" && tip.bud !== "dead";
-      ask = fade * (holds ? 1 - RULES.tipHold * (0.75 + 0.25 * n.direction[1]) : 1 + RULES.upright * n.direction[1]);
-    } else ask = isCut && below[i]! <= 4 ? RULES.sleepingAtCut * fade : RULES.sleeping;
+      ask = pow(RULES.lessPerPiece, below[i]!) * (holds ? 1 - RULES.tipHold * (0.75 + 0.25 * n.direction[1]) : 1 + RULES.upright * n.direction[1]);
+    } else ask = RULES.sleeping;
     if (over > 0 && m >= 0 && woodAge(before, n) > 1 && random() < (over / 0.1) * RULES.sproutChance) {
       sprout[i] = 1;
       ask = RULES.sproutPull;
