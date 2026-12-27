@@ -27,9 +27,14 @@ export interface Moment {
   uncutScore: Score;
   wounds: Wound[];
   fallen: Fallen[];
+  /** How many summers have been grown since this tree was opened. */
+  summers: number;
   /** Only in summer. */
   story: Story | null;
 }
+
+/** After this many summers the page offers a new tree. Old trees get so big that a phone would have to wait. */
+export const MOST_SUMMERS = 5;
 
 export interface Score {
   /** Share of 1 to 3 year old wood that gets good light, 0 to 1. */
@@ -50,12 +55,12 @@ function look(engine: ViewEngine, tree: Tree, cut: number) {
 export function start(engine: ViewEngine, seed: number): Moment {
   const tree = engine.makeTree(seed);
   const seen = look(engine, tree, 0);
-  return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, wounds: [], fallen: [], story: null };
+  return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, wounds: [], fallen: [], summers: 0, story: null };
 }
 
 export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
   const tree = engine.cut(m.tree, [cut]);
-  const { light } = look(engine, tree, 0);
+  const light = engine.light(tree);
   const { byId, kids } = mapOf(m.tree);
   const n = byId.get(cut.node)!;
   const wound: Wound = cut.kind === "thin" ? { at: n.parent!, toward: n.direction, radius: n.radius } : { at: n.id, toward: null, radius: n.radius };
@@ -73,9 +78,12 @@ export function nextSummer(engine: ViewEngine, m: Moment): Moment {
   const uncutSeen = uncut === tree ? seen : look(engine, uncut, 0);
   // "If you had left it alone this winter" is the fair comparison for one winter's cuts.
   const alone = m.tree === m.winterStart ? tree : m.winterStart === m.uncut ? uncut : engine.grow(m.winterStart, 1);
-  const aloneLight = alone === tree ? seen.light : alone === uncut ? uncutSeen.light : engine.light(alone);
-  const story = tellStory({ tree, light: seen.light, lit: seen.score.lit, cut: m.score.cut, start: m.winterStart, alone, aloneLight });
-  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], story };
+  const aloneSeen = alone === tree ? seen : alone === uncut ? uncutSeen : look(engine, alone, 0);
+  const story = tellStory({
+    tree, light: seen.light, lit: seen.score.lit, fruit: seen.score.fruit, cut: m.score.cut, start: m.winterStart, later: m.summers > 0,
+    alone, aloneLight: aloneSeen.light, aloneLit: aloneSeen.score.lit, aloneFruit: aloneSeen.score.fruit,
+  });
+  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], summers: m.summers + 1, story };
 }
 
 /** The leaves drop and the next winter's cutting starts. Same wood. */

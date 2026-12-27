@@ -34,7 +34,9 @@ export function sizeOf(trees: readonly Tree[]): Size {
 }
 
 /** Puts a tree of this size into the free box, foot near the bottom, middle in the middle. */
-export function fit(free: Box, size: Size): Omit<Lens, "turn"> {
+export function fit(box: Box, size: Size): Omit<Lens, "turn"> {
+  // On a tiny or sideways screen there may be no room left. A small tree is better than one that is upside down.
+  const free = { ...box, width: Math.max(80, box.width), height: Math.max(80, box.height) };
   const foot = Math.min(34, free.height * 0.09);
   const tall = (free.height - foot - 6) / (size.height + 0.12);
   const wide = free.width / (size.reach * 1.9 + 0.1);

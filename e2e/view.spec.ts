@@ -171,6 +171,51 @@ test.describe("without a mouse or a finger", () => {
   });
 });
 
+test("the words on the tree cut too, and old wood never claims a light number", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await ready(page);
+  await tapABranch(page, false);
+  await page.locator(".tag.press", { hasText: "Remove" }).click();
+  await expect(page.locator("#say")).toContainText("You cut off");
+  await page.locator("#next").click();
+  await page.waitForTimeout(3000);
+  const box = (await page.locator("#stage").boundingBox())!;
+  for (let up = 40; up < 140; up += 12) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - up);
+    if ((await page.locator("#say").innerText()).startsWith("This is old wood")) return;
+  }
+  throw new Error("never hit the trunk");
+});
+
+test("without WebGL the list still works and no marks pile up", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto("/");
+  await ready(page);
+  await expect(page.locator("#live")).toContainText("can't draw the tree");
+  await expect(page.locator("#light")).toBeHidden();
+  await page.locator("#list-open").click();
+  await page.locator("#list li button").nth(2).click();
+  await expect(page.locator("#say")).toContainText("Take the whole branch off, or shorten it.");
+  await page.locator("#remove").click();
+  await page.locator("#next").click();
+  await expect(page.locator("#say")).toContainText("You took the whole branch off");
+  await expect(page.locator("#marks > *")).toHaveCount(0);
+});
+
+for (const [width, height] of [[568, 320], [667, 375], [427, 300], [320, 400]] as const) {
+  test(`every button can be reached at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await ready(page);
+    for (const id of ["#next", "#light", "#list-open", "#answer", "#undo", "#about-open", "#turn-left"]) {
+      await page.locator(id).scrollIntoViewIfNeeded();
+      await expect(page.locator(id)).toBeInViewport({ ratio: 0.95 });
+    }
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/small-${width}x${height}.png` });
+  });
+}
+
 test.describe("reduced motion", () => {
   test.use({ viewport: { width: 375, height: 812 }, contextOptions: { reducedMotion: "reduce" } });
 

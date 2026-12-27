@@ -77,6 +77,7 @@ export class TreeScene {
   private sharp = this.best;
   private using = this.best;
   private slow = 0;
+  private crawl = 0;
   private wasBusy = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -384,7 +385,9 @@ export class TreeScene {
     this.frames.push(gap);
     if (this.frames.length > 240) this.frames.shift();
     this.slow = gap > 21 ? this.slow + 1 : Math.max(0, this.slow - 1);
-    if (gap > 300) {
+    // One long gap is nothing: a new summer being worked out, or a glance at another tab.
+    this.crawl = gap > 300 ? this.crawl + 1 : 0;
+    if (this.crawl > 2) {
       // No graphics chip at work here. Stay rough for good, so taps still answer.
       this.best = this.sharp = 0.5;
     } else if (this.slow > 12 && this.sharp > 1) {

@@ -9,8 +9,4 @@ function openScene(): TreeScene | null {
   }
 }
 
-const scene = openScene();
-openPage(scene);
-if (!scene) {
-  document.getElementById("say")!.textContent = "Your browser can't draw the tree (WebGL is off). You can still pick a branch from the branch list.";
-}
+openPage(openScene());

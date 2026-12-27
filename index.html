@@ -44,14 +44,14 @@
       </div>
 
       <section id="panel" aria-label="Your tree">
-        <p id="say">Pruning lets light in. Take out what crowds the tree, then see what grows back.</p>
+        <p id="say">Pruning lets light in. Get good light to more of the tree, and keep as much fruit as you can.</p>
         <table id="score" aria-label="Score">
           <thead>
             <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Fruit</th><th scope="col">You cut off</th></tr>
           </thead>
           <tbody>
             <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="fruit"></td><td id="cut"></td></tr>
-            <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="fruit-uncut"></td><td>0%</td></tr>
+            <tr class="uncut"><th scope="row">Never cut</th><td id="lit-uncut"></td><td id="fruit-uncut"></td><td>0%</td></tr>
           </tbody>
         </table>
         <div class="stack">
@@ -59,7 +59,7 @@
             <button id="next" type="button" class="main">See next summer</button>
             <button id="light" type="button" aria-pressed="false">Light view</button>
             <button id="list-open" type="button">Branch list</button>
-            <button id="answer" type="button" disabled>Show me a good answer</button>
+            <button id="answer" type="button" disabled>Show me a good answer <small>not ready yet</small></button>
           </div>
           <div id="do-branch" inert>
             <button id="remove" type="button" class="cut"><span>Remove whole branch</span><small></small></button>
@@ -78,6 +78,7 @@
     <dialog id="about" aria-labelledby="about-title">
       <div class="top"><h2 id="about-title">About this tree</h2><button type="button" class="quiet" data-close>Close</button></div>
       <p>This is a practice tree grown by a computer. A real tree will not do exactly the same.</p>
+      <p>Drag to turn it. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets.</p>
       <p>Fruit here needs 30% of full sun. That comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season.</p>
       <p>Everything runs on your device. Nothing you do here is saved or sent.</p>

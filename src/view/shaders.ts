@@ -200,7 +200,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 
-/** Small balls: fruit, and the red ends where something was cut. */
+/** Small balls: fruit, and the pale ends where something was cut. */
 export const roundVertex = /* glsl */ `
 ${TURN}
 uniform float uPixel;
@@ -227,4 +227,4 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 export const fruitFragment = ROUND("1.0, 0.76, 0.16", "0.5");
-export const woundFragment = ROUND("0.86, 0.16, 0.24", "0.1");
+export const woundFragment = ROUND("0.98, 0.90, 0.76", "0.1");

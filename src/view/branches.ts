@@ -125,7 +125,8 @@ export function nameOf(tree: Tree, first: number | null, turn: number): string {
   const [x, y, z] = middle(tree, first).position;
   const right = x * Math.cos(turn) + z * Math.sin(turn);
   const near = z * Math.cos(turn) - x * Math.sin(turn);
+  // Sideways is easy to see and depth is not, so left and right win a close call.
   const height = y < top * 0.36 ? "Low" : y < top * 0.68 ? "Middle" : "High";
-  const side = Math.abs(right) >= Math.abs(near) ? (right < 0 ? "on the left" : "on the right") : near > 0 ? "at the front" : "at the back";
+  const side = Math.abs(right) >= Math.abs(near) * 0.6 ? (right < 0 ? "on the left" : "on the right") : near > 0 ? "at the front" : "at the back";
   return `${height} branch ${side}`;
 }

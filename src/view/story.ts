@@ -1,14 +1,14 @@
 import type { PastCut, Tree, TreeNode, Vec3 } from "../contract.ts";
 import { isYoungWood } from "../contract.ts";
 import { GOOD_LIGHT } from "./engine-port.ts";
-import { mapOf } from "./branches.ts";
+import { firstPiece, mapOf } from "./branches.ts";
 
 /** Turns what the engine did into one or two plain sentences and a few labels. Every "so" is measured, never assumed. */
 
 export interface Label {
   at: Vec3;
   text: string;
-  kind: "shoots" | "shade" | "light";
+  kind: "shoots" | "shade" | "light" | "plain";
 }
 
 export interface Story {
@@ -21,6 +21,7 @@ interface Facts {
   tree: Tree;
   light: Map<number, number>;
   lit: number;
+  fruit: number;
   /** Share cut off this winter. */
   cut: number;
   /** The tree before this winter's cuts. */
@@ -28,6 +29,10 @@ interface Facts {
   /** Next summer's tree if nothing had been cut this winter. */
   alone: Tree;
   aloneLight: Map<number, number>;
+  aloneLit: number;
+  aloneFruit: number;
+  /** true from the second winter on. Then "with no cuts" has to say which winter. */
+  later: boolean;
 }
 
 /** How far around a cut counts as "around it", in meters. */
@@ -49,11 +54,11 @@ function newSideShoots(tree: Tree): TreeNode[] {
   return tree.nodes.filter((n) => n.yearMade === tree.year && n.parent !== null && byId.get(n.parent)!.yearMade < tree.year);
 }
 
-/** New shoots that came out of the last few pieces below a shortened end. */
+/** New shoots that came out of the last few pieces below a shortened end. Stops where that branch begins. */
 export function shootsBelow(tree: Tree, at: number, pieces = 9): TreeNode[] {
   const { byId } = mapOf(tree);
   const below = new Set<number>();
-  for (let n = byId.get(at); n && below.size < pieces; n = n.parent === null ? undefined : byId.get(n.parent)) below.add(n.id);
+  for (let n = byId.get(at); n && below.size < pieces; n = n.axis === "side" || n.parent === null ? undefined : byId.get(n.parent)) below.add(n.id);
   return newSideShoots(tree).filter((n) => below.has(n.parent!));
 }
 
@@ -92,33 +97,51 @@ function shadiest(f: Facts): Vec3 | null {
   return best;
 }
 
-function oneCut(f: Facts, c: PastCut, at: TreeNode): string {
+const capital = (text: string) => text.replace(/^./, (a) => a.toUpperCase());
+
+/** What one cut did to the branch and to the light on the wood around it. Says nothing about light it couldn't measure. */
+function oneCut(f: Facts, c: PastCut): string {
+  const at = mapOf(f.tree).byId.get(c.at);
+  if (!at) return "What was left of that branch had died, and it fell off.";
   const around = lightAround(f, at.position);
   const change = around ? around.now - around.alone : 0;
   const numbers = around ? `${percent(around.alone)} to ${percent(around.now)} of full sun` : "";
+  const same = around ? " The light around it stayed about the same." : "";
   if (c.kind === "head") {
+    const what = firstPiece(f.tree, c.at) === null ? "the trunk" : "this branch";
     const grew = shootsBelow(f.tree, c.at).length;
-    const start = grew > 0 ? `You shortened this branch, so ${shoots(grew)} grew just below the cut` : "You shortened this branch, and nothing new grew below the cut";
-    if (change <= -CLEAR) return `${start} and shaded the wood around ${grew === 1 ? "it" : "them"}, from ${numbers}.`;
+    const start = grew > 0 ? `You shortened ${what}, so ${shoots(grew)} grew just below the cut` : `You shortened ${what}, and nothing new grew below the cut`;
+    if (change <= -CLEAR) return grew > 0 ? `${start} and shaded the wood around ${grew === 1 ? "it" : "them"}, from ${numbers}.` : `${start}. The wood around it got less light, from ${numbers}.`;
     if (change >= CLEAR) return `${start}. The wood around it still got more light, from ${numbers}.`;
-    return `${start}. The light around it stayed about the same.`;
+    return `${start}.${same}`;
   }
   if (change >= CLEAR) return `You took the whole branch off, so more light got in. The wood around that spot went from ${numbers}.`;
   if (change <= -CLEAR) return `You took the whole branch off, but new growth filled the gap. The wood around that spot went from ${numbers}.`;
-  return "You took the whole branch off. The light around that spot stayed about the same.";
+  return `You took the whole branch off.${same}`;
+}
+
+/** Fruit beside the same tree with no cuts last winter. */
+function fruitWords(f: Facts): string {
+  const change = f.fruit - f.aloneFruit;
+  const than = f.later ? "with no cuts last winter" : "with no cuts";
+  if (change === 0) return `it grew as much fruit as ${than}`;
+  return `it grew ${Math.abs(change)} ${change > 0 ? "more" : "fewer"} fruit than ${than}`;
 }
 
 export function tellStory(f: Facts): Story {
   const { byId } = mapOf(f.tree);
-  const cuts = f.tree.pastCuts
-    .filter((c) => c.year === f.tree.year - 1 && byId.has(c.at))
-    .map((c) => ({ c, at: byId.get(c.at)!, grew: c.kind === "head" ? shootsBelow(f.tree, c.at).length : 0 }));
+  const cuts = f.tree.pastCuts.filter((c) => c.year === f.tree.year - 1);
   const labels: Label[] = [];
-  for (const x of [...cuts].sort((a, b) => b.grew - a.grew).slice(0, 2)) {
-    if (x.grew > 0) labels.push({ at: x.at.position, text: shoots(x.grew).replace(/^./, (a) => a.toUpperCase()), kind: "shoots" });
+  const onTree = cuts.flatMap((c) => {
+    const at = byId.get(c.at);
+    return at ? [{ c, at, grew: c.kind === "head" ? shootsBelow(f.tree, c.at).length : 0 }] : [];
+  });
+  for (const x of onTree.sort((a, b) => b.grew - a.grew).slice(0, 2)) {
+    if (x.grew > 0) labels.push({ at: x.at.position, text: capital(shoots(x.grew)), kind: "shoots" });
     else if (x.c.kind === "thin") {
       const around = lightAround(f, x.at.position);
-      if (around && around.now - around.alone >= CLEAR) labels.push({ at: x.at.position, text: `Light here: ${percent(around.alone)} to ${percent(around.now)}`, kind: "light" });
+      // Yellow means "enough for fruit", so a spot that is still too dark gets a plain tag.
+      if (around && around.now - around.alone >= CLEAR) labels.push({ at: x.at.position, text: `Light here: ${percent(around.alone)} to ${percent(around.now)}`, kind: around.now >= GOOD_LIGHT ? "light" : "plain" });
     }
   }
   const dark = shadiest(f);
@@ -131,16 +154,15 @@ export function tellStory(f: Facts): Story {
       : `You left it alone. It put out ${shoots(grew)}, and light still reaches all of its fruit wood.`;
     return { text, labels };
   }
-  if (cuts.length === 1) return { text: oneCut(f, cuts[0]!.c, cuts[0]!.at), labels };
+  const lot = f.cut > 0.25 ? "That was a lot to cut in one winter. " : "";
+  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${capital(fruitWords(f))}.`, labels };
 
-  const young = f.alone.nodes.filter((n) => isYoungWood(f.alone, n));
-  const litAlone = young.filter((n) => (f.aloneLight.get(n.id) ?? 0) >= GOOD_LIGHT).length / (young.length || 1);
-  const change = f.lit - litAlone;
-  const heads = cuts.filter((x) => x.c.kind === "head");
-  const grew = heads.reduce((sum, x) => sum + x.grew, 0);
-  const first = Math.abs(change) < 0.01
-    ? `Your ${count(cuts.length)} cuts left the light about the same.`
-    : `Your ${count(cuts.length)} cuts let ${change > 0 ? "more" : "less"} light in: good light reaches ${percent(f.lit)} of the fruit wood. Left alone, it would be ${percent(litAlone)}.`;
-  const second = grew > 0 ? ` ${shoots(grew).replace(/^./, (a) => a.toUpperCase())} grew just below the ${heads.length === 1 ? "branch" : "branches"} you shortened.` : "";
-  return { text: first + second, labels };
+  const [lit, litAlone] = [percent(f.lit), percent(f.aloneLit)];
+  const joined = (f.lit - f.aloneLit) * (f.fruit - f.aloneFruit) < 0 && lit !== litAlone ? "but" : "and";
+  const reach = lit === litAlone ? `good light still reaches ${lit} of its fruit wood` : `good light reaches ${lit} of its fruit wood instead of ${litAlone}`;
+  // One shoot can sit below two cuts on the same branch, so count each shoot once.
+  const heads = onTree.filter((x) => x.c.kind === "head");
+  const grew = new Set(heads.flatMap((x) => shootsBelow(f.tree, x.c.at).map((n) => n.id))).size;
+  const more = grew > 0 ? ` ${capital(shoots(grew))} grew just below where you shortened.` : "";
+  return { text: `${lot}After your ${count(cuts.length)} cuts, ${reach}, ${joined} ${fruitWords(f)}.${more}`, labels };
 }

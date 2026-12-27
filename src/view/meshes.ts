@@ -243,9 +243,13 @@ export function roundMesh(rounds: readonly Round[]): InstancedBufferGeometry {
 
 export function fruitMesh(tree: Tree, fruit: readonly number[]): InstancedBufferGeometry {
   const { byId } = mapOf(tree);
+  const trunk = tree.nodes[0]!.radius;
   return roundMesh(fruit.map((id) => {
     const p = byId.get(id)!.position;
     const radius = 0.036 + 0.01 * scatter(id, 1);
-    return { at: [p[0], p[1] - radius * 1.4, p[2]], radius, time: 0.7 + 0.15 * scatter(id, 2) };
+    // Next to the trunk it hangs a little further out, so it never sits half inside the wood.
+    const from = Math.hypot(p[0], p[2]) || 1;
+    const out = 1 + Math.max(0, trunk + radius - from) / from;
+    return { at: [p[0] * out, p[1] - radius * 1.4, p[2] * out], radius, time: 0.7 + 0.15 * scatter(id, 2) };
   }));
 }

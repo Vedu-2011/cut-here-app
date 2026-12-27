@@ -1,7 +1,8 @@
 import type { Tree, Vec3 } from "../contract.ts";
+import { isYoungWood } from "../contract.ts";
 import { branches, firstPiece, mapOf, nameOf, shortenPoint, withAllBeyond, woodShare } from "./branches.ts";
 import { GOOD_LIGHT, engine } from "./engine-port.ts";
-import { backToWinter, makeCut, nextSummer, start } from "./game.ts";
+import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, start } from "./game.ts";
 import type { Moment } from "./game.ts";
 import { onScreen, pick } from "./lens.ts";
 import type { Lens } from "./lens.ts";
@@ -22,9 +23,11 @@ interface Picked {
 }
 
 /** A thing on the tree with a tag beside it. */
-interface Pin { at: Vec3; element: HTMLElement; tag: HTMLElement | null; along: Vec3 | null; width: number }
+interface Pin { at: Vec3; element: HTMLElement; tag: HTMLElement; along: Vec3 | null; width: number }
 
-const WELCOME = "Pruning lets light in. Take out what crowds the tree, then see what grows back.";
+const WELCOME = "Pruning lets light in. Get good light to more of the tree, and keep as much fruit as you can.";
+const NO_PICTURE = "Your browser can't draw the tree (WebGL is off). You can still pick a branch from the branch list.";
+const LIGHT_NOW = "Warm colors get more sun. This is the light with the leaves out right now. The score waits for next summer.";
 
 export function openPage(scene: TreeScene | null) {
   let now: Moment = start(engine, seedFrom(location.search));
@@ -55,8 +58,12 @@ export function openPage(scene: TreeScene | null) {
   }
 
   function winterWords(m: Moment): string {
-    if (m.score.cut <= 0) return m.tree.pastCuts.length ? "It's winter again. Cut more, or see what another summer does." : WELCOME;
-    if (m.score.cut > 0.25) return `You cut off ${amount(m.score.cut)} of the tree. That is a lot for one winter. Undo a cut, or see next summer.`;
+    if (m.score.cut <= 0) {
+      if (m.tree.pastCuts.some((c) => c.year === m.tree.year)) return "You took off dead wood. Cut more, or see next summer.";
+      if (m.summers) return "It's winter again. Cut more, or see what another summer does.";
+      return scene ? WELCOME : NO_PICTURE;
+    }
+    if (m.score.cut > 0.25) return `You cut off ${amount(m.score.cut)} of the tree. More than 25% is a lot for one winter. Undo a cut, or see next summer.`;
     return `You cut off ${amount(m.score.cut)} of the tree. Cut more, or see next summer.`;
   }
 
@@ -67,7 +74,8 @@ export function openPage(scene: TreeScene | null) {
     pins = [];
   }
 
-  function addPin(at: Vec3, kind: "cut" | "cut dashed" | "note", text: string, look = "", along: Vec3 | null = null) {
+  function addPin(at: Vec3, kind: "cut" | "cut dashed" | "note", text: string, look = "", along: Vec3 | null = null, press: (() => void) | null = null) {
+    if (!scene) return; // Without a picture there is nothing to point at.
     const element = document.createElement("div");
     element.className = kind === "note" ? "mark" : `mark ${kind}`;
     if (kind !== "note") element.append(document.createElement("b"));
@@ -80,6 +88,11 @@ export function openPage(scene: TreeScene | null) {
     const tag = document.createElement("div");
     tag.className = `tag ${look}`;
     tag.textContent = text;
+    if (press) {
+      // The same thing as the big button below, for people who tap the word on the tree.
+      tag.classList.add("press");
+      tag.onclick = press;
+    }
     marks.append(tag);
     pins.push({ at, element, tag, along, width: tag.offsetWidth });
   }
@@ -97,11 +110,12 @@ export function openPage(scene: TreeScene | null) {
         angle = Math.atan2(b.y - s.y, b.x - s.x) + Math.PI / 2;
       }
       p.element.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${angle}rad)`;
-      if (!p.tag) continue;
       const right = s.x + 26 + p.width < stage.right - 6;
       const x = Math.max(stage.left + 6, right ? s.x + 24 : s.x - 24 - p.width);
       let y = Math.max(stage.top + 34, Math.min(stage.bottom - 90, s.y - 13));
-      for (const t of taken) if (x < t.x + t.w + 4 && x + p.width + 4 > t.x && Math.abs(y - t.y) < 30) y = t.y + (y >= t.y ? 30 : -30);
+      const hits = () => taken.find((t) => x < t.x + t.w + 4 && x + p.width + 4 > t.x && Math.abs(y - t.y) < 31);
+      const way = (hits()?.y ?? 0) <= y ? 1 : -1;
+      for (let t = hits(), i = 0; t && i < 4; t = hits(), i++) y = t.y + 32 * way;
       taken.push({ x, y, w: p.width });
       p.tag.style.transform = `translate(${x}px, ${y}px)`;
     }
@@ -128,7 +142,7 @@ export function openPage(scene: TreeScene | null) {
     const summer = now.phase === "summer";
     $("line").textContent = summer ? "This is next summer." : "Tap a branch to cut it.";
     $("when").textContent = summer ? "This summer" : "Last summer";
-    button("next").textContent = summer ? "Cut again next winter" : "See next summer";
+    button("next").textContent = !summer ? "See next summer" : now.summers < MOST_SUMMERS ? "Cut again next winter" : "Start a new tree";
     button("undo").disabled = past.length === 0;
     button("list-open").disabled = summer;
     $("lit-uncut").textContent = percent(now.uncutScore.lit);
@@ -175,6 +189,10 @@ export function openPage(scene: TreeScene | null) {
     return first === null ? null : { first, tapped: on };
   }
 
+  /** Shares are of the tree as it stood when this winter began, so the numbers on the buttons add up to "You cut off". */
+  const share = (part: number) => amount(part * (1 - now.score.cut));
+  const size = (id: number, part: number) => (mapOf(now.tree).byId.get(id)!.alive || part > 0 ? `${share(part)} of the tree` : "dead wood");
+
   function select(next: Picked | null) {
     picked = next;
     clearPins();
@@ -190,16 +208,19 @@ export function openPage(scene: TreeScene | null) {
     if (first !== null) {
       const n = byId.get(first)!;
       const base = byId.get(n.parent!)!.position;
-      addPin(base.map((x, k) => x + (n.position[k]! - x) * 0.6) as Vec3, "cut", "Remove", "", n.direction);
+      addPin(base.map((x, k) => x + (n.position[k]! - x) * 0.6) as Vec3, "cut", "Remove", "", n.direction, () => cut("thin"));
     }
-    if (end !== null) addPin(byId.get(end)!.position, "cut dashed", "Shorten", "", byId.get(end)!.direction);
+    if (end !== null) addPin(byId.get(end)!.position, "cut dashed", "Shorten", "soft", byId.get(end)!.direction, () => cut("head"));
     const name = nameOf(now.tree, first, scene?.lens.turn ?? 0);
-    say(first === null ? "The trunk. You can shorten it, but not take it all." : `${name}. Cut it at the solid red line, or shorten it at the dashed one.`);
+    say(first === null ? "The trunk. You can shorten it, but not take it all."
+      : !scene ? `${name}. Take the whole branch off, or shorten it.`
+      : end === null ? `${name}. Cut it at the red line.`
+      : `${name}. Cut it at the solid red line, or shorten it at the dashed one.`);
     const [remove, shorten, bigger] = [button("remove"), button("shorten"), button("bigger")];
     remove.disabled = first === null;
-    remove.querySelector("small")!.textContent = first === null ? "Not the trunk" : `${amount(woodShare(now.tree, picked.whole))} of the tree`;
+    remove.querySelector("small")!.textContent = first === null ? "Not the trunk" : size(first, woodShare(now.tree, picked.whole));
     shorten.disabled = end === null;
-    shorten.querySelector("small")!.textContent = end === null ? "Too short for that" : `${amount(woodShare(now.tree, picked.beyond))} of the tree`;
+    shorten.querySelector("small")!.textContent = end === null ? "Too short for that" : size(end, woodShare(now.tree, picked.beyond));
     bigger.disabled = biggerThan(picked) === null;
     scene?.draw();
   }
@@ -226,9 +247,15 @@ export function openPage(scene: TreeScene | null) {
         for (const l of now.story!.labels) addPin(l.at, "note", l.text, l.kind);
         say(now.story!.text, false);
       } else {
-        const share = now.light.get(id) ?? 0;
-        addPin(mapOf(now.tree).byId.get(id)!.position, "note", `${percent(share)} of full sun`);
-        say(`This spot gets ${percent(share)} of full sun. ${share >= GOOD_LIGHT ? "That is enough for good fruit" : "That is too little for good fruit"}, which needs 30%.`);
+        const n = mapOf(now.tree).byId.get(id)!;
+        const sun = now.light.get(id);
+        if (!isYoungWood(now.tree, n) || sun === undefined) {
+          addPin(n.position, "note", n.alive ? "Old wood" : "Dead wood");
+          say(n.alive ? "This is old wood. Leaves and fruit grow on younger wood, so tap a leafy part to see its light." : "This wood is dead. No leaves and no fruit grow on it.");
+        } else {
+          addPin(n.position, "note", `${percent(sun)} of full sun`);
+          say(`This spot gets ${percent(sun)} of full sun. ${sun >= GOOD_LIGHT ? "That is enough for good fruit" : "That is too little for good fruit"}, which needs 30%.`);
+        }
       }
       scene.draw();
       return;
@@ -250,7 +277,8 @@ export function openPage(scene: TreeScene | null) {
     if (up) select(choose(up.first, up.tapped));
   };
   button("next").onclick = () => {
-    if (now.phase === "summer") go(backToWinter(now));
+    if (now.phase === "summer" && now.summers >= MOST_SUMMERS) button("new-tree").click();
+    else if (now.phase === "summer") go(backToWinter(now));
     else go(nextSummer(engine, now), true);
   };
   button("undo").onclick = () => {
@@ -275,7 +303,8 @@ export function openPage(scene: TreeScene | null) {
     lightView = !lightView;
     button("light").setAttribute("aria-pressed", String(lightView));
     draw();
-    $("live").textContent = lightView ? "Light view on. Warm colors get more sun." : "Light view off.";
+    if (now.phase === "winter") say(lightView ? LIGHT_NOW : winterWords(now));
+    else $("live").textContent = lightView ? "Light view on. Warm colors get more sun." : "Light view off.";
   };
   button("turn-left").onclick = () => scene?.turnStep(-1);
   button("turn-right").onclick = () => scene?.turnStep(1);
@@ -295,7 +324,7 @@ export function openPage(scene: TreeScene | null) {
     const rows: { first: number | null; share: number }[] = [...branches(now.tree)];
     // The trunk goes first: it is the biggest of all.
     if (shortenPoint(now.tree, null, 0) !== null) rows.unshift({ first: null, share: 1 });
-    list.querySelector("ul")!.replaceChildren(...rows.map(({ first, share }) => {
+    list.querySelector("ul")!.replaceChildren(...rows.map(({ first, share: part }) => {
       const base = nameOf(now.tree, first, scene?.lens.turn ?? 0);
       const nth = (seen.get(base) ?? 0) + 1;
       seen.set(base, nth);
@@ -304,9 +333,9 @@ export function openPage(scene: TreeScene | null) {
       b.type = "button";
       const name = document.createElement("span");
       name.textContent = nth > 1 ? `${base} (${nth})` : base;
-      const size = document.createElement("span");
-      size.textContent = first === null ? "shorten only" : amount(share);
-      b.append(name, size);
+      const big = document.createElement("span");
+      big.textContent = first === null ? "shorten only" : part > 0 || mapOf(now.tree).byId.get(first)!.alive ? share(part) : "dead wood";
+      b.append(name, big);
       const middle = first ?? now.tree.nodes[0]!.id;
       const preview = () => {
         const p = choose(first, middle);
@@ -350,6 +379,7 @@ export function openPage(scene: TreeScene | null) {
       return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2, d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1 };
     };
     canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       if (fingers.size === 0) moved = 0;
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (fingers.size > 1) moved = 99;
@@ -358,6 +388,11 @@ export function openPage(scene: TreeScene | null) {
     canvas.addEventListener("pointermove", (e) => {
       const f = fingers.get(e.pointerId);
       if (!f) return;
+      if (e.pointerType === "mouse" && e.buttons === 0) {
+        // The mouse was let go somewhere the page couldn't see.
+        fingers.delete(e.pointerId);
+        return;
+      }
       const two = fingers.size === 2 ? spread() : null;
       const dx = e.clientX - f.x;
       moved += Math.hypot(dx, e.clientY - f.y);
@@ -367,7 +402,6 @@ export function openPage(scene: TreeScene | null) {
       if (two) {
         const after = spread();
         scene.zoomBy(after.d / two.d, after.x, after.y, after.x - two.x, after.y - two.y);
-        button("zoom-out").hidden = !scene.zoomed;
       } else if (fingers.size === 1) scene.turnBy(dx * 0.008);
     });
     const lift = (e: PointerEvent) => {
@@ -384,6 +418,7 @@ export function openPage(scene: TreeScene | null) {
     scene.onFrame = (lens, growing) => {
       placePins(lens, growing);
       button("zoom-out").hidden = !scene.zoomed;
+      document.body.classList.toggle("near", scene.zoomed);
       if (shown !== now.score) writeScore(shown, Math.max(0, Math.min(1, (growing - 0.7) / 0.3)));
     };
     const measure = () => {
@@ -396,7 +431,7 @@ export function openPage(scene: TreeScene | null) {
     addEventListener("resize", measure);
     measure();
     scene.setSize([now.tree], true);
-  }
+  } else for (const id of ["turn-left", "turn-right", "light"]) button(id).hidden = true;
   refresh();
   document.body.dataset.ready = "yes";
 }

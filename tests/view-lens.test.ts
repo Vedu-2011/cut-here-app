@@ -78,3 +78,7 @@ describe("where a branch is shortened", () => {
     for (const tapped of line) expect(line.indexOf(shortenPoint(tree, null, tapped)!)).toBeGreaterThanOrEqual(Math.floor(line.length / 2) - 1);
   });
 });
+
+test("a screen with no room left still gives a tree that is the right way up", () => {
+  for (const height of [-40, 0, 12]) expect(fit({ left: 0, top: 0, width: 300, height }, { reach: 1.4, height: 3 }).focal).toBeGreaterThan(0);
+});

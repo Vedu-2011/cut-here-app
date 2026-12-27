@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { isYoungWood } from "../src/contract.ts";
 import { checkTreeFile } from "../src/check.ts";
-import { branches, chain, mapOf, shortenPoint, woodShare, withAllBeyond } from "../src/view/branches.ts";
+import { branches, chain, firstPiece, mapOf, shortenPoint, woodShare, withAllBeyond } from "../src/view/branches.ts";
 import { GOOD_LIGHT } from "../src/view/engine-port.ts";
-import { backToWinter, makeCut, nextSummer, start } from "../src/view/game.ts";
+import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, start } from "../src/view/game.ts";
 import { standIn } from "../src/view/mock/stand-in-engine.ts";
 import { GOOD_ONES, TOO_BIG, nextSeed, seedFrom } from "../src/view/seeds.ts";
-import { amount, lightAround, shootsBelow } from "../src/view/story.ts";
+import { amount, lightAround, shootsBelow, tellStory } from "../src/view/story.ts";
 
 const first = start(standIn, 6);
 const biggest = branches(first.tree)[0]!;
@@ -98,7 +98,7 @@ describe("the next summer", () => {
       const s = nextSummer(standIn, cut);
       const alone = standIn.grow(first.tree, 1);
       const at = mapOf(first.tree).byId.get(mapOf(first.tree).byId.get(b.first)!.parent!)!.position;
-      const around = lightAround({ tree: s.tree, light: s.light, lit: 0, cut: 0, start: first.tree, alone, aloneLight: standIn.light(alone) }, at);
+      const around = lightAround({ tree: s.tree, light: s.light, lit: 0, fruit: 0, cut: 0, start: first.tree, alone, aloneLight: standIn.light(alone), aloneLit: 0, aloneFruit: 0, later: false }, at);
       const change = around ? around.now - around.alone : 0;
       expect(s.story!.text.includes("more light got in")).toBe(change >= 0.02);
       expect(s.story!.text.includes("filled the gap")).toBe(change <= -0.02);
@@ -115,6 +115,75 @@ describe("the next summer", () => {
     expect(again.uncut.year).toBe(first.tree.year + 2);
     expect(again.story!.text).toMatch(/^You left it alone\./);
   });
+});
+
+describe("what the sentence must never get wrong", () => {
+  const cutAll = (nodes: [number, "thin" | "head"][]) => nodes.reduce((m, [node, kind]) => makeCut(standIn, m, { node, kind }), first);
+
+  test("fruit is always compared with the same tree left alone", () => {
+    const alone = nextSummer(standIn, first).score.fruit;
+    for (const b of branches(first.tree).slice(0, 12)) {
+      const s = nextSummer(standIn, cutAll([[b.first, "thin"]]));
+      const change = s.score.fruit - alone;
+      expect(s.story!.text).toContain(change === 0 ? "as much fruit as with no cuts" : `${Math.abs(change)} ${change > 0 ? "more" : "fewer"} fruit than with no cuts`);
+    }
+  });
+
+  test("a cut is never called leaving it alone, even when the wood around it is gone", () => {
+    const s = nextSummer(standIn, cutAll([[biggest.first, "thin"]]));
+    const gone = { ...s.tree, pastCuts: s.tree.pastCuts.map((c) => ({ ...c, at: 9_999_999 })) };
+    const told = tellStory({ tree: gone, light: s.light, lit: 0.5, fruit: 3, cut: 0.1, start: first.tree, alone: s.uncut, aloneLight: standIn.light(s.uncut), aloneLit: 0.5, aloneFruit: 3, later: false });
+    expect(told.text).toMatch(/^What was left of that branch had died/);
+    expect(told.text).not.toContain("left it alone");
+  });
+
+  test("counts every cut, also one whose place was cut off later", () => {
+    const { byId } = mapOf(first.tree);
+    const small = branches(first.tree).find((b) => firstPiece(first.tree, byId.get(b.first)!.parent!) === biggest.first)!;
+    const s = nextSummer(standIn, cutAll([[small.first, "thin"], [biggest.first, "thin"]]));
+    expect(s.story!.text).toContain("After your two cuts");
+  });
+
+  test("shoots are counted once, and only on the branch that was shortened", () => {
+    for (const b of branches(first.tree).slice(0, 30)) {
+      const line = chain(first.tree, b.first);
+      const end = shortenPoint(first.tree, b.first, line[0]!);
+      if (end === null) continue;
+      const s = nextSummer(standIn, cutAll([[end, "head"]]));
+      const branch = withAllBeyond(s.tree, b.first);
+      for (const n of shootsBelow(s.tree, end)) expect(branch.has(n.id)).toBe(true);
+    }
+    const line = chain(first.tree, biggest.first);
+    const two = nextSummer(standIn, cutAll([[line[5]!, "head"], [line[4]!, "head"]]));
+    const real = new Set([...shootsBelow(two.tree, line[4]!)].map((n) => n.id)).size;
+    const words = ["", "One new shoot ", "Two new shoots", "Three new shoots", "Four new shoots", "Five new shoots"];
+    expect(two.story!.text).toContain(words[real]);
+  });
+
+  test("says nothing about light when too little wood was near to measure", () => {
+    const s = nextSummer(standIn, cutAll([[biggest.first, "thin"]]));
+    const empty = { ...first.tree, nodes: [] };
+    const told = tellStory({ tree: s.tree, light: s.light, lit: 0.5, fruit: 3, cut: 0.1, start: empty, alone: s.uncut, aloneLight: standIn.light(s.uncut), aloneLit: 0.5, aloneFruit: 5, later: false });
+    expect(told.text).toBe("You took the whole branch off. It grew 2 fewer fruit than with no cuts.");
+  });
+
+  test("from the second winter on it says which winter it means", () => {
+    let m = first;
+    for (let i = 1; i <= MOST_SUMMERS; i++) {
+      m = nextSummer(standIn, m.phase === "summer" ? backToWinter(m) : m);
+      expect(m.summers).toBe(i);
+    }
+    const again = backToWinter(m);
+    const s = nextSummer(standIn, makeCut(standIn, again, { node: branches(again.tree)[3]!.first, kind: "thin" }));
+    expect(s.story!.text).toContain("with no cuts last winter");
+  });
+});
+
+test("the share on a button is what gets added to \"You cut off\"", () => {
+  const one = makeCut(standIn, first, { node: biggest.first, kind: "thin" });
+  const next = branches(one.tree)[0]!;
+  const two = makeCut(standIn, one, { node: next.first, kind: "thin" });
+  expect(one.score.cut + next.share * (1 - one.score.cut)).toBeCloseTo(two.score.cut, 9);
 });
 
 test("a small cut is never called 0%", () => {
