@@ -105,6 +105,10 @@ export interface PastCut extends Cut {
   at: number;
   /** Winter it was made in: the tree's `year` at that time. */
   year: number;
+  /** Half the width of the cut face, in meters. */
+  radius: number;
+  /** Meters of live wood it took off. A cut inside a branch that another cut took off counts 0, so the sum is never double. */
+  length: number;
 }
 
 /**
@@ -160,7 +164,7 @@ export interface Tree {
   rootEnergy: number;
   /** The next new node gets this id. Always above every id used so far, cut ones included. */
   nextId: number;
-  /** Cuts made so far, oldest first. Its wound (`at`) may be gone too, taken off by another cut. */
+  /** Cuts made so far, oldest first. The cuts that gave a young tree its shape inside "grow" aren't listed. A wound (`at`) may be gone too, taken off by another cut. */
   pastCuts: PastCut[];
   /** A parent always comes before its children. */
   nodes: TreeNode[];
@@ -206,7 +210,10 @@ export function liveLength(tree: Pick<Tree, "nodes">): number {
   let total = 0;
   for (const n of tree.nodes) {
     const from = n.parent === null ? undefined : at.get(n.parent);
-    if (n.alive && from) total += Math.hypot(...n.position.map((x, k) => x - from[k]!));
+    if (!n.alive || !from) continue;
+    // Not Math.hypot: browsers may round that one differently.
+    const x = n.position[0] - from[0], y = n.position[1] - from[1], z = n.position[2] - from[2];
+    total += Math.sqrt(x * x + y * y + z * z);
   }
   return total;
 }

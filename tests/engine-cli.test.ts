@@ -56,7 +56,8 @@ describe("each command prints a tree that matches the contract", () => {
     const thin = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "thin" }])]);
     const thinGone = [side.id, ...beyond(before, side.id)];
     expect(thin.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !thinGone.includes(i)));
-    expect(thin.pastCuts).toEqual([{ node: side.id, kind: "thin", at: side.parent, year: 6 }]);
+    expect(thin.pastCuts).toEqual([{ node: side.id, kind: "thin", at: side.parent, year: 6, radius: side.radius, length: expect.any(Number) }]);
+    expect(thin.pastCuts[0]!.length).toBeCloseTo(liveLength(before) - liveLength(thin), 9);
 
     const head = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "head" }])]);
     expect(head.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !beyond(before, side.id).includes(i)));

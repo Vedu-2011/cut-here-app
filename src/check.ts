@@ -153,7 +153,8 @@ export function checkTreeFile(v: unknown): TreeFile {
   need(Array.isArray(t.pastCuts), "tree.pastCuts must be a list");
   t.pastCuts.forEach((c: unknown, i) => {
     need(isObj(c), `past cut ${i}: must be an object`);
-    onlyKeys(c, ["node", "kind", "at", "year"], `past cut ${i}`);
+    onlyKeys(c, ["node", "kind", "at", "year", "radius", "length"], `past cut ${i}`);
+    need(isNum(c.radius) && c.radius > 0 && isNum(c.length) && c.length >= 0, `past cut ${i}: bad radius or length`);
     need((c.kind === "thin" || c.kind === "head") && isWhole(c.year, 1) && c.year <= year, `past cut ${i}: bad kind or year`);
     need(isWhole(c.node) && c.node < nextId && isWhole(c.at) && c.at < nextId, `past cut ${i}: unknown node`);
   });

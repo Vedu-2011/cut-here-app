@@ -1,81 +1,60 @@
-import type { Cut, GrowParams, PastCut, RegrowOptions, Seed, Shape, Tree, TreeNode, Vec3 } from "../contract.ts";
+import type { Cut, GrowParams, PastCut, RegrowOptions, Seed, Shape, Tree } from "../contract.ts";
+import { randomFor, size, minus } from "./math.ts";
+import { season } from "./season.ts";
+import { DEFAULT_PARAMS, SHAPE_PARAMS, training, TRAINED_UNTIL, wallsOf } from "./shapes.ts";
 
 /**
- * The engine's three doors. The page and the command line both come through here.
- * grow and regrow are STUBS: they draw fake sticks so the other lane can build against real files. Job 020 replaces them.
- * cut is real: it follows the rules written on `Cut` in contract.ts.
+ * The engine's doors. The page, the solver and the command line all come through here.
+ * light() is in light.ts and score() in score.ts.
  */
 
-const ENGINE = "stub";
+export const ENGINE = "cut-here-1";
+/** The harness's own plumbing tests relabel trees "stub". Those still grow, but they stay "stub", so they can never be scored. */
+const PLUMBING = "stub";
 
-/** Placeholders. alpha and lambda are the paper's; every other value is a guess until job 020 sets it. */
-export const DEFAULT_PARAMS: GrowParams = {
-  alpha: 2, lambda: 0.5, internodeLength: 0.1, voxelSize: 0.1, shadeStrength: 0.2, shadeFalloff: 2, shadeDepth: 0.8,
-  branchAngle: 0.8, lightPull: 0.6, upPull: 0.2, twigRadius: 0.003, pipePower: 2.5, shedBelow: 0.1, rootShare: 0.1,
-};
+export { DEFAULT_PARAMS };
 
-/** Random numbers from 0 up to 1 (mulberry32) for one node in one year, so other branches never change its luck. */
-function randomFor(seed: Seed, year: number, node: number): () => number {
-  let a = (Math.imul(seed ^ Math.imul(year, 0x9e3779b1), 0x85ebca6b) ^ Math.imul(node + 1, 0xc2b2ae35)) >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t = (t + Math.imul(t ^ (t >>> 7), t | 61)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/** Energy the young tree brings along from the nursery. */
+const NURSERY = 11;
+
+/** A young apple tree on one trunk, 3 to 6 years old. The seed picks everything, its age too. */
+export function makeTree(seed: Seed): Tree {
+  return grow(seed, "one-trunk", 3 + Math.floor(4 * randomFor(seed, 0, 1)()));
 }
 
-function unit(v: Vec3): Vec3 {
-  const length = Math.hypot(...v);
-  return [v[0] / length, v[1] / length, v[2] / length];
-}
-
-/** STUB season: every live tip gets one piece longer, and some get a side shoot. */
-function fakeSeason(tree: Tree, seed: Seed): Tree {
-  const year = tree.year + 1;
-  const nodes = tree.nodes.map((n) => ({ ...n }));
-  const parents = new Set(nodes.map((n) => n.parent));
-  const tips = nodes.filter((n) => n.alive && !parents.has(n.id));
-  let nextId = tree.nextId;
-  const add = (from: TreeNode, direction: Vec3, axis: TreeNode["axis"]) => {
-    const step = tree.params.internodeLength * 3;
-    const position = from.position.map((x, k) => x + direction[k]! * step) as Vec3;
-    nodes.push({
-      id: nextId++, parent: from.id, position, direction, axis, yearMade: year,
-      radius: tree.params.twigRadius, alive: true, bud: "active",
-    });
-    from.bud = "spent";
-  };
-  for (const tip of tips) {
-    const random = randomFor(seed, year, tip.id);
-    const turn = random() * 2 * Math.PI;
-    if (random() < 0.6) add(tip, unit([Math.cos(turn), 0.6, Math.sin(turn)]), "side");
-    add(tip, unit([tip.direction[0], tip.direction[1] + 0.1, tip.direction[2]]), "main");
-  }
-  return { ...tree, year, nextId, nodes };
-}
-
-export function grow(seed: Seed, shape: Shape, years: number, params?: Partial<GrowParams>): Tree {
-  const all = { ...DEFAULT_PARAMS, ...params };
+/** grow(seed, shape, years) grows a new tree. grow(tree, seasons) moves a tree you have forward in time. */
+export function grow(tree: Tree, seasons: number): Tree;
+export function grow(seed: Seed, shape: Shape, years: number, params?: Partial<GrowParams>): Tree;
+export function grow(from: Tree | Seed, how: number | Shape, years = 0, params?: Partial<GrowParams>): Tree {
+  if (typeof from !== "number") return regrow(from, { seed: from.seed, years: how as number });
+  const shape = how as Shape;
+  const all = { ...DEFAULT_PARAMS, ...SHAPE_PARAMS[shape], ...params };
   let tree: Tree = {
-    engine: ENGINE, seed, shape, year: 0, params: all,
-    walls: shape === "leaning" ? [{ from: [-3, 1.5], to: [3, 1.5], height: 3 }] : [],
-    rootEnergy: 0, nextId: 1, pastCuts: [],
+    engine: ENGINE, seed: from, shape, year: 0, params: all, walls: wallsOf(shape),
+    rootEnergy: NURSERY, nextId: 1, pastCuts: [],
     nodes: [{
       id: 0, parent: null, position: [0, 0, 0], direction: [0, 1, 0], axis: "main", yearMade: 1,
       radius: all.twigRadius, alive: true, bud: "active",
     }],
   };
-  for (let i = 0; i < years; i++) tree = fakeSeason(tree, seed);
-  return tree;
+  for (let i = 0; i < years; i++) {
+    if (i > 0 && i <= TRAINED_UNTIL) tree = cut(tree, training(tree));
+    tree = season(tree, from);
+  }
+  return { ...tree, pastCuts: [] };
 }
 
-export function cut(tree: Tree, cuts: readonly Cut[]): Tree {
+/** cut(tree, cuts) makes a list of cuts. cut(tree, branch, kind) makes one. Gives back a new tree and leaves the old one alone. */
+export function cut(tree: Tree, cuts: readonly Cut[]): Tree;
+export function cut(tree: Tree, branch: number, kind: Cut["kind"]): Tree;
+export function cut(tree: Tree, what: readonly Cut[] | number, how?: Cut["kind"]): Tree {
+  const cuts: readonly Cut[] = typeof what === "number" ? [{ node: what, kind: how! }] : what;
   const byId = new Map(tree.nodes.map((n) => [n.id, n]));
-  const parents = new Set(tree.nodes.map((n) => n.parent));
-  const thinned = new Set<number>();
-  const headed = new Set<number>();
-  const made: PastCut[] = [];
+  /** The thickest piece beyond each node: the face a heading cut leaves. */
+  const face = new Map<number, number>();
+  for (const n of tree.nodes) if (n.parent !== null) face.set(n.parent, Math.max(face.get(n.parent) ?? 0, n.radius));
+  const thinned = new Map<number, PastCut>();
+  const headed = new Map<number, PastCut>();
   for (const { node: id, kind } of cuts) {
     const node = byId.get(id);
     if (!node) throw new Error(`cut: there is no node ${id} on this tree`);
@@ -83,30 +62,32 @@ export function cut(tree: Tree, cuts: readonly Cut[]): Tree {
       if (node.axis !== "side" || node.parent === null) {
         throw new Error(`cut: node ${id} isn't the first piece of a branch, so it can't be thinned`);
       }
-      if (thinned.has(id)) continue;
-      thinned.add(id);
-      made.push({ node: id, kind, at: node.parent, year: tree.year });
+      thinned.set(id, { node: id, kind, at: node.parent, year: tree.year, radius: node.radius, length: 0 });
     } else {
       if (node.parent === null) throw new Error("cut: the foot of the trunk can't be headed");
-      if (!parents.has(id)) throw new Error(`cut: there is nothing beyond node ${id} to head`);
-      if (headed.has(id)) continue;
-      headed.add(id);
-      made.push({ node: id, kind, at: id, year: tree.year });
+      const radius = face.get(id);
+      if (radius === undefined) throw new Error(`cut: there is nothing beyond node ${id} to head`);
+      headed.set(id, { node: id, kind, at: id, year: tree.year, radius, length: 0 });
     }
   }
-  // Sorted, so the same cuts in another order give the same file.
-  made.sort((a, b) => a.node - b.node || (a.kind < b.kind ? -1 : 1));
-  // Parents come first, so one pass is enough.
-  const gone = new Set<number>();
+  // Parents come first, so one pass finds everything that goes, and which cut took it.
+  const gone = new Map<number, PastCut>();
   for (const n of tree.nodes) {
-    if (thinned.has(n.id) || (n.parent !== null && (gone.has(n.parent) || headed.has(n.parent)))) gone.add(n.id);
+    const by = (n.parent !== null && (gone.get(n.parent) ?? headed.get(n.parent))) || thinned.get(n.id);
+    if (!by) continue;
+    gone.set(n.id, by);
+    if (n.alive) by.length += size(minus(n.position, byId.get(n.parent!)!.position));
   }
+  // Sorted, so the same cuts in another order give the same file.
+  const made = [...thinned.values(), ...headed.values()].sort((a, b) => a.node - b.node || (a.kind < b.kind ? -1 : 1));
   return { ...tree, pastCuts: [...tree.pastCuts, ...made], nodes: tree.nodes.filter((n) => !gone.has(n.id)) };
 }
 
 export function regrow(tree: Tree, { seed, years, params }: RegrowOptions): Tree {
-  if (tree.engine !== ENGINE) throw new Error(`regrow: this tree is from engine "${tree.engine}", this one is "${ENGINE}"`);
+  if (tree.engine !== ENGINE && tree.engine !== PLUMBING) {
+    throw new Error(`regrow: this tree is from engine "${tree.engine}", this one is "${ENGINE}"`);
+  }
   let next: Tree = { ...tree, params: { ...tree.params, ...params } };
-  for (let i = 0; i < years; i++) next = fakeSeason(next, seed);
+  for (let i = 0; i < years; i++) next = season(next, seed);
   return next;
 }
