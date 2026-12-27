@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "cli", "tests", "e2e", "tools", "*.config.ts"]
+  "include": ["src", "functions", "cli", "tests", "e2e", "tools", "*.config.ts"]
 }

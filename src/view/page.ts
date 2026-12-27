@@ -1,6 +1,8 @@
 import type { Tree, Vec3 } from "../contract.ts";
 import { isYoungWood } from "../contract.ts";
+import { openAsk } from "./ask.ts";
 import { branches, firstPiece, mapOf, nameOf, shortenPoint, withAllBeyond, woodShare } from "./branches.ts";
+import { copyText } from "./copy.ts";
 import { GOOD_LIGHT, engine } from "./engine-port.ts";
 import { EXAMPLE, playExample } from "./example.ts";
 import { grow } from "../engine/index.ts";
@@ -10,6 +12,7 @@ import { onScreen, pick } from "./lens.ts";
 import type { Lens } from "./lens.ts";
 import { isMine, myTree } from "./my-tree.ts";
 import type { Age, Crowd, Form } from "./my-tree.ts";
+import { replyCode } from "./reply-code.ts";
 import type { TreeScene } from "./scene.ts";
 import { nextSeed, seedFrom } from "./seeds.ts";
 import { TOO_MUCH, amount, capital, percent, sunShare } from "./story.ts";
@@ -60,6 +63,38 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   let watching = false;
 
   const marks = $("marks");
+
+  // ---- After somebody's own first summer: one question, or a code to send back ----
+
+  const tell = (text: string) => { $("live").textContent = text; };
+  const ask = __FEEDBACK__ && !round ? openAsk(tell) : null;
+  let asked = false;
+  /** true from the press of "See next summer" until the summer has finished growing. */
+  let endWaits = false;
+  function showEnd() {
+    endWaits = false;
+    if (ask) {
+      // Once in a visit, answered or not.
+      if (!asked) ask.show();
+      asked = true;
+    } else {
+      $("reply-code").textContent = replyCode(now);
+      $("reply").hidden = false;
+    }
+    document.body.classList.add("ended");
+  }
+  function hideEnd() {
+    if (round) return;
+    ask?.hide();
+    if (!ask) $("reply").hidden = true;
+    document.body.classList.remove("ended");
+    endWaits = !watching && now.phase === "summer" && now.story!.verdict !== "";
+  }
+  if (!round && !ask) button("reply-copy").onclick = async () => {
+    const copied = await copyText($("reply-code"));
+    button("reply-copy").textContent = copied ? "Copied" : "Hold the code to copy it";
+    tell(copied ? "The code is copied." : "Copying didn't work. Select the code and copy it by hand.");
+  };
 
   // ---- What the page says ----
 
@@ -205,6 +240,8 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
       : `A fruit tree in winter with ${branches(now.tree).length} branches. Use the branch list to pick one.`);
     showButtons();
     scene?.setSize([now.tree, now.winterStart, now.uncut]);
+    hideEnd();
+    if (endWaits && !scene?.growing) showEnd();
     round?.shown(now);
   }
 
@@ -546,6 +583,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
 
     scene.onFrame = (lens, growing) => {
       placePins(lens, growing);
+      if (endWaits && growing >= 1) showEnd();
       button("zoom-out").hidden = !scene.zoomed;
       document.body.classList.toggle("near", scene.zoomed);
       if (shown !== now.score) writeScore(shown, Math.max(0, Math.min(1, (growing - 0.7) / 0.3)));

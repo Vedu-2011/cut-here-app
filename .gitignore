@@ -8,6 +8,13 @@ JOB-*.md
 
 node_modules
 dist/
+dist-feedback/
+dist-functions/
+
+# What people wrote. Never commit it.
+.feedback-local*/
+feedback-notes.csv
+
 .netlify
 .vercel
 .DS_Store

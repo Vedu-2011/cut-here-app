@@ -49,12 +49,59 @@ export function encode({ version, trees }: Result): string {
     for (let k = EACH - 1; k >= 0; k--) digits.push(Math.floor(all / 32 ** k) % 32);
   }
   digits.push(checkOf(digits));
-  return digits.map((d) => LETTERS[d]).join("").match(/.{4}/g)!.join("-");
+  return dashed(digits);
+}
+
+const dashed = (digits: readonly number[]) => digits.map((d) => LETTERS[d]).join("").match(/.{4}/g)!.join("-");
+
+/** One result on the first page: both numbers, the wood cut off, how many cuts, and which tree it was. */
+export interface OneResult extends Played {
+  version: number;
+  /** 0 to 4: the five trees of "New tree". 5: "Make it like my tree". 6: any other tree. */
+  tree: number;
+}
+const SHORT = 8;
+const ONE = [["score", 101], ["spots", MOST_SPOTS + 1], ["cut", 101], ["cuts", MOST_CUTS + 1], ["tree", 8]] as const;
+
+/** 8 characters: 1 version, 6 for the numbers, 1 check. */
+export function encodeOne(r: OneResult): string {
+  if (!Number.isInteger(r.version) || r.version < 1 || r.version > 31) throw new Error("the version must be 1 to 31");
+  let all = 0;
+  for (const [part, values] of ONE) {
+    const n = part === "spots" || part === "cuts" ? Math.min(r[part], values - 1) : r[part];
+    if (!Number.isInteger(n) || n < 0 || n >= values) throw new Error(`${r[part]} doesn't fit in "${part}"`);
+    all = all * values + n;
+  }
+  const digits = [r.version];
+  for (let k = SHORT - 3; k >= 0; k--) digits.push(Math.floor(all / 32 ** k) % 32);
+  digits.push(checkOf(digits));
+  return dashed(digits);
+}
+
+const tidy = (text: string) => text.toUpperCase().replace(/[\s\-\u2010-\u2015]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+export const isShort = (text: string) => tidy(text).length === SHORT;
+
+/** Throws, in plain words, when the code is damaged. */
+export function decodeOne(text: string): OneResult {
+  const clean = tidy(text);
+  if (clean.length !== SHORT) throw new Error(`This code has ${clean.length} characters. It should have ${SHORT}, not counting the dash.`);
+  const digits = [...clean].map((c) => LETTERS.indexOf(c));
+  const odd = digits.indexOf(-1);
+  if (odd >= 0) throw new Error(`"${clean[odd]}" is never used in a code.`);
+  if (checkOf(digits.slice(0, -1)) !== digits.at(-1)) throw new Error("This code is damaged: its check character doesn't match.");
+  let all = digits.slice(1, -1).reduce((sum, d) => sum * 32 + d, 0);
+  const r = { version: digits[0]!, score: 0, spots: 0, cut: 0, cuts: 0, tree: 0 };
+  for (const [part, values] of [...ONE].reverse()) {
+    r[part] = all % values;
+    all = Math.floor(all / values);
+  }
+  if (all > 0 || r.version < 1) throw new Error("This code is damaged: it holds numbers that can't be.");
+  return r;
 }
 
 /** Throws, in plain words, when the code is damaged or from version 1. Spaces, dashes and small letters are fine. */
 export function decode(text: string): Result {
-  const clean = text.toUpperCase().replace(/[\s\-\u2010-\u2015]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
+  const clean = tidy(text);
   const old = clean.length === OLD_LENGTH && clean[0] === "1";
   if (clean.length !== LENGTH && !old) throw new Error(`This code has ${clean.length} characters. It should have ${LENGTH}, not counting dashes.`);
   const digits = [...clean].map((c) => LETTERS.indexOf(c));

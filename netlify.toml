@@ -2,3 +2,11 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# "Did this help?" is OFF unless this says FEEDBACK = "on". Off means no function is built and nothing can be sent.
+# It may go on only after the security check has passed. tools/put-function.ts fills dist-functions.
+[build.environment]
+  FEEDBACK = "off"
+
+[functions]
+  directory = "dist-functions"

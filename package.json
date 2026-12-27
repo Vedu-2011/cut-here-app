@@ -10,8 +10,12 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --maxWorkers=2",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node tools/put-function.ts",
+    "build:feedback": "FEEDBACK=on vite build --outDir dist-feedback",
     "preview": "vite preview",
+    "serve": "node tools/serve-local.ts",
+    "serve:feedback": "PORT=${PORT:-3421} node tools/serve-local.ts --dir dist-feedback --feedback .feedback-local",
+    "feedback-count": "node tools/feedback-count.ts",
     "e2e": "playwright test --workers=1",
     "engine": "node cli/engine.ts",
     "bench:test": "python3 bench/run_tests.py",
@@ -20,6 +24,7 @@
     "decode": "node tools/decode-result.ts"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "three": "^0.188.0"
   },
   "devDependencies": {

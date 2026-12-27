@@ -170,6 +170,22 @@ h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
 #about p { max-width: 60ch; padding: 4px 0 8px; }
 #about a { font-weight: 600; text-underline-offset: 3px; }
 
+#about .links a { display: inline-block; padding: 10px 0; margin-right: 18px; }
+
+/* After somebody's first full try: one question, or a code to send back. */
+#ask { display: grid; gap: 6px; }
+#ask-title { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.answers button { min-height: 52px; font-size: 17px; }
+#ask summary { padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+#ask-rule { padding-top: 8px; }
+#ask label { display: block; font-size: 14px; font-weight: 600; padding-bottom: 4px; }
+#ask textarea { display: block; width: 100%; resize: none; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--sand); color: inherit; font: 400 16px/1.35 "Figtree", sans-serif; }
+#ask .small-print a, #reply a { font-weight: 600; text-underline-offset: 2px; }
+#reply { display: grid; gap: 4px; }
+#reply p:first-child { display: flex; align-items: center; gap: 12px; }
+#reply-code { font: 700 22px/1.2 "Familjen Grotesk", sans-serif; letter-spacing: 0.04em; user-select: all; -webkit-user-select: all; }
+
 /* /test: ten trees, then the code. */
 body.ten h1 { font-size: 14px; }
 #progress { font: 700 18px/1.15 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
@@ -237,6 +253,11 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   body.over main { grid-template-rows: auto auto 1fr minmax(0, auto); }
   dialog[open] { margin: auto auto 28px 36px; width: 412px; border-radius: 16px; max-height: 62dvh; padding: 0 22px 22px; }
   dialog::backdrop { background: transparent; }
+}
+/* The question or the code needs room. The tree keeps some too, and on a short screen the panel scrolls. */
+@media (max-width: 539px), (max-width: 899px) and (min-height: 521px) {
+  body.ended main { grid-template-rows: auto auto minmax(118px, 1fr) minmax(0, auto); }
+  body.ended #panel { overflow: auto; overscroll-behavior: contain; }
 }
 /* A tiny window, or a big zoom: the panel scrolls so every button can be reached. */
 @media (max-width: 539px) and (max-height: 460px) {

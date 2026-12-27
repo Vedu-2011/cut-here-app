@@ -1,3 +1,4 @@
+import { copyText } from "./view/copy.ts";
 import { engine } from "./view/engine-port.ts";
 import { openScene } from "./view/open-scene.ts";
 import { openPage } from "./view/page.ts";
@@ -53,14 +54,7 @@ function showEnd() {
 }
 
 $("copy").onclick = async () => {
-  let copied = true;
-  try {
-    await navigator.clipboard.writeText(game.code);
-  } catch {
-    // Browsers inside mail apps often refuse that. The old way still works in many of them.
-    getSelection()!.selectAllChildren($("code"));
-    copied = document.execCommand("copy");
-  }
+  const copied = await copyText($("code"));
   $("copy").textContent = copied ? "Copied" : "Press and hold the code to copy it";
   $("live").textContent = copied ? "The code is copied." : "Copying didn't work. Select the code and copy it by hand.";
 };

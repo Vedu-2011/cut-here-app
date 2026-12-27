@@ -57,6 +57,29 @@
             <tr class="uncut"><th scope="row">Never cut</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
           </tbody>
         </table>
+        <!-- feedback:on -->
+        <div id="ask" role="group" aria-labelledby="ask-title" hidden>
+          <p id="ask-title">Did this help?</p>
+          <details>
+            <summary>Something confused you? Write it first.</summary>
+            <label for="ask-note">What confused you?</label>
+            <textarea id="ask-note" rows="2" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="ask-rule"></textarea>
+            <p id="ask-rule" class="small-print">Please don't write names or contact details.</p>
+          </details>
+          <div class="answers">
+            <button type="button" data-answer="yes">Yes</button>
+            <button type="button" data-answer="no">No</button>
+            <button type="button" data-answer="broke">It broke</button>
+          </div>
+          <p class="small-print">One tap saves your answer, the app version and the day, plus your note if you wrote one. <a href="/privacy">Privacy</a></p>
+        </div>
+        <!-- /feedback:on -->
+        <!-- feedback:off -->
+        <div id="reply" hidden>
+          <p><output id="reply-code"></output><button id="reply-copy" type="button">Copy</button></p>
+          <p class="small-print">Reply to the email that sent you here with this code and one thing that confused you.</p>
+        </div>
+        <!-- /feedback:off -->
         <div class="stack">
           <div id="do-tree">
             <button id="next" type="button" class="main">See next summer</button>
@@ -110,8 +133,13 @@
       <p><b>Lit spots</b> counts the pieces of young wood that get that light. Each piece is about 6 cm long.</p>
       <p>Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a <b>plain cut</b> on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season.</p>
-      <p><a href="/method">What this score can't show</a></p>
+      <!-- feedback:on -->
+      <p>Everything runs on your device. The only thing that is ever sent is your answer to "Did this help?", when you tap one.</p>
+      <!-- /feedback:on -->
+      <!-- feedback:off -->
       <p>Everything runs on your device. Nothing you do here is saved or sent.</p>
+      <!-- /feedback:off -->
+      <p class="links"><a href="/method">What this score can't show</a> <a href="/privacy">Privacy</a></p>
     </dialog>
     <p id="live" role="status" class="hidden"></p>
     <script type="module" src="/src/main.ts"></script>
