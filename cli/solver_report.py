@@ -38,9 +38,15 @@ TIE = 0.5  # points
 
 def rows_of(name):
     """{method: {(shape, seed): row}}"""
-    table = {}
+    table, files = {}, set()
     for r in map(json.loads, (HERE / f"{name}.jsonl").read_text().splitlines()):
-        table.setdefault(r["method"], {})[r["shape"], r["seed"]] = r
+        mine, tree = table.setdefault(r["method"], {}), (r["shape"], r["seed"])
+        if tree in mine:
+            sys.exit(f"{name}.jsonl has {tree} twice for {r['method']}")
+        mine[tree] = r
+        files.add(r["files"])
+    if len(files) != 1:
+        sys.exit(f"{name}.jsonl mixes results of different code")
     return table
 
 
@@ -131,7 +137,7 @@ def blocks():
     lost = sorted((100 * (split["solver"][t]["share30"] - split["rule"][t]["share30"]), t) for t in eighty)
     lost = [x for x in lost if x[0] < 0]
     lost_all = [t for t in every if table["solver"][t]["share30"] < table["rule"][t]["share30"]]
-    out["losses"] = (f"On the 80 trees the simple rule beats the solver on **{len(lost)}**. On the 360 trees, on **{len(lost_all)}** ({', '.join(f'{n} {g}' for g in GROUPS for n in [sum(group[t] == g for t in lost_all)])}).\n\n"
+    out["losses"] = (f"Here every loss counts, also one of less than half a point. On the 80 trees the simple rule beats the solver on **{len(lost)}**. On the 360 trees, on **{len(lost_all)}** ({', '.join(f'{n} {g}' for g in GROUPS for n in [sum(group[t] == g for t in lost_all)])}).\n\n"
                      + (md(["Tree", "Solver minus rule, points", "Lit spots, solver and rule"], [[f"{s} {seed}", f"{d:.1f}", f"{split['solver'][s, seed]['lit30']:.0f} and {split['rule'][s, seed]['lit30']:.0f}"] for d, (s, seed) in lost]) if lost else ""))
 
     later = rows_of("split-3-summers")

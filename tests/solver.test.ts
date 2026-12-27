@@ -4,6 +4,7 @@ import { isYoungWood, removedShare } from "../src/contract.ts";
 import type { Cut, Tree } from "../src/contract.ts";
 import { cut, grow, regrow } from "../src/engine/index.ts";
 import { LEAF, light } from "../src/engine/light.ts";
+import { marks } from "../src/engine/marks.ts";
 import { score } from "../src/engine/score.ts";
 import { branchesOf, coverOf, cutsFor, woodLeft } from "../src/solver/branches.ts";
 import { guess, lightNow, shadeOf } from "../src/solver/guess.ts";
@@ -95,6 +96,19 @@ test("another budget works too", () => {
   expect(removed).toBeLessThan(0.11 + 1e-9);
 });
 
+test("cuts already made this winter count, so asking twice doesn't take twice the wood", () => {
+  for (const tree of orchard(4, 8, 520)) {
+    const half = cut(tree, solve(tree, { least: 0.09, most: 0.12, cuts: 4 }, SMALL).cuts);
+    const rest = solve(half, BUDGET, SMALL);
+    const done = cut(half, rest.cuts);
+    expect(removedShare(tree, done)).toBeGreaterThan(BUDGET.least - 1e-9);
+    expect(removedShare(tree, done)).toBeLessThan(BUDGET.most + 1e-9);
+    const more = solve(done, BUDGET, SMALL);
+    expect(more.cuts).toEqual([]);
+    expect(more.planned).toEqual(more.uncut);
+  }
+}, 60_000);
+
 test("a tree too small to cut says so in plain words", () => {
   expect(() => solve(grow(1, "one-trunk", 1), BUDGET, SMALL)).toThrow("There is no way to cut this tree inside the budget.");
 });
@@ -106,12 +120,56 @@ test("planning beats random cuts and doing nothing on trees and summers it has n
   expect(planned).toBeGreaterThan(mean(some.map((t) => worth(t, []))) + 0.03);
 }, 60_000);
 
-test("told to wrap up, it still gives a whole answer", () => {
+test("the greedy rivals really take the best cut each time", () => {
+  const some = orchard(12, 7, 540);
+  const random = mean(some.map((t) => worth(t, randomCuts(t, BUDGET))));
+  for (const how of [{ sees: "winter", by: "light" }, { sees: "summer", by: "light for wood" }] as const) {
+    expect(mean(some.map((t) => worth(t, greedyCuts(t, BUDGET, 12, how, EFFORTS.full, [1, 2])))), how.sees).toBeGreaterThan(random + 0.01);
+  }
+  // The first cut, checked one by one: no other cut of the winter tree gives a larger share.
+  const tree = trees[4]!, b = branchesOf(tree, BUDGET.most);
+  const cuts = greedyCuts(tree, BUDGET, 12, { sees: "winter", by: "light" }, { ...SMALL, floor: 0.01 }, [1]);
+  const shade = shadeOf(look(tree, SMALL.rays), coverOf(b, tree));
+  const share = (c: number) => {
+    const { lit, spots } = guess(shade, b.choices, [c], SMALL.blur);
+    return lit / spots;
+  };
+  const { adds } = woodLeft(b, []);
+  const could = b.choices.map((_, c) => c).filter((c) => adds[c]! >= 0.02 && adds[c]! <= BUDGET.most);
+  const best = could.reduce((x, y) => (share(y) > share(x) + 1e-12 ? y : x));
+  expect(cuts).toContainEqual({ node: b.choices[best]!.node, kind: b.choices[best]!.kind });
+}, 60_000);
+
+test("the gardener takes rubbing branches first, then inward, then upright ones", () => {
+  let checked = 0;
+  for (const tree of orchard(12, 8, 560)) {
+    const { rubbing, inward, upright } = marks(tree);
+    const b = branchesOf(tree, BUDGET.most);
+    const list = [...new Set([...rubbing, ...inward, ...upright])].filter((id) => b.choices.some((c) => c.kind === "thin" && c.node === id && c.share >= 0.01 && c.share <= 0.1));
+    if (!list.length) continue;
+    checked++;
+    const after = new Set(cut(tree, gardenerCuts(tree, BUDGET)).nodes.map((n) => n.id));
+    expect(after.has(list[0]!)).toBe(false);
+  }
+  expect(checked).toBeGreaterThan(5);
+});
+
+test("giving cuts back and planning them again makes the plan better", () => {
+  const some = orchard(8, 7, 580);
+  const value = (rounds: number) => mean(some.map((t) => worth(t, solve(t, BUDGET, { ...EFFORTS.quick, rounds }).cuts)));
+  expect(value(20)).toBeGreaterThan(value(0));
+}, 60_000);
+
+test("told to wrap up at once, it makes one plan in a few tries", () => {
   const steps = solving(trees[2]!, BUDGET, EFFORTS.full);
-  let step: IteratorResult<Progress, Answer> = steps.next();
-  while (!step.done) step = steps.next(true);
+  let step: IteratorResult<Progress, Answer> = steps.next(), done = 0;
+  while (!step.done) {
+    expect(step.value.done).toBeGreaterThanOrEqual(done);
+    done = step.value.done;
+    step = steps.next(true);
+  }
   expect(step.value.finished).toBe(false);
-  expect(step.value.tries).toBeLessThan(100);
+  expect(step.value.tries).toBeLessThan(8);
   expect(step.value.removed).toBeGreaterThan(BUDGET.least - 1e-9);
   for (const c of step.value.cuts) expect(c.reason).not.toBe("");
 });
@@ -126,17 +184,43 @@ test("the effect of a cut is the plan with it next to the plan without it", () =
   expect(planned.share).toBeCloseTo(share(cuts), 12);
   expect(uncut.share).toBeCloseTo(share([]), 12);
   for (const c of cuts) if (c.effect) expect(c.effect.share).toBeCloseTo(share(cuts) - share(cuts.filter((x) => x !== c)), 12);
+
+  // The counts, once more, straight from the two trees.
+  const summer = (list: typeof cuts) => {
+    const next = regrow(cut(tree, list), { seed: 2000, years: 1 });
+    return { next, sun: light(next, LEAF, 32), lit: [...light(next, LEAF, 32).values()].filter((s) => s >= 0.3).length };
+  };
+  const all = summer(cuts), stays = new Set(cut(tree, cuts).nodes.map((n) => n.id));
+  const live = cuts.filter((c) => c.effect);
+  expect(live.length).toBeGreaterThan(3);
+  for (const c of live) {
+    const { next, sun, lit } = summer(cuts.filter((x) => x !== c));
+    const parent = new Map(next.nodes.map((n) => [n.id, n.parent]));
+    const onIt = (id: number) => {
+      for (let up: number | null | undefined = c.kind === "thin" ? id : parent.get(id); up !== null && up !== undefined; up = parent.get(up)) if (up === c.node) return true;
+      return false;
+    };
+    const own = [...sun].filter(([id]) => onIt(id));
+    expect(c.effect!.lit).toBeCloseTo(all.lit - lit, 9);
+    expect(c.effect!.own).toBeCloseTo(own.length, 9);
+    expect(c.effect!.ownDark).toBeCloseTo(own.filter(([, s]) => s < 0.3).length, 9);
+    let opened = 0;
+    for (const [id, s] of sun) if (!onIt(id) && stays.has(id) && all.sun.has(id)) opened += Number(all.sun.get(id)! >= 0.3) - Number(s >= 0.3);
+    expect(c.effect!.opened).toBeCloseTo(opened, 9);
+  }
 });
 
 test("reasons only say what the numbers say", () => {
   const plain = { node: 1, kind: "thin" as const, wood: 0.02, dead: false, crossing: false, inward: false, upright: false };
-  const say = (effect: object, more: object = {}) => reasonFor({ ...plain, effect: { share: 0, lit: 0, opened: 0, own: 10, ownDark: 0, ...effect }, ...more });
+  const say = (effect: object, more: object = {}) => reasonFor({ ...plain, effect: { share: 0.004, lit: 0, opened: 0, own: 10, ownDark: 0, ...effect }, ...more });
   expect(say({ opened: 6 })).toBe("It lets light in: 6 more spots on the branches you keep get enough sun next summer.");
   expect(say({ opened: 1 })).toContain("1 more spot on the branches you keep gets enough sun");
   expect(say({ ownDark: 8 })).toBe("This branch sits in the shade: 8 of its own 10 spots would be too dark.");
   expect(say({ ownDark: 8 }, { crossing: true, upright: true })).toContain("The branch also rubs against another branch and shoots nearly straight up.");
   expect(say({ share: 0.012 })).toContain("goes up by 1.2 points");
-  expect(say({ share: -0.01, opened: -3 })).toContain("no extra light by itself");
+  expect(say({ share: 0.043, lit: -5, opened: 6 })).toBe("It lets light in: 6 more spots on the branches you keep get enough sun next summer. Over the whole tree it still leaves 5 fewer lit spots.");
+  expect(say({ share: 0.0001, opened: 6 })).toContain("no extra light by itself");
+  expect(say({ share: -0.01, opened: 3 })).toBe("This cut costs a little light: the share of young wood in good light goes down by 1.0 points. It is here to reach the amount of wood the plan has to take off.");
   expect(reasonFor({ ...plain, dead: true })).toContain("dead");
 });
 

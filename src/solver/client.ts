@@ -15,7 +15,7 @@ export interface Question {
   budget?: Budget;
   /** full is for a laptop, quick for a phone. */
   effort?: keyof typeof EFFORTS | Care;
-  /** Wrap up after about this long. Without it, the same tree always gets the same answer. */
+  /** Wrap up after about this long. There is always a whole plan first, so a very short limit can run over. Without it, the same tree always gets the same answer. */
   limitMs?: number;
   onProgress?: (progress: Progress) => void;
   /** Only for tests. */

@@ -3,6 +3,7 @@ import { cut, regrow } from "../engine/index.ts";
 import { LEAF, light } from "../engine/light.ts";
 import { marks } from "../engine/marks.ts";
 import { GOOD_LIGHT } from "../engine/score.ts";
+import { takenOff } from "../engine/season.ts";
 import { branchesOf, coverOf, cutsFor } from "./branches.ts";
 import type { Branches } from "./branches.ts";
 import { search } from "./plan.ts";
@@ -16,7 +17,10 @@ import { reasonFor } from "./words.ts";
  * It only knows the engine: it regrows the tree for every plan it tries. It never sees the harness's light judge.
  */
 
-/** How much to cut: share of the live wood, and how many cuts. Dead branches come off for free and don't count. */
+/**
+ * How much to cut: share of the live wood, and how many cuts. Dead branches come off for free and don't count.
+ * Wood that already came off this winter counts, so asking again after some cuts plans only what is left.
+ */
 export interface Budget extends Wood {
   cuts: number;
 }
@@ -76,7 +80,7 @@ export interface PlannedCut extends Cut {
 export interface Answer {
   /** In the order to make them: dead branches, then the cut that helps most first. */
   cuts: PlannedCut[];
-  /** Share of the live wood they take off together. */
+  /** Share of the live wood they take off together, of the tree that was passed in. */
   removed: number;
   /** Next summer when nothing is cut, and with this plan. */
   uncut: Outlook;
@@ -99,12 +103,15 @@ export interface Progress {
 
 /**
  * Solves in small steps. Each step gives a Progress. Answer it with `true` to say "wrap up now".
- * Same tree, budget and effort: same answer, as long as nobody hurries it.
+ * Same tree, budget and effort: same answer, as long as nobody hurries it. Hurried before there is any plan, it makes one in a few tries.
  */
 export function* solving(tree: Tree, budget: Budget = BUDGET, effort: Care = EFFORTS.full): Generator<Progress, Answer, boolean | undefined> {
-  const b = branchesOf(tree, budget.most);
-  const run = search(tree, budget, budget.cuts, effort, seeds(TRY, effort.summers));
-  let plan: Plan | undefined, shown: Progress["best"], tries = 0, finished = true;
+  const wood = woodToGo(tree, budget);
+  const b = branchesOf(tree, wood.most);
+  // Enough is off already. Only dead branches are left to take.
+  if (wood.least === 0) return { ...(yield* explain(tree, b, { picked: [], removed: 0, value: 0 }, 0, effort.shown)), tries: 0, finished: true };
+  let run = search(tree, wood, budget.cuts, effort, seeds(TRY, effort.summers));
+  let plan: Plan | undefined, shown: Progress["best"], tries = 0, before = 0, done = 0, finished = true;
   for (;;) {
     const step = run.next();
     if (step.done) {
@@ -112,16 +119,34 @@ export function* solving(tree: Tree, budget: Budget = BUDGET, effort: Care = EFF
       break;
     }
     const { best } = step.value;
-    tries = step.value.tries;
+    tries = before + step.value.tries;
+    done = Math.max(done, 0.9 * step.value.done);
     if (best && best !== plan) shown = { cuts: cutsFor(b, best.picked), removed: best.removed };
     plan = best;
-    const hurry = yield { done: 0.9 * step.value.done, tries, left: 0.8 * effort.shown * (2 + budget.cuts), best: shown };
-    if (hurry && plan) {
+    const hurry = yield { done, tries, left: 0.8 * effort.shown * (2 + budget.cuts), best: shown };
+    if (!hurry && finished) continue;
+    if (plan) {
       finished = false;
       break;
     }
+    if (finished) {
+      finished = false;
+      before = tries;
+      run = search(tree, wood, budget.cuts, { ...effort, ...RUSHED }, seeds(TRY, RUSHED.summers));
+    }
   }
   return { ...(yield* explain(tree, b, plan, tries, effort.shown)), tries, finished };
+}
+
+/** The shortest way to one whole plan. */
+const RUSHED = { summers: 1, stages: 3, wide: 1, ways: 1, rounds: 0 };
+
+/** The budget for the tree as it is now, when part of this winter's wood is already off. */
+function woodToGo(tree: Tree, { least, most }: Wood): Wood {
+  const off = takenOff(tree);
+  if (!off) return { least, most };
+  const left = (share: number) => Math.max(0, (share - off) / (1 - off));
+  return { least: left(least), most: left(most) };
 }
 
 export function solve(tree: Tree, budget: Budget = BUDGET, effort: Care = EFFORTS.full): Answer {
