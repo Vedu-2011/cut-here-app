@@ -123,9 +123,9 @@ describe("floods", () => {
     limit.allow("c", 5000);
     expect(limit.size).toBe(1);
   });
-  test("its memory has an end, and no address is in it", () => {
+  test("its memory has an end, a flood pushes out the oldest and not the next visitor, and no address is in it", () => {
     const limit = new Limit(5, 1000, 3);
-    expect(["a", "b", "c", "d"].map((who) => limit.allow(who, 0))).toEqual([true, true, true, false]);
+    expect(["a", "b", "c", "d"].map((who) => limit.allow(who, 0))).toEqual([true, true, true, true]);
     expect(limit.size).toBe(3);
     limit.allow("203.0.113.7", 2000);
     expect([...(limit as unknown as { seen: Map<string, unknown> }).seen.keys()].join()).not.toContain("203");
@@ -171,8 +171,24 @@ describe("the note", () => {
     ["call 555\u2013010\u20130199", "call [removed]"],
     ["I am @sam_lee", "I am [removed]"],
     ["see https://sam.example/me", "see [removed]"],
+    ["sam at gmail.com", "[removed]"],
+    ["sam.lee AT gmail.com is me", "[removed] is me"],
+    ["sam@ gmail .com", "[removed]"],
+    ["samATgmailDOTcom", "[removed]"],
+    ["sam at gmail", "[removed]"],
+    ["sam@@mail.example", "[removed]"],
+    ["sam at mail . example", "[removed]"],
+    ["sam [at] mail [dot] example", "[removed]"],
+    ["find me at t.me/sam", "find [removed]"],
+    ["instagram.com/sam", "[removed]"],
+    ["it is sam.example/me", "it is [removed]"],
+    ["call 555,010,0199", "call [removed]"],
+    ["call 555_010_0199", "call [removed]"],
+    ["call 555:010:0199", "call [removed]"],
+    ["call 555\u2022010\u20220199", "call [removed]"],
+    ["call 555|010|0199", "call [removed]"],
   ])("%s", (from, to) => expect(cleanNote(from)).toBe(to));
-  test.each(["Why did 25% look dark?", "I cut 3 branches, then 12 more in 2026", "The number 109 went down. Is that bad?", "<b>What is a lit spot?</b>"])("keeps: %s", (text) => {
+  test.each(["Why did 25% look dark?", "I cut 3 branches, then 12 more in 2026", "The number 109 went down. Is that bad?", "<b>What is a lit spot?</b>", "Look at it. It went dark", "It went from 46%, 509 spots to 39%, 553", "I looked at tree 48. Why is it dark?", "Shares were 46, 39, 19, 37", "What is a spur at the end of a branch?"])("keeps: %s", (text) => {
     expect(cleanNote(text)).toBe(text);
   });
   test("an address at the end can't be cut in half and saved", () => {
@@ -211,11 +227,31 @@ test("answers in a folder: a used number can't be used again", async () => {
   expect([await slots.names("2026-12-28/"), await slots.read("2026-12-28/0001")]).toEqual([["2026-12-28/0001"], "a"]);
 });
 
+test("a note made to be slow to clean is still quick", () => {
+  const from = performance.now();
+  for (const part of ["a", "a.", "at ", "1 ", "@", "a@", "a at ", "-", "( ", "dot ", "a at a."]) cleanNote(part.repeat(BODY_MOST).slice(0, BODY_MOST));
+  expect(performance.now() - from).toBeLessThan(1500);
+});
+
+test("answers given at two addresses are counted apart", async () => {
+  const all = new Map<string, string>();
+  const store = {
+    list: async ({ prefix }: { prefix: string }) => ({ blobs: [...all.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
+    set: async (key: string, text: string) => ({ modified: !all.has(key) && !!all.set(key, text) }),
+    get: async (key: string) => all.get(key) ?? null,
+  };
+  const [real, preview] = ["cut-here.example", "test--cut-here.example"].map((host) => blobSlots(store as never, host));
+  await save(real!, "2026-12-28", { answer: "yes", version: 1 });
+  await save(preview!, "2026-12-28", { answer: "no", version: 1 });
+  expect([...all.keys()]).toEqual(["cut-here.example/2026-12-28/0001", "test--cut-here.example/2026-12-28/0001"]);
+  expect((await count(real!)).rows).toEqual([{ day: "2026-12-28", version: 1, yes: 1, no: 0, broke: 0 }]);
+});
+
 test("Netlify's store is asked to refuse a used name", async () => {
   const calls: unknown[] = [];
   const store = { set: async (...all: unknown[]) => { calls.push(all); return { modified: false }; } };
-  expect(await blobSlots(store as never).put("d/0001", "x")).toBe(false);
-  expect(calls).toEqual([["d/0001", "x", { onlyIfNew: true }]]);
+  expect(await blobSlots(store as never, "h").put("d/0001", "x")).toBe(false);
+  expect(calls).toEqual([["h/d/0001", "x", { onlyIfNew: true }]]);
 });
 
 describe("off means off", () => {

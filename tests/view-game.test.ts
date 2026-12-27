@@ -6,7 +6,7 @@ import { branches, chain, firstPiece, mapOf, shortenPoint, woodShare, withAllBey
 import { GOOD_LIGHT } from "../src/view/engine-port.ts";
 import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, plainCut, start } from "../src/view/game.ts";
 import { standIn } from "./stand-in-engine.ts";
-import { GOOD_ONES, TOO_BIG, nextSeed, seedFrom } from "../src/view/seeds.ts";
+import { GOOD_ONES, TOO_BIG, asksForTree, nextSeed, seedFrom } from "../src/view/seeds.ts";
 import { amount, lightAround, shootsBelow, tellStory, turned, verdict } from "../src/view/story.ts";
 
 const first = start(standIn, 6);
@@ -26,6 +26,7 @@ describe("which trees the page can open", () => {
   test("odd addresses open the first tree", () => {
     for (const bad of ["", "?tree=", "?tree=-4", "?tree=1.5", "?tree=1e5", "?tree=<b>", "?tree=9999999999", "?tree= 7"]) expect(seedFrom(bad)).toBe(GOOD_ONES[0]);
     expect(seedFrom("?tree=12")).toBe(12);
+    expect(["", "?utm_source=news", "?tree=12", "?a=b&tree=3"].map(asksForTree)).toEqual([false, false, true, true]);
   });
 
   test("New tree goes through all of them and comes back", () => {

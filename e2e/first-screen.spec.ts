@@ -171,6 +171,11 @@ test("an address that asks for a tree gets no example", async ({ page }) => {
   await expect(line(page)).toHaveText("Tap a branch to cut it.");
 });
 
+test("a link with a newsletter's words behind it still opens on the example", async ({ page }) => {
+  await page.goto("/?utm_source=news");
+  await expect(line(page)).toHaveText("Watch one cut.");
+});
+
 test("the big button during the example only stops it", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#next")).toHaveText("Try it yourself");

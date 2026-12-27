@@ -23,7 +23,8 @@ export class Limit {
     const who = createHmac("sha256", this.key).update(network(address)).digest("base64");
     const before = this.seen.get(who);
     if (!before) {
-      if (this.seen.size >= this.room) return false;
+      // Full: forget the oldest, so a flood from many addresses can't lock everybody else out.
+      if (this.seen.size >= this.room) this.seen.delete(this.seen.keys().next().value!);
       this.seen.set(who, { from: now, times: 1 });
       return true;
     }

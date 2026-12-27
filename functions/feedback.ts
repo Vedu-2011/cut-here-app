@@ -12,6 +12,6 @@ const limit = new Limit();
 export default (request: Request, context: { ip?: string }) => handle(request, {
   address: context.ip ?? "",
   limit,
-  slots: () => blobSlots(getStore({ name: STORE, consistency: "strong" })),
+  slots: () => blobSlots(getStore({ name: STORE, consistency: "strong" }), new URL(request.url).host),
   now: () => new Date(),
 });

@@ -86,6 +86,7 @@ for (const size of SIZES) {
         await expect(b).toBeInViewport({ ratio: 1 });
         expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
       }
+      await expect(page.locator("#live")).toContainText("Did this help? Three buttons");
       await shot(page, "ask");
       await ask.locator("summary").click();
       await expect(ask).toContainText("Please don't write names or contact details.");
@@ -114,7 +115,15 @@ for (const size of SIZES) {
       await page.waitForTimeout(3500);
       await expect(ask).toBeHidden();
       expect(sent).toHaveLength(1);
-      expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)).toBe(0);
+      // One mark in this tab says the question was asked. Nothing else is kept, and a reload doesn't ask again.
+      expect(await page.evaluate(() => [localStorage.length, document.cookie, JSON.stringify(sessionStorage)])).toEqual([0, "", '{"cut-here-asked":"yes"}']);
+      await page.reload();
+      await page.waitForSelector("body[data-ready=yes]");
+      await cutOne(page);
+      await summer(page);
+      await page.waitForTimeout(3500);
+      await expect(ask).toBeHidden();
+      expect(sent).toHaveLength(1);
       expect(errors).toEqual([]);
     });
 
@@ -139,6 +148,12 @@ for (const size of SIZES) {
       await expect(page.locator("#reply-copy")).toHaveText(/Copied|Hold the code/);
       await again(page);
       await expect(page.locator("#reply")).toBeHidden();
+      // A new code is not "Copied" yet.
+      await cutOne(page);
+      await summer(page);
+      await expect(page.locator("#reply")).toBeVisible({ timeout: 9000 });
+      await expect(page.locator("#reply-copy")).toHaveText("Copy");
+      await expect(page.locator("#live")).toContainText("Your code is ready");
       expect(asked).toEqual([]);
       expect(errors).toEqual([]);
     });

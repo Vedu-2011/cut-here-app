@@ -304,7 +304,7 @@ for (const width of [320, 375, 1440]) {
     await expect(page.locator("main")).toContainText("only 1.2 points");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/method-${width}.png`, fullPage: true });
-    await page.locator(".back a").click();
+    await page.getByRole("link", { name: "Cut Here", exact: true }).click();
     await ready(page);
     await page.locator("#about-open").click();
     await page.locator("#about a[href='/method']").click();

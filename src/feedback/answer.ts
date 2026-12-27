@@ -30,12 +30,25 @@ export function readSent(x: unknown): Sent | null {
 }
 
 const GONE = "[removed]";
-/** Email addresses, also "name at mail dot com" and "name (at) mail.com". */
-const EMAILS = [/[^\s@]+@[^\s@]+/g, /[^\s@]+\s?@\s?[^\s@]+\.[^\s@]+/g, /\S+\s*[([{]\s*at\s*[)\]}]\s*\S+/gi, /\S+\s+at\s+\S+(?:\s+dot\s+\S+)+/gi];
-/** Links and @names lead to a person too. */
-const LINKS = [/\b(?:https?:\/\/|www\.)\S+/gi, /@[\p{L}\p{N}_.]+/gu];
-/** Seven digits or more, with the marks people put between them. */
-const PHONE = /[+(]*\p{Nd}(?:[\s().\-/+]*\p{Nd}){6,}/gu;
+/** Email addresses, also written out: "name at mail dot com", "name (at) mail.com", "name at mail.com". */
+const EMAILS = [
+  /[^\s@]+@+\s?[^\s@]+(?:\s\.\s?\p{L}{2,}|\.\s\p{Ll}{2,4}\b)?/gu,
+  /[^\s@]+\s@+\s?[^\s@]+?(?:\.|\s\.\s?)\p{L}{2,}[^\s@]*/gu,
+  /\S+\s*[([{]\s*at\s*[)\]}]\s*\S+(?:\s*[([{]?\s*dot\s*[)\]}]?\s*\S+)*/giu,
+  /\S+\s+at\s+\S+(?:\s+dot\s+\S+)+/giu,
+  /\S+\s+at\s+[\p{L}\p{N}-]+(?:\s?\.[\p{L}\p{N}-]+)*(?:\.|\s\.\s?)\p{L}{2,}\S*/giu,
+  /\S*\s*at\s*(?:gmail|googlemail|yahoo|hotmail|outlook|icloud|proton(?:mail)?|aol)\b(?:\s*(?:\.|dot)\s*\p{L}+)*/giu,
+  /\S+at(?:gmail|googlemail|yahoo|hotmail|outlook|icloud|proton(?:mail)?|aol)\S*/giu,
+];
+/** Links and @names lead to a person too, also without the https in front. */
+const LINKS = [
+  /\b(?:https?:\/\/|www\.)\S+/giu,
+  /[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}\/\S*/gu,
+  /[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|org|net|edu|gov|io|me|gg|co|app|dev|uk|ca|au|in|de|fr)\b/giu,
+  /@[\p{L}\p{N}_.]+/gu,
+];
+/** Seven digits or more, with the marks people put between them. This also takes a long row of plain numbers: better too much than a phone number kept. */
+const PHONE = /[+(]*\p{Nd}(?:(?:[\s().\-/+_:;|*~\u00b7\u2022]|,(?=\S))*\p{Nd}){6,}/gu;
 
 /** Takes out what looks like a way to reach somebody, then cuts to 200 letters. */
 export function cleanNote(text: string): string {

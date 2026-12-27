@@ -11,6 +11,9 @@ export function seedFrom(search: string): number {
   return /^\d{1,9}$/.test(text) ? Number(text) : GOOD_ONES[0];
 }
 
+/** true when the address names a tree. Other words in the address, such as the ones a newsletter adds to a link, don't count. */
+export const asksForTree = (search: string) => new URLSearchParams(search).has("tree");
+
 export function nextSeed(seed: number): number {
   const at = (GOOD_ONES as readonly number[]).indexOf(seed);
   return at < 0 ? GOOD_ONES[0] : GOOD_ONES[(at + 1) % GOOD_ONES.length]!;

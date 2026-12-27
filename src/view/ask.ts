@@ -14,6 +14,22 @@ async function send(sent: Sent): Promise<boolean> {
   }
 }
 
+const ASKED = "cut-here-asked";
+/** One question in a visit, also after a reload. The mark stays in this browser tab, says only "yes", and is never sent. */
+export function askedBefore(): boolean {
+  if (!__FEEDBACK__) return false;
+  try {
+    return sessionStorage.getItem(ASKED) !== null;
+  } catch {
+    return false;
+  }
+}
+export function rememberAsked() {
+  try {
+    sessionStorage.setItem(ASKED, "yes");
+  } catch { /* a browser that keeps nothing may ask again after a reload */ }
+}
+
 /** "Did this help?" One tap, then thanks. `tell` puts words on the page. */
 export function openAsk(tell: (text: string) => void): { show(): void; hide(): void } {
   const box = document.getElementById("ask")!;

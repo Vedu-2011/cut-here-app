@@ -1,6 +1,6 @@
 import type { Tree, Vec3 } from "../contract.ts";
 import { isYoungWood } from "../contract.ts";
-import { openAsk } from "./ask.ts";
+import { askedBefore, openAsk, rememberAsked } from "./ask.ts";
 import { branches, firstPiece, mapOf, nameOf, shortenPoint, withAllBeyond, woodShare } from "./branches.ts";
 import { copyText } from "./copy.ts";
 import { GOOD_LIGHT, engine } from "./engine-port.ts";
@@ -14,7 +14,7 @@ import { isMine, myTree } from "./my-tree.ts";
 import type { Age, Crowd, Form } from "./my-tree.ts";
 import { replyCode } from "./reply-code.ts";
 import type { TreeScene } from "./scene.ts";
-import { nextSeed, seedFrom } from "./seeds.ts";
+import { asksForTree, nextSeed, seedFrom } from "./seeds.ts";
 import { TOO_MUCH, amount, capital, percent, sunShare } from "./story.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -68,18 +68,25 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
 
   const tell = (text: string) => { $("live").textContent = text; };
   const ask = __FEEDBACK__ && !round ? openAsk(tell) : null;
-  let asked = false;
+  let asked = askedBefore();
   /** true from the press of "See next summer" until the summer has finished growing. */
   let endWaits = false;
   function showEnd() {
     endWaits = false;
     if (ask) {
       // Once in a visit, answered or not.
-      if (!asked) ask.show();
+      if (!asked) {
+        ask.show();
+        rememberAsked();
+        // The box sits before the big button, where the focus is, so say that it is there.
+        $("live").textContent = `${$("say").textContent} Did this help? Three buttons, just before the big one.`;
+      }
       asked = true;
     } else {
       $("reply-code").textContent = replyCode(now);
       $("reply").hidden = false;
+      button("reply-copy").textContent = "Copy";
+      $("live").textContent = `${$("say").textContent} Your code is ready, just before the big button.`;
     }
     document.body.classList.add("ended");
   }
@@ -603,7 +610,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
 
   // ---- The example: only for a visitor who didn't ask for a certain tree ----
 
-  if (scene && !round && now.tree.seed === EXAMPLE.seed && !location.search) {
+  if (scene && !round && now.tree.seed === EXAMPLE.seed && !asksForTree(location.search)) {
     const fresh = now;
     /** Any of these hands the tree over, at once. */
     const TOUCHES = ["pointerdown", "keydown", "wheel", "click"] as const;
