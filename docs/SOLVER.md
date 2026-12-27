@@ -92,6 +92,12 @@ All of them get the same trees, the same places to cut, the same wood and the sa
 - **Greedy, looks at the tree as it stands:** the best single cut for light, again and again. It never thinks about regrowth.
 - **Greedy, regrows a summer after every cut:** the best cut for its wood, on next summer's tree. This is the strongest greedy I could make. I tried four on the tuning trees and kept this one.
 
+## What it doesn't do
+- **It plans for one summer, not for years.** The table above shows what is left after three.
+- **It counts light and nothing else.** Not fruit, wounds, or whether the tree looks right.
+- **A blind spot in the search.** When it has shortened a branch, its quick look at the next cut doesn't see the new shoots on that branch. The summers it really grows do have them. A reviewer found this after the settings were final and tried a fix on 44 tuning trees with the quick setting: the scores didn't move. So it stays as it is.
+- **The reasons are about this plan.** "6 more spots" means with this cut next to without it, when all the other cuts are made.
+
 ## How it was tuned
 Every choice was made on 60 other trees (`tune` in `docs/solver/trees.json`). The settings were final before the first of the trees above was scored. The 360 trees and the 80 trees were each scored once.
 
@@ -128,6 +134,10 @@ asked.cancel();               // forget it: `answer` fails with an error named "
 | `removed` | Share of the live wood the plan takes off |
 | `uncut`, `planned` | Next summer with no cuts and with the plan: `share` in good light, `lit` spots, all `spots` |
 | `tries`, `finished` | How many plans it grew. `finished` is false when it was told to hurry or ran out of time |
+
+Two errors to catch: `Cancelled`, and "There is no way to cut this tree inside the budget." The second one comes up on very small trees, and when the cuts already made leave no way to end between 23 and 25%.
+
+Cuts already made this winter count. Pass in a tree with 10% off and it plans the rest. Pass in one with 23% off and it only takes dead branches.
 
 Show `share` and `lit` side by side. The share can go up while the tree keeps fewer lit spots.
 
