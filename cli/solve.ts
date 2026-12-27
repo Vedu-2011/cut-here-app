@@ -1,0 +1,69 @@
+/**
+ * Writes the cuts of the solver and its rivals, one file per tree, ready for the harness.
+ *
+ *   node cli/solve.ts tune|practice|split OUTDIR METHOD...
+ *
+ * tune and practice are the lists in docs/solver/trees.json. split is the 80 practice trees of bench/split.json; the test trees in
+ * that file are never touched. OUTDIR/METHOD/<shape>-<seed>.json holds the cuts, OUTDIR/METHOD.jsonl what each took.
+ * Stop it any time and run it again: it goes on. JOBS sets how many trees at once, 3 if not set.
+ */
+import { fork } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { FORMAT_VERSION, removedShare } from "../src/contract.ts";
+import type { Cut, CutsFile, Tree } from "../src/contract.ts";
+import { cut, grow } from "../src/engine/index.ts";
+import { BUDGET, EFFORTS, solve } from "../src/solver/index.ts";
+import { gardenerCuts, greedyCuts } from "../src/solver/rivals.ts";
+import type { PracticeTree } from "./practice-trees.ts";
+
+/** More cuts than any plan needs, so only the wood limits it. */
+const ANY = 200;
+const TRY = [1000, 1001];
+const greedy = (sees: "winter" | "summer", by: "light" | "light for wood", cuts = BUDGET.cuts) => (tree: Tree) =>
+  greedyCuts(tree, BUDGET, cuts, { sees, by }, EFFORTS.full, TRY);
+
+const METHODS: Record<string, (tree: Tree) => Cut[]> = {
+  solver: (tree) => solve(tree).cuts,
+  quick: (tree) => solve(tree, BUDGET, EFFORTS.quick).cuts,
+  "solver-any": (tree) => solve(tree, { ...BUDGET, cuts: ANY }).cuts,
+  // Best single cut each time: by light alone or by light for its wood, on the tree as it stands or after a summer regrown for every cut.
+  "greedy-winter": greedy("winter", "light"),
+  "greedy-winter-wood": greedy("winter", "light for wood"),
+  "greedy-summer": greedy("summer", "light"),
+  greedy: greedy("summer", "light for wood"),
+  "greedy-any": greedy("summer", "light for wood", ANY),
+  gardener: (tree) => gardenerCuts(tree, BUDGET),
+};
+
+const [name, out, ...methods] = process.argv.slice(2);
+if (!name || !out || !methods.length || methods.some((m) => !METHODS[m])) throw new Error(`node cli/solve.ts tune|practice|split OUTDIR ${Object.keys(METHODS).join("|")}`);
+const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Record<string, PracticeTree[]>;
+if (!["tune", "practice", "split"].includes(name)) throw new Error("the first word is tune, practice or split");
+const trees = name === "split" ? read("../bench/split.json").practice! : read("../docs/solver/trees.json")[name]!;
+const jobs = methods.flatMap((m) => trees.map((t) => ({ m, t, file: `${out}/${m}/${t.shape}-${t.seed}.json` })));
+for (const m of methods) mkdirSync(`${out}/${m}`, { recursive: true });
+
+const mine = process.env.CUT_HERE_PART;
+if (mine === undefined) {
+  const parts = Number(process.env.JOBS ?? 3);
+  const codes = await Promise.all(Array.from({ length: parts }, (_, i) => new Promise((done) => {
+    fork(process.argv[1]!, process.argv.slice(2), { env: { ...process.env, CUT_HERE_PART: `${i}/${parts}` } }).on("exit", done);
+  })));
+  if (codes.some((c) => c !== 0)) process.exit(1);
+  console.log(`${jobs.length} cuts files in ${out}`);
+} else {
+  const [i, parts] = mine.split("/").map(Number);
+  for (const { m, t, file } of jobs.filter((_, k) => k % parts! === i)) {
+    if (existsSync(file)) continue;
+    const tree = grow(t.seed, t.shape, t.years);
+    const start = performance.now();
+    const cuts = METHODS[m]!(tree).map(({ node, kind }) => ({ node, kind }));
+    const ms = Math.round(performance.now() - start);
+    const after = cut(tree, cuts);
+    const alive = new Set(tree.nodes.filter((n) => n.alive).map((n) => n.id));
+    appendFileSync(`${out}/${m}.jsonl`, JSON.stringify({ shape: t.shape, seed: t.seed, pieces: tree.nodes.length, cuts: cuts.filter((c) => alive.has(c.node)).length, removed: removedShare(tree, after), ms }) + "\n");
+    const { engine, seed, shape, year, nextId } = tree;
+    const all: CutsFile = { format: "cut-here/cuts", version: FORMAT_VERSION, for: { engine, seed, shape, year, nextId }, cuts };
+    writeFileSync(file, JSON.stringify(all));
+  }
+}
