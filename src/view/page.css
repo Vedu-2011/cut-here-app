@@ -78,7 +78,7 @@ header button:disabled { color: inherit; opacity: 0.45; background: transparent;
 
 #panel {
   background: var(--paper); border-radius: 16px 16px 0 0; box-shadow: var(--sheet);
-  padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 10px;
+  padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); display: grid; grid-auto-rows: max-content; gap: 10px;
 }
 #say { min-height: 63px; font-size: 15px; line-height: 21px; font-weight: 500; text-wrap: pretty; }
 #score { width: 100%; border-collapse: collapse; table-layout: fixed; }

@@ -25,7 +25,7 @@ interface Picked {
 /** A thing on the tree with a tag beside it. */
 interface Pin { at: Vec3; element: HTMLElement; tag: HTMLElement; along: Vec3 | null; width: number }
 
-const WELCOME = "Pruning lets light in. Get good light to more of the tree, and keep as much fruit as you can.";
+const WELCOME = "Let light into more of the tree, and keep as much fruit as you can.";
 const NO_PICTURE = "Your browser can't draw the tree (WebGL is off). You can still pick a branch from the branch list.";
 const LIGHT_NOW = "Warm colors get more sun. This is the light with the leaves out right now. The score waits for next summer.";
 
