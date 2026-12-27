@@ -92,9 +92,14 @@ for (const { width, height, touch } of SIZES) {
       await expect(page.locator("#line")).toHaveText("This is next summer.");
       await expect(page.locator("#when")).toHaveText("This summer");
       await expect(page.locator("#key-summer")).toBeVisible();
-      await expect(page.locator("#say")).toContainText(/^You took the whole branch off/);
+      await expect(page.locator("#say")).toContainText(/^(That was a lot to cut in one winter\. )?You took the whole branch off/);
       await page.waitForTimeout(3500);
       expect(await score(page)).not.toBe(afterCut);
+      expect(await page.evaluate(() => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const covers = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        return [...document.querySelectorAll("#marks .tag")].filter((t) => [...document.querySelectorAll(".round:not([hidden])")].some((b) => covers(box(t), box(b)))).length;
+      }), "a tag covers a turn button").toBe(0);
       await expect(page.locator("#lit-uncut")).toHaveText(/^\d+%$/);
       const summer = await score(page);
       await shot("4-summer");
@@ -223,6 +228,7 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     await ready(page);
     await page.locator("#next").click();
+    await expect(page.locator("#when")).toHaveText("This summer", { timeout: 400 });
     await expect(page.locator("#lit")).toHaveText(await page.locator("#lit-uncut").innerText(), { timeout: 400 });
     const frames = await page.evaluate(() => new Promise<number>((done) => {
       let n = 0;

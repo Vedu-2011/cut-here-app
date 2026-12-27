@@ -1,5 +1,5 @@
 import type { Cut, Tree } from "../contract.ts";
-import { standIn } from "./mock/stand-in-engine.ts";
+import { real } from "./real-engine.ts";
 
 /** Everything the page needs from an engine. The page talks to trees only through this. */
 export interface ViewEngine {
@@ -17,4 +17,4 @@ export interface ViewEngine {
 /** Below this share of full sun a spot counts as too shady for good fruit (bench/FROZEN.md uses the same number). */
 export const GOOD_LIGHT = 0.3;
 
-export const engine: ViewEngine = standIn;
+export const engine: ViewEngine = real;

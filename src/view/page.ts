@@ -112,10 +112,12 @@ export function openPage(scene: TreeScene | null) {
       p.element.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${angle}rad)`;
       const right = s.x + 26 + p.width < stage.right - 6;
       const x = Math.max(stage.left + 6, right ? s.x + 24 : s.x - 24 - p.width);
-      let y = Math.max(stage.top + 34, Math.min(stage.bottom - 90, s.y - 13));
-      const hits = () => taken.find((t) => x < t.x + t.w + 4 && x + p.width + 4 > t.x && Math.abs(y - t.y) < 31);
-      const way = (hits()?.y ?? 0) <= y ? 1 : -1;
-      for (let t = hits(), i = 0; t && i < 4; t = hits(), i++) y = t.y + 32 * way;
+      // The nearest height that is free, between the key above and the turn buttons below.
+      const top = stage.top + 34, bottom = Math.max(top, stage.bottom - 90);
+      const wish = Math.max(top, Math.min(bottom, s.y - 13));
+      const free = (y: number) => y >= top && y <= bottom && !taken.some((t) => x < t.x + t.w + 4 && x + p.width + 4 > t.x && Math.abs(y - t.y) < 31);
+      const y = [0, 32, -32, 64, -64, 96, -96].map((d) => wish + d).find(free)
+        ?? taken.map((t) => t.y - 32).find(free) ?? wish;
       taken.push({ x, y, w: p.width });
       p.tag.style.transform = `translate(${x}px, ${y}px)`;
     }
@@ -276,10 +278,20 @@ export function openPage(scene: TreeScene | null) {
     const up = picked && biggerThan(picked);
     if (up) select(choose(up.first, up.tapped));
   };
+  let growing = false;
   button("next").onclick = () => {
     if (now.phase === "summer" && now.summers >= MOST_SUMMERS) button("new-tree").click();
     else if (now.phase === "summer") go(backToWinter(now));
-    else go(nextSummer(engine, now), true);
+    else if (!growing) {
+      // A big tree takes a moment to grow on a phone. Say so first, then do the work.
+      const before = now;
+      growing = true;
+      button("next").textContent = "Growing…";
+      requestAnimationFrame(() => setTimeout(() => {
+        growing = false;
+        if (now === before) go(nextSummer(engine, before), true);
+      }));
+    }
   };
   button("undo").onclick = () => {
     const before = past.pop();
