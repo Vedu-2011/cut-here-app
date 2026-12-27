@@ -1,9 +1,15 @@
-import type { Cut, Tree } from "../contract.ts";
+import type { Cut, Tree, Vec3 } from "../contract.ts";
 import { isYoungWood, removedShare } from "../contract.ts";
 import { GOOD_LIGHT } from "./engine-port.ts";
 import type { ViewEngine } from "./engine-port.ts";
+import { mapOf } from "./branches.ts";
 import { tellStory } from "./story.ts";
 import type { Story } from "./story.ts";
+
+/** Where wood was cut. `toward` = the way the lost branch pointed, or null when the end of a branch was cut. */
+export interface Wound { at: number; toward: Vec3 | null; radius: number }
+/** A piece that was cut off this winter and is lying under the tree. `tree` is the tree it was cut from. */
+export interface Fallen { tree: Tree; first: number }
 
 /** What the page is showing. Never changed in place, so undo is just going back to the one before. */
 export interface Moment {
@@ -13,10 +19,14 @@ export interface Moment {
   uncut: Tree;
   /** The tree at the start of this winter, before any of this winter's cuts. */
   winterStart: Tree;
+  /** Light on this tree right now, with its leaves out. */
   light: Map<number, number>;
   fruit: number[];
+  /** Light and fruit are last summer's until the next summer is grown. Only `cut` moves in winter. */
   score: Score;
   uncutScore: Score;
+  wounds: Wound[];
+  fallen: Fallen[];
   /** Only in summer. */
   story: Story | null;
 }
@@ -40,12 +50,20 @@ function look(engine: ViewEngine, tree: Tree, cut: number) {
 export function start(engine: ViewEngine, seed: number): Moment {
   const tree = engine.makeTree(seed);
   const seen = look(engine, tree, 0);
-  return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, story: null };
+  return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, wounds: [], fallen: [], story: null };
 }
 
 export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
   const tree = engine.cut(m.tree, [cut]);
-  return { ...m, tree, ...look(engine, tree, removedShare(m.winterStart, tree)), story: null };
+  const { light } = look(engine, tree, 0);
+  const { byId, kids } = mapOf(m.tree);
+  const n = byId.get(cut.node)!;
+  const wound: Wound = cut.kind === "thin" ? { at: n.parent!, toward: n.direction, radius: n.radius } : { at: n.id, toward: null, radius: n.radius };
+  const lost = cut.kind === "thin" ? [n] : (kids.get(n.id) ?? []);
+  return {
+    ...m, tree, light, fruit: [], score: { ...m.score, cut: removedShare(m.winterStart, tree) }, story: null,
+    wounds: [...m.wounds, wound], fallen: [...m.fallen, ...lost.map((x) => ({ tree: m.tree, first: x.id }))],
+  };
 }
 
 export function nextSummer(engine: ViewEngine, m: Moment): Moment {
@@ -57,7 +75,7 @@ export function nextSummer(engine: ViewEngine, m: Moment): Moment {
   const alone = m.tree === m.winterStart ? tree : m.winterStart === m.uncut ? uncut : engine.grow(m.winterStart, 1);
   const aloneLight = alone === tree ? seen.light : alone === uncut ? uncutSeen.light : engine.light(alone);
   const story = tellStory({ tree, light: seen.light, lit: seen.score.lit, cut: m.score.cut, start: m.winterStart, alone, aloneLight });
-  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, story };
+  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], story };
 }
 
 /** The leaves drop and the next winter's cutting starts. Same wood. */

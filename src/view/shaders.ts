@@ -8,7 +8,7 @@ vec3 groundColor(vec2 p) {
   float d = length(p);
   vec3 c = mix(uGroundNear, uGroundFar, smoothstep(1.0, 16.0, d));
   // Bare soil in a ring under the tree, and faint mown rows.
-  c = mix(c * vec3(0.80, 0.74, 0.76), c, smoothstep(0.55, 0.95, d + 0.05 * sin(atan(p.y, p.x) * 9.0)));
+  c = mix(c * vec3(0.86, 0.78, 0.76), c, smoothstep(0.62, 0.66, d + 0.025 * sin(atan(p.y, p.x) * 11.0) + 0.02 * sin(atan(p.y, p.x) * 23.0)));
   float row = smoothstep(-0.2, 0.2, sin(p.x * 2.6 + p.y * 0.4)) - 0.5;
   return c * (1.0 + 0.035 * row * smoothstep(14.0, 3.0, d));
 }
@@ -75,6 +75,7 @@ const WOOD_AT = /* glsl */ `
 attribute vec2 aRadius;
 attribute vec4 aOrigin;
 uniform float uPixel;
+uniform float uLeast;
 uniform vec3 uFall;     // x: how far around it has tipped, y: how far down it has moved, z: 1 while it is a cut piece
 uniform vec3 uFallAt;
 uniform vec3 uFallAxis;
@@ -83,8 +84,8 @@ vec3 fallen(vec3 p) {
   if (uFall.z < 0.5) return p;
   p = uFallAt + spin(p - uFallAt, uFallAxis, uFall.x);
   p.y -= uFall.y;
-  // A branch on the ground lies flat instead of poking through it.
-  return vec3(p.x, p.y < 0.12 ? 0.02 + 0.1 * exp(p.y - 0.12) : p.y, p.z);
+  // Twigs that would poke into the ground are pressed flat on it.
+  return vec3(p.x, p.y < 0.02 ? 0.02 + 0.06 * (p.y - 0.02) : p.y, p.z);
 }
 vec3 woodAt(float least) {
   float g = ease(uGrow / 0.75);
@@ -110,7 +111,7 @@ void main() {
   vNormal = turned(n);
   vColor = aColor;
   vMark = aMark;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(woodAt(aMark > 0.5 ? 1.25 : 0.62), 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(woodAt(aMark > 0.5 ? 1.25 : uLeast), 1.0);
 }`;
 
 export const woodFragment = /* glsl */ `
@@ -199,25 +200,31 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 
-export const fruitVertex = /* glsl */ `
+/** Small balls: fruit, and the red ends where something was cut. */
+export const roundVertex = /* glsl */ `
 ${TURN}
+uniform float uPixel;
 attribute vec4 iAt;
 attribute float iTime;
 varying vec3 vNormal;
 void main() {
   float open = ease((uGrow - iTime) / 0.14);
   vNormal = normal;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(turned(iAt.xyz) + position * iAt.w * open, 1.0);
+  vec3 at = turned(iAt.xyz);
+  float w = (projectionMatrix * modelViewMatrix * vec4(at, 1.0)).w;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(at + position * max(iAt.w, 2.8 * w / uPixel) * open, 1.0);
 }`;
 
-export const fruitFragment = /* glsl */ `
+const ROUND = (color: string, shine: string) => /* glsl */ `
 precision highp float;
 ${COMMON}
 uniform float uGlow;
 varying vec3 vNormal;
 void main() {
   vec3 n = normalize(vNormal);
-  vec3 c = lit(vec3(1.0, 0.76, 0.16), n, uGlow * 0.5);
-  c += vec3(0.5) * pow(max(0.0, dot(n, normalize(vec3(-0.45, 0.7, 0.6)))), 24.0);
+  vec3 c = lit(vec3(${color}), n, max(uGlow, 0.3));
+  c += vec3(${shine}) * pow(max(0.0, dot(n, normalize(vec3(-0.45, 0.7, 0.6)))), 24.0);
   gl_FragColor = vec4(c, 1.0);
 }`;
+export const fruitFragment = ROUND("1.0, 0.76, 0.16", "0.5");
+export const woundFragment = ROUND("0.86, 0.16, 0.24", "0.1");

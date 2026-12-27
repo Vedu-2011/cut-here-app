@@ -38,6 +38,8 @@ const CLEAR = 0.02;
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 export const count = (n: number) => WORDS[n] ?? String(n);
 export const percent = (x: number) => `${Math.round(x * 100)}%`;
+/** For amounts of wood: a small cut is never called 0%. */
+export const amount = (x: number) => (x > 0 && x < 0.01 ? "under 1%" : percent(x));
 const shoots = (n: number) => `${count(n)} new shoot${n === 1 ? "" : "s"}`;
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 

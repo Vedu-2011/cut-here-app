@@ -161,8 +161,8 @@ export function woodMesh(tree: Tree, paint: Paint, light: Map<number, number>, b
 function leafShape(): { position: number[]; normal: number[] } {
   const base = [0, 0, 0];
   const tip = [0, -0.06, 1];
-  const left = [0.27, 0.1, 0.45];
-  const right = [-0.27, 0.1, 0.45];
+  const left = [0.33, 0.1, 0.42];
+  const right = [-0.33, 0.1, 0.42];
   const position = [base, tip, left, base, right, tip].flat();
   const face = (a: number[], b: number[], c: number[]) => {
     const p = b.map((x, i) => x - a[i]!);
@@ -201,7 +201,7 @@ export function leafMesh(tree: Tree, paint: Paint, light: Map<number, number>, g
       const out: Vec3 = [Math.cos(turn), 0.05 + 0.5 * scatter(n.id, i + 7), Math.sin(turn)];
       const d = out.map((x, k) => x + n.direction[k]! * 0.55);
       const l = Math.hypot(...d);
-      const size = 0.075 + 0.045 * scatter(n.id, i + 3);
+      const size = 0.09 + 0.05 * scatter(n.id, i + 3);
       at.push(...n.position, size);
       dir.push(d[0]! / l, d[1]! / l, d[2]! / l);
       let c: Rgb;
@@ -228,22 +228,24 @@ export function leafMesh(tree: Tree, paint: Paint, light: Map<number, number>, g
   return g;
 }
 
-export function fruitMesh(tree: Tree, fruit: readonly number[]): InstancedBufferGeometry {
-  const { byId } = mapOf(tree);
-  const ball = new IcosahedronGeometry(1, 2);
+export interface Round { at: Vec3; radius: number; /** When it pops up during the summer, 0 to 1. */ time?: number }
+
+export function roundMesh(rounds: readonly Round[]): InstancedBufferGeometry {
+  const ball = new IcosahedronGeometry(1, 1);
   const g = new InstancedBufferGeometry();
   g.setAttribute("position", ball.getAttribute("position"));
   g.setAttribute("normal", ball.getAttribute("normal"));
-  const at = new Float32Array(fruit.length * 4);
-  const time = new Float32Array(fruit.length);
-  fruit.forEach((id, i) => {
-    const p = byId.get(id)!.position;
-    const r = 0.036 + 0.01 * scatter(id, 1);
-    at.set([p[0], p[1] - r * 1.4, p[2], r], i * 4);
-    time[i] = 0.72 + 0.14 * scatter(id, 2);
-  });
-  g.setAttribute("iAt", new InstancedBufferAttribute(at, 4));
-  g.setAttribute("iTime", new InstancedBufferAttribute(time, 1));
-  g.instanceCount = fruit.length;
+  g.setAttribute("iAt", new InstancedBufferAttribute(new Float32Array(rounds.flatMap((r) => [...r.at, r.radius])), 4));
+  g.setAttribute("iTime", new InstancedBufferAttribute(new Float32Array(rounds.map((r) => r.time ?? -1)), 1));
+  g.instanceCount = rounds.length;
   return g;
+}
+
+export function fruitMesh(tree: Tree, fruit: readonly number[]): InstancedBufferGeometry {
+  const { byId } = mapOf(tree);
+  return roundMesh(fruit.map((id) => {
+    const p = byId.get(id)!.position;
+    const radius = 0.036 + 0.01 * scatter(id, 1);
+    return { at: [p[0], p[1] - radius * 1.4, p[2]], radius, time: 0.7 + 0.15 * scatter(id, 2) };
+  }));
 }

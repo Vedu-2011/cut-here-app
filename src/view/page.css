@@ -1,0 +1,183 @@
+@font-face { font-family: "Familjen Grotesk"; src: url("/fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+:root {
+  --ink: #241a2e;
+  --soft: #63566b;
+  --paper: #fffaf2;
+  --sand: #f3e7d8;
+  --persimmon: #f0a35e;
+  --paint: #c91f35;
+  --paint-soft: #fbdcd8;
+  --shoot: #c9e04a;
+  --shade: #4b3b6b;
+  --fruit: #ffc229;
+  --on-sky: var(--ink);
+  --sheet: 0 -10px 40px rgb(60 30 50 / 0.18);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  font: 400 15px/1.4 "Figtree", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#9db4cb, #fcddb4 46%, #c9b3a8 47%, #c0b2ac);
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-air="light"] { --on-sky: var(--paper); }
+[hidden] { display: none !important; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#tree { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+#marks { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+main {
+  position: fixed; inset: 0; pointer-events: none;
+  display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr);
+  padding-top: env(safe-area-inset-top);
+}
+header, #panel, #stage button { pointer-events: auto; }
+
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button {
+  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--sand); font-weight: 600; line-height: 1.15;
+  transition: background-color 0.15s, transform 0.1s;
+}
+button:active:not(:disabled) { transform: scale(0.975); }
+button:disabled { cursor: default; color: #85788b; background: #f7efe4; }
+:focus-visible { outline: 3px solid #2c5fd1; outline-offset: 2px; }
+.quiet { background: transparent; padding: 6px 10px; }
+
+header { display: flex; align-items: center; padding: 4px 6px 0 16px; color: var(--on-sky); transition: color 0.4s; }
+.name { margin-right: auto; }
+h1 { font: 700 18px/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+#practice { font-size: 12px; line-height: 1.2; }
+header button:disabled { color: inherit; opacity: 0.45; background: transparent; }
+#line {
+  padding: 2px 16px 0; color: var(--on-sky); transition: color 0.4s;
+  font: 700 27px/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -0.02em;
+}
+
+#stage { position: relative; min-height: 0; }
+.key {
+  position: absolute; left: 16px; top: 8px; padding: 0; list-style: none;
+  display: flex; align-items: center; gap: 4px 12px; font-size: 13px; font-weight: 600; color: var(--on-sky);
+}
+.key li { display: flex; align-items: center; gap: 5px; }
+.key li i { width: 12px; height: 12px; border-radius: 4px; }
+.ramp { position: relative; width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #3a2b5c, #6e3b70 15%, #d2603f 30%, #f5a83b 55%, #fff0b0); }
+.ramp::after { content: ""; position: absolute; left: 30%; top: -3px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--paper); }
+.ramp b { position: absolute; left: 30%; top: 15px; margin-left: -3px; font: 500 12px/1 "Figtree", sans-serif; white-space: nowrap; }
+.round { position: absolute; bottom: 10px; width: 48px; height: 48px; padding: 0; background: rgb(255 250 242 / 0.86); }
+.round svg { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#turn-left { left: 12px; }
+#turn-right { right: 12px; }
+.round.wide { width: auto; left: 50%; translate: -50% 0; padding: 0 14px; }
+
+#panel {
+  background: var(--paper); border-radius: 16px 16px 0 0; box-shadow: var(--sheet);
+  padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 10px;
+}
+#say { min-height: 63px; font-size: 15px; line-height: 21px; font-weight: 500; text-wrap: pretty; }
+#score { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#score th, #score td { padding: 0; text-align: left; font-weight: 500; }
+#score thead th { font-size: 13px; vertical-align: bottom; line-height: 16px; color: var(--soft); }
+#score tbody th { font-size: 13px; color: var(--soft); }
+#score .yours td { font: 700 25px/30px "Familjen Grotesk", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+#score .uncut { font-size: 14px; line-height: 18px; color: var(--soft); font-variant-numeric: tabular-nums; }
+#score td.much { color: var(--paint); }
+
+.stack { display: grid; }
+.stack > div { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 54px minmax(44px, auto); gap: 8px; }
+.stack > [inert] { visibility: hidden; }
+#do-tree .main { grid-column: 1 / -1; }
+#do-tree button:not(.main) { grid-column: span 4; font-size: 14px; padding: 4px 6px; }
+.main { background: var(--persimmon); font-size: 18px; }
+#light[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#do-branch button { grid-column: span 5; }
+#do-branch button:nth-child(odd) { grid-column: span 7; }
+.cut { background: var(--paint); color: #fff; font-size: 15px; padding: 4px 6px; }
+.cut small { display: block; font-size: 13px; font-weight: 500; }
+.cut.dashed { background: var(--paint-soft); color: #8d1024; }
+.cut:disabled { background: #f7efe4; color: #85788b; }
+@media (hover: hover) {
+  button:hover:not(:disabled) { background: #ebdac6; }
+  .quiet:hover:not(:disabled) { background: rgb(255 250 242 / 0.35); }
+  .main:hover:not(:disabled) { background: #f4b176; }
+  .round:hover { background: var(--paper) !important; }
+  .cut:hover:not(:disabled) { background: #b0162b; }
+  .cut.dashed:hover:not(:disabled) { background: #f7c8c3; }
+  #light[aria-pressed="true"]:hover { background: #3a2c47; }
+}
+
+/* Marks that sit on the tree itself. */
+.mark { position: absolute; left: 0; top: 0; }
+.mark b { position: absolute; left: -19px; top: -2.5px; width: 38px; height: 5px; border-radius: 3px; background: var(--paint); box-shadow: 0 0 0 2px var(--paper); }
+.mark.dashed b { background: repeating-linear-gradient(90deg, var(--paint) 0 8px, var(--paper) 8px 12px); }
+.tag {
+  position: absolute; left: 0; top: 0; white-space: nowrap; border-radius: 6px; padding: 4px 8px;
+  background: var(--paper); font-size: 14px; line-height: 18px; font-weight: 600; box-shadow: 0 3px 12px rgb(60 30 50 / 0.22);
+}
+.tag.shoots { background: var(--shoot); }
+.tag.shade { background: var(--shade); color: var(--paper); }
+.tag.light { background: var(--fruit); }
+.dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 4px var(--ink); }
+.dot.shoots, .dot.shade, .dot.light { left: -5px; top: -5px; width: 10px; height: 10px; box-shadow: 0 0 0 2.5px var(--paper); }
+.dot.shoots { background: var(--shoot); }
+.dot.shade { background: var(--shade); }
+.dot.light { background: var(--fruit); }
+body[data-air="light"] .tag.shade { background: var(--paper); color: var(--ink); }
+.tag, .dot { animation: pop 0.25s ease-out; }
+@keyframes pop { from { opacity: 0; } }
+
+dialog { border: 0; color: var(--ink); background: var(--paper); padding: 0 16px 16px; box-shadow: var(--sheet); }
+dialog::backdrop { background: rgb(36 26 46 / 0.18); }
+dialog[open] { position: fixed; margin: auto 0 0; width: 100%; max-width: none; max-height: 58dvh; border-radius: 16px 16px 0 0; overflow: auto; overscroll-behavior: contain; }
+.top { position: sticky; top: 0; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 10px 0 6px; }
+.top .quiet { margin-right: -10px; }
+h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
+#list ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+#list li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
+#list li span:last-child { font-weight: 500; color: var(--soft); white-space: nowrap; }
+#about p { max-width: 60ch; padding: 4px 0 8px; }
+#about a { font-weight: 600; text-underline-offset: 3px; }
+
+@media (max-height: 640px) {
+  #panel { gap: 6px; padding-top: 10px; }
+  #say { min-height: 42px; font-size: 14px; }
+  #line { font-size: 23px; }
+  #score .yours td { font-size: 22px; line-height: 25px; }
+  #say { line-height: 20px; }
+  .stack > div { grid-template-rows: 48px minmax(44px, auto); gap: 6px; }
+}
+@media (max-width: 359px) {
+  #do-tree button:not(.main) { font-size: 13px; padding: 2px; }
+  .cut { font-size: 14px; padding: 4px 2px; }
+  .key { gap: 4px 9px; }
+  #score thead th, #score tbody th { font-size: 12px; white-space: nowrap; }
+  .cut small { font-size: 12px; }
+  .ramp { width: 100px; }
+}
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  main { grid-template: auto auto 1fr auto / 412px minmax(0, 1fr); padding: 24px 24px 28px 36px; column-gap: 24px; }
+  header { grid-column: 1 / -1; padding: 0; }
+  h1 { font-size: 24px; }
+  #practice { font-size: 14px; }
+  #line { grid-column: 1; padding: 18px 0 0; font-size: clamp(32px, 3.900vw, 56px); line-height: 1; max-width: 12ch; text-wrap: balance; }
+  #stage { grid-column: 2; grid-row: 2 / 5; }
+  .key { left: auto; right: 0; top: 14px; font-size: 15px; gap: 16px; }
+  .ramp { width: 200px; height: 12px; }
+  #panel { grid-area: 4 / 1; border-radius: 16px; padding: 22px; gap: 16px; box-shadow: 0 18px 50px rgb(60 30 50 / 0.2); }
+  #say { font-size: 17px; line-height: 24px; min-height: 96px; }
+  #score .yours td { font-size: 32px; line-height: 38px; }
+  .tag { font-size: 15px; }
+  dialog[open] { margin: auto auto 28px 36px; width: 412px; border-radius: 16px; max-height: 62dvh; padding: 0 22px 22px; }
+  dialog::backdrop { background: transparent; }
+}
+@media (min-width: 640px) and (max-height: 520px) {
+  main { grid-template: auto auto 1fr / 340px minmax(0, 1fr); padding: 8px 12px; }
+  #line { font-size: 24px; max-width: none; }
+  #panel { grid-area: 3 / 1; align-self: start; max-height: 100%; overflow: auto; padding: 12px; gap: 8px; }
+  #stage { grid-row: 2 / 4; }
+  #say { min-height: 42px; font-size: 14px; line-height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

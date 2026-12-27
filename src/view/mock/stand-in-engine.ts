@@ -44,6 +44,8 @@ function bend(d: Vec3, angle: number, around: number): Vec3 {
 }
 
 const CELL = 0.2;
+/** How much light one leafy piece takes from a ray that passes its cube. */
+const SHADE = 0.42;
 const RAYS: Vec3[] = Array.from({ length: 24 }, (_, i) => {
   const up = Math.sqrt((i + 0.5) / 24);
   const flat = Math.sqrt(1 - up * up);
@@ -65,7 +67,7 @@ function light(tree: Tree): Map<number, number> {
       for (let t = CELL * 0.9; t < 2.6; t += CELL) {
         shade += leaves.get(key(n.position[0] + r[0] * t, n.position[1] + r[1] * t, n.position[2] + r[2] * t)) ?? 0;
       }
-      sum += Math.exp(-0.16 * shade);
+      sum += Math.exp(-SHADE * shade);
     }
     out.set(n.id, sum / RAYS.length);
   }
@@ -129,8 +131,8 @@ function season(before: Tree): Tree {
         n.bud = "dead";
         continue;
       }
-      const lead = [7.5, 5.6, 3.2, 1.6, 1][Math.min(rank, 4)]!;
-      const slow = rank === 0 ? Math.max(0.3, 1.25 - year * 0.11) : Math.max(0.3, 1.1 - woodAge(before, n) * 0.1 - year * 0.05);
+      const lead = [5.2, 5.4, 3.4, 1.8, 1][Math.min(rank, 4)]!;
+      const slow = rank === 0 ? Math.max(0.25, 1.3 - year * 0.14) : Math.max(0.3, 1.1 - woodAge(before, n) * 0.1 - year * 0.05);
       const pieces = Math.round(lead * slow * (0.45 + 0.4 * n.direction[1] + 0.5 * s) * (0.8 + random() * 0.5));
       if (pieces > 0) shoot(n, unit([n.direction[0], n.direction[1] + (rank === 0 ? 0.5 : 0.07), n.direction[2]]), "main", pieces, rank === 0 ? 0.12 : 0.045, random);
     } else if (woodAge(before, n) === 1 && n.position[1] > 0.62) {
