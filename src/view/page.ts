@@ -8,7 +8,7 @@ import { onScreen, pick } from "./lens.ts";
 import type { Lens } from "./lens.ts";
 import type { TreeScene } from "./scene.ts";
 import { nextSeed, seedFrom } from "./seeds.ts";
-import { amount, percent } from "./story.ts";
+import { amount, capital, percent, sunShare } from "./story.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id);
@@ -63,7 +63,7 @@ export function openPage(scene: TreeScene | null) {
       if (m.summers) return "It's winter again. Cut more, or see what another summer does.";
       return scene ? WELCOME : NO_PICTURE;
     }
-    if (m.score.cut > 0.25) return `You cut off ${amount(m.score.cut)} of the tree. More than 25% is a lot for one winter. Undo a cut, or see next summer.`;
+    if (m.score.cut > 0.25) return `You cut off ${amount(m.score.cut)} of the tree. ${percent(m.score.cut) === "25%" ? "A bit more" : "More"} than 25% is a lot for one winter. Undo a cut, or see next summer.`;
     return `You cut off ${amount(m.score.cut)} of the tree. Cut more, or see next summer.`;
   }
 
@@ -228,7 +228,7 @@ export function openPage(scene: TreeScene | null) {
   }
 
   function cut(kind: "thin" | "head") {
-    if (!picked) return;
+    if (!picked || now.phase !== "winter") return;
     const node = kind === "thin" ? picked.first : picked.end;
     if (node === null) return;
     go(makeCut(engine, now, { node, kind }));
@@ -255,8 +255,8 @@ export function openPage(scene: TreeScene | null) {
           addPin(n.position, "note", n.alive ? "Old wood" : "Dead wood");
           say(n.alive ? "This is old wood. Leaves and fruit grow on younger wood, so tap a leafy part to see its light." : "This wood is dead. No leaves and no fruit grow on it.");
         } else {
-          addPin(n.position, "note", `${percent(sun)} of full sun`);
-          say(`This spot gets ${percent(sun)} of full sun. ${sun >= GOOD_LIGHT ? "That is enough for good fruit" : "That is too little for good fruit"}, which needs 30%.`);
+          addPin(n.position, "note", `${capital(sunShare(sun))} of full sun`);
+          say(`This spot gets ${sunShare(sun)} of full sun. ${sun >= GOOD_LIGHT ? "That is enough for good fruit" : "That is too little for good fruit"}, which needs 30%.`);
         }
       }
       scene.draw();
@@ -279,7 +279,15 @@ export function openPage(scene: TreeScene | null) {
     if (up) select(choose(up.first, up.tapped));
   };
   let growing = false;
-  button("next").onclick = () => {
+  /** Presses made before this moment were meant for the button's old words. */
+  let settled = 0;
+  button("next").onclick = (e) => {
+    if (e.timeStamp < settled) return;
+    if (scene?.growing) {
+      scene.finishGrowing();
+      scene.draw();
+      return;
+    }
     if (now.phase === "summer" && now.summers >= MOST_SUMMERS) button("new-tree").click();
     else if (now.phase === "summer") go(backToWinter(now));
     else if (!growing) {
@@ -287,9 +295,12 @@ export function openPage(scene: TreeScene | null) {
       const before = now;
       growing = true;
       button("next").textContent = "Growing…";
+      button("list-open").disabled = true;
       requestAnimationFrame(() => setTimeout(() => {
         growing = false;
-        if (now === before) go(nextSummer(engine, before), true);
+        if (now !== before) return;
+        go(nextSummer(engine, before), true);
+        settled = performance.now() + 300;
       }));
     }
   };

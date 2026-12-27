@@ -100,7 +100,7 @@ describe("the next summer", () => {
       const at = mapOf(first.tree).byId.get(mapOf(first.tree).byId.get(b.first)!.parent!)!.position;
       const around = lightAround({ tree: s.tree, light: s.light, lit: 0, fruit: 0, cut: 0, start: first.tree, alone, aloneLight: standIn.light(alone), aloneLit: 0, aloneFruit: 0, later: false }, at);
       const change = around ? around.now - around.alone : 0;
-      expect(s.story!.text.includes("more light got in")).toBe(change >= 0.02);
+      expect(s.story!.text.includes("which lets light in")).toBe(change >= 0.02);
       expect(s.story!.text.includes("filled the gap")).toBe(change <= -0.02);
     }
   });

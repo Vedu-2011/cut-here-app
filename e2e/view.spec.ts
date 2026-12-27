@@ -227,9 +227,12 @@ test.describe("reduced motion", () => {
   test("the summer is there at once, nothing moves", async ({ page }) => {
     await page.goto("/");
     await ready(page);
+    const before = await page.locator("#fruit").innerText();
     await page.locator("#next").click();
     await expect(page.locator("#when")).toHaveText("This summer", { timeout: 400 });
-    await expect(page.locator("#lit")).toHaveText(await page.locator("#lit-uncut").innerText(), { timeout: 400 });
+    // The first tree's fruit changes in a summer, so this fails if the score is not written.
+    await expect(page.locator("#fruit")).not.toHaveText(before, { timeout: 400 });
+    await expect(page.locator("#fruit")).toHaveText(await page.locator("#fruit-uncut").innerText(), { timeout: 400 });
     const frames = await page.evaluate(() => new Promise<number>((done) => {
       let n = 0;
       const real = window.requestAnimationFrame;
@@ -238,6 +241,33 @@ test.describe("reduced motion", () => {
     }));
     expect(frames).toBe(0);
   });
+});
+
+test("a second press never skips the summer, and five summers end in a new tree", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const wait of [0, 60, 180, 250]) {
+    await page.goto("/");
+    await ready(page);
+    const box = (await page.locator("#next").boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(wait);
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(400);
+    await expect(page.locator("#when"), `second press after ${wait} ms`).toHaveText("This summer");
+  }
+  for (let summer = 1; summer < 5; summer++) {
+    await page.locator("#next").click();
+    await expect(page.locator("#next")).toHaveText("See next summer");
+    await page.locator("#next").click();
+    await expect(page.locator("#when")).toHaveText("This summer");
+    await page.waitForTimeout(350);
+  }
+  await expect(page.locator("#next")).toHaveText("Start a new tree");
+  await page.locator("#next").click();
+  await expect(page).toHaveURL(/tree=31/);
+  await expect(page.locator("#next")).toHaveText("See next summer");
 });
 
 test("nothing is stored and nothing leaves the page", async ({ page, baseURL }) => {

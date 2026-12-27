@@ -67,6 +67,8 @@ header button:disabled { color: inherit; opacity: 0.45; background: transparent;
 }
 .key li { display: flex; align-items: center; gap: 5px; }
 .key li i { width: 12px; height: 12px; border-radius: 4px; }
+.key .old { display: flex; align-items: center; gap: 5px; }
+.key .old i { width: 12px; height: 12px; border-radius: 4px; background: #8d9bb0; }
 .ramp { position: relative; width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #3a2b5c, #6e3b70 15%, #d2603f 30%, #f5a83b 55%, #fff0b0); }
 .ramp::after { content: ""; position: absolute; left: 30%; top: -3px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--paper); }
 .ramp b { position: absolute; left: 30%; top: 15px; margin-left: -3px; font: 500 12px/1 "Figtree", sans-serif; white-space: nowrap; }

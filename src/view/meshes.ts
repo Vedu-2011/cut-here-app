@@ -31,12 +31,15 @@ export function sunColor(share: number): Rgb {
   return RAMP.at(-1)![1];
 }
 
+/** Old and dead wood carries no leaves, so its light is not measured. Off the ramp on purpose: it must not read as "dark". */
+const UNMEASURED = rgb("#8D9BB0");
+
 export type Paint = "plain" | "answer" | "light";
 
 function woodColor(tree: Tree, n: TreeNode, paint: Paint, light: Map<number, number>): Rgb {
   if (paint === "light") {
     const share = light.get(n.id);
-    return share === undefined ? rgb("#54456B") : sunColor(share);
+    return share === undefined ? UNMEASURED : sunColor(share);
   }
   if (!n.alive) return DEAD;
   if (paint === "answer" && n.yearMade === tree.year) return NEW_SHOOT;

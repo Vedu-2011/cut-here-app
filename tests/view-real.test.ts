@@ -30,6 +30,19 @@ describe("the page on the real engine", () => {
     });
   }
 
+  it("counts a new shoot only where one started, and says what light is compared with", () => {
+    const first = start(engine, GOOD_ONES[0]);
+    const alone = nextSummer(engine, first);
+    const old = new Set(first.tree.nodes.map((n) => n.id));
+    const sides = alone.tree.nodes.filter((n) => n.axis === "side" && n.yearMade === alone.tree.year && old.has(n.parent!)).length;
+    expect(sides).toBeGreaterThan(9);
+    expect(alone.story!.text).toContain(`It put out ${sides} new shoots`);
+
+    const told = branches(first.tree).slice(0, 30).map((b) => nextSummer(engine, makeCut(engine, first, { node: b.first, kind: "thin" })).story!.text);
+    expect(told.filter((t) => t.includes("of full sun")).length).toBeGreaterThan(0); // the loop below must have something to check
+    for (const t of told) if (t.includes("of full sun")) expect(t).toMatch(/gets [^.]*% of full sun, instead of [^.]*% with no cuts/);
+  });
+
   it("the same seed and the same cut give the same summer", () => {
     const run = () => {
       const first = start(engine, GOOD_ONES[0]);

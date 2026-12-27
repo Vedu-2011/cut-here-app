@@ -48,8 +48,11 @@ export const amount = (x: number) => (x > 0 && x < 0.01 ? "under 1%" : percent(x
 const shoots = (n: number) => `${count(n)} new shoot${n === 1 ? "" : "s"}`;
 const distance = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
-/** First pieces of the shoots that started this summer. Tips that only carried on don't count as new shoots. */
-function newSideShoots(tree: Tree): TreeNode[] {
+/** Whether 0.297 is "30%" matters when 30% is the line: a share just under it says so. */
+export const sunShare = (x: number) => (x < GOOD_LIGHT && percent(x) === percent(GOOD_LIGHT) ? `just under ${percent(GOOD_LIGHT)}` : percent(x));
+
+/** First pieces of everything that grew out of older wood this summer, tips that carried on included. */
+function newGrowth(tree: Tree): TreeNode[] {
   const { byId } = mapOf(tree);
   return tree.nodes.filter((n) => n.yearMade === tree.year && n.parent !== null && byId.get(n.parent)!.yearMade < tree.year);
 }
@@ -59,7 +62,7 @@ export function shootsBelow(tree: Tree, at: number, pieces = 9): TreeNode[] {
   const { byId } = mapOf(tree);
   const below = new Set<number>();
   for (let n = byId.get(at); n && below.size < pieces; n = n.axis === "side" || n.parent === null ? undefined : byId.get(n.parent)) below.add(n.id);
-  return newSideShoots(tree).filter((n) => below.has(n.parent!));
+  return newGrowth(tree).filter((n) => below.has(n.parent!));
 }
 
 /** Average light on the same young pieces around a spot: with the cuts, and without them. */
@@ -97,7 +100,7 @@ function shadiest(f: Facts): Vec3 | null {
   return best;
 }
 
-const capital = (text: string) => text.replace(/^./, (a) => a.toUpperCase());
+export const capital = (text: string) => text.replace(/^./, (a) => a.toUpperCase());
 
 /** What one cut did to the branch and to the light on the wood around it. Says nothing about light it couldn't measure. */
 function oneCut(f: Facts, c: PastCut): string {
@@ -105,18 +108,19 @@ function oneCut(f: Facts, c: PastCut): string {
   if (!at) return "What was left of that branch had died, and it fell off.";
   const around = lightAround(f, at.position);
   const change = around ? around.now - around.alone : 0;
-  const numbers = around ? `${percent(around.alone)} to ${percent(around.now)} of full sun` : "";
-  const same = around ? " The light around it stayed about the same." : "";
+  // Beside the tree left alone, not beside last summer: wood can get darker with a cut and darker still without one.
+  const numbers = around ? `gets ${sunShare(around.now)} of full sun, instead of ${sunShare(around.alone)} with no cuts` : "";
+  const same = around ? " The light around it is about the same as with no cuts." : "";
   if (c.kind === "head") {
     const what = firstPiece(f.tree, c.at) === null ? "the trunk" : "this branch";
     const grew = shootsBelow(f.tree, c.at).length;
     const start = grew > 0 ? `You shortened ${what}, so ${shoots(grew)} grew just below the cut` : `You shortened ${what}, and nothing new grew below the cut`;
-    if (change <= -CLEAR) return grew > 0 ? `${start} and shaded the wood around ${grew === 1 ? "it" : "them"}, from ${numbers}.` : `${start}. The wood around it got less light, from ${numbers}.`;
-    if (change >= CLEAR) return `${start}. The wood around it still got more light, from ${numbers}.`;
+    if (change <= -CLEAR) return grew > 0 ? `${start} and shaded the wood around ${grew === 1 ? "it" : "them"}. That wood ${numbers}.` : `${start}. The wood around it ${numbers}.`;
+    if (change >= CLEAR) return `${start}. Even so, the wood around it ${numbers}.`;
     return `${start}.${same}`;
   }
-  if (change >= CLEAR) return `You took the whole branch off, so more light got in. The wood around that spot went from ${numbers}.`;
-  if (change <= -CLEAR) return `You took the whole branch off, but new growth filled the gap. The wood around that spot went from ${numbers}.`;
+  if (change >= CLEAR) return `You took the whole branch off, which lets light in. The wood around that spot ${numbers}.`;
+  if (change <= -CLEAR) return `You took the whole branch off, but new growth filled the gap. The wood around that spot ${numbers}.`;
   return `You took the whole branch off.${same}`;
 }
 
@@ -141,17 +145,18 @@ export function tellStory(f: Facts): Story {
     else if (x.c.kind === "thin") {
       const around = lightAround(f, x.at.position);
       // Yellow means "enough for fruit", so a spot that is still too dark gets a plain tag.
-      if (around && around.now - around.alone >= CLEAR) labels.push({ at: x.at.position, text: `Light here: ${percent(around.alone)} to ${percent(around.now)}`, kind: around.now >= GOOD_LIGHT ? "light" : "plain" });
+      if (around && around.now - around.alone >= CLEAR) labels.push({ at: x.at.position, text: `Light here: ${percent(around.now)}, not ${percent(around.alone)}`, kind: around.now >= GOOD_LIGHT ? "light" : "plain" });
     }
   }
   const dark = shadiest(f);
   if (dark) labels.push({ at: dark, text: "Too shady for fruit", kind: "shade" });
 
   if (cuts.length === 0) {
-    const grew = newSideShoots(f.tree).length;
+    // A tip that only carried on is not a new shoot.
+    const grew = newGrowth(f.tree).filter((n) => n.axis === "side").length;
     const text = f.lit < 0.995
       ? `You left it alone. It put out ${shoots(grew)}, and ${percent(1 - f.lit)} of its fruit wood is too shady for good fruit.`
-      : `You left it alone. It put out ${shoots(grew)}, and light still reaches all of its fruit wood.`;
+      : `You left it alone. It put out ${shoots(grew)}, and light reaches all of its fruit wood.`;
     return { text, labels };
   }
   const lot = f.cut > 0.25 ? "That was a lot to cut in one winter. " : "";
@@ -159,7 +164,7 @@ export function tellStory(f: Facts): Story {
 
   const [lit, litAlone] = [percent(f.lit), percent(f.aloneLit)];
   const joined = (f.lit - f.aloneLit) * (f.fruit - f.aloneFruit) < 0 && lit !== litAlone ? "but" : "and";
-  const reach = lit === litAlone ? `good light still reaches ${lit} of its fruit wood` : `good light reaches ${lit} of its fruit wood instead of ${litAlone}`;
+  const reach = lit === litAlone ? `good light reaches ${lit} of its fruit wood, the same as with no cuts` : `good light reaches ${lit} of its fruit wood instead of ${litAlone}`;
   // One shoot can sit below two cuts on the same branch, so count each shoot once.
   const heads = onTree.filter((x) => x.c.kind === "head");
   const grew = new Set(heads.flatMap((x) => shootsBelow(f.tree, x.c.at).map((n) => n.id))).size;
