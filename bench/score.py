@@ -14,8 +14,8 @@ How the light is worked out
   spread evenly in a round puff that reaches `leafReach` out from the wood. A ray that runs s meters through a puff
   keeps exp(-0.5 * leaf area per cubic meter * s) of its light. 0.5 is for leaves that face every way.
 - A piece's own bar and own puffs don't shade it.
-- If a thick limb swallows the middle of a twig, the spot counts as lying on that limb's bark: the limb takes the half
-  of the sky behind it. Otherwise such a twig would read 0 whatever anyone cut.
+- If a thick limb swallows the middle of a twig, the spot moves straight out to that limb's bark. Otherwise such a twig
+  would read 0 whatever anyone cut.
 """
 import argparse
 import json
@@ -31,6 +31,7 @@ RAYS = 256
 CELL = 0.1  # meters. Only for finding what is near a ray. It changes the speed, never the answer.
 PUFF_EVERY = 0.1  # meters of twig per leaf puff
 LEAF_FACING = 0.5
+BARK = 1e-6  # meters. A spot moved out of a limb lands this far outside it
 GOOD, FAIR = 0.30, 0.20  # share of full sun
 LEAF_FILE = Path(__file__).parent / "leafsize.json"
 
@@ -102,6 +103,43 @@ def near(low, high, spots):
     return np.repeat(thing, count), order[ranges(left, count)]
 
 
+def out_of_the_wood(p, own):
+    """The middle of each young piece, moved out to the bark if other wood swallows it."""
+    spots = (p.start[own] + p.end[own]) / 2
+    axis = p.end - p.start
+    floor, r = [0, 2], p.radius[:, None]
+    low, high = np.minimum(p.start, p.end) - r, np.maximum(p.start, p.end) + r
+    for _ in range(20):  # leaving one piece of a bent limb can mean entering the next
+        bar, s = near(low[:, floor], high[:, floor], spots[:, floor])
+        keep = own[s] != bar
+        bar, s = bar[keep], s[keep]
+        w = spots[s] - p.start[bar]
+        t = np.clip((w * axis[bar]).sum(1) / p.length[bar] ** 2, 0, 1)
+        out = w - t[:, None] * axis[bar]
+        depth = p.radius[bar] - np.linalg.norm(out, axis=1)
+        deep = depth > 0
+        if not deep.any():
+            break
+        bar, s, out, depth = bar[deep], s[deep], out[deep], depth[deep]
+        order = np.lexsort((bar, -depth, s))  # the deepest first for each spot
+        first = order[np.unique(s[order], return_index=True)[1]]
+        bar, s, out = bar[first], s[first], out[first]
+        far = np.linalg.norm(out, axis=1)
+        middle = far < 1e-9  # right on the limb's middle line: leave the way the twig points, else any way
+        if middle.any():
+            along = axis[bar[middle]] / p.length[bar[middle]][:, None]
+            for way in (axis[own[s[middle]]], np.eye(3)[np.abs(along).argmin(1)]):
+                way = way - (way * along).sum(1)[:, None] * along
+                size = np.linalg.norm(way, axis=1)
+                use = (np.linalg.norm(out[middle], axis=1) < 1e-9) & (size > 1e-9)
+                part = np.flatnonzero(middle)[use]
+                spots[s[part]] -= out[part]
+                out[part] = way[use]
+            far = np.linalg.norm(out, axis=1)
+        spots[s] += out * ((p.radius[bar] + BARK) / far - np.where(middle, 0, 1))[:, None]
+    return spots
+
+
 def behind_wall(spots, d, wall):
     (x0, z0), (x1, z1) = wall["from"], wall["to"]
     ex, ez = x1 - x0, z1 - z0
@@ -121,7 +159,7 @@ def light(tree, leaf, rays=RAYS):
     own = np.flatnonzero(p.young)
     if len(own) == 0:
         return p.id[own], np.zeros(0)
-    spots = (p.start[own] + p.end[own]) / 2
+    spots = out_of_the_wood(p, own)
     axis = p.end - p.start
 
     reach = leaf["leafReach"]
@@ -154,7 +192,7 @@ def light(tree, leaf, rays=RAYS):
         bar, s, t = bar[hit], s[hit], t[hit]
         # The ray's whole line goes through this bar. The spot is outside it, so the bar is all ahead or all behind.
         ahead = (p.start[bar] + t[:, None] * axis[bar]) @ d > spot_far[s]
-        # ...unless the spot is inside it: then only the sky behind the bark is lost.
+        # ...unless the spot is still inside it, in a knot of limbs with no way out. Then the sky behind the bark is lost.
         w = spots[s] - p.start[bar]
         t3 = np.clip((w * axis[bar]).sum(1) / p.length[bar] ** 2, 0, 1)
         out = w - t3[:, None] * axis[bar]

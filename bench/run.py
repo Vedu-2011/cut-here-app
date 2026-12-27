@@ -10,8 +10,10 @@ seed only the judge uses, and score. A tree's number is the average of the five.
 --shake moves each growth number up and down 25%, one at a time, for the regrowth only. The cuts stay the same.
 It uses the first judge seed only, to keep the run short.
 
---set test is the one test run. It needs a frozen leaf size and the tag calibrated-v1, it notes the exact files it ran
-with, and it refuses to go on if any of them changed.
+--set test is the one test run. It needs the tag calibrated-v1 with growth and leaf size unchanged since, and every method
+named. It first tries all the cuts without scoring, and lists the bad ones. Then it notes the exact files it runs with,
+in git's own folder and in bench/results/, and from there on it only goes on if nothing changed.
+The shaken test run comes after the normal one, with the same code and cuts, into its own file.
 """
 import argparse
 import hashlib
@@ -49,9 +51,8 @@ def settings(params, shake):
     return moved
 
 
-def judge(job):
-    """All rows for one tree and one method."""
-    entry, method, folder, shake, skip, leaf, final_test, files = job
+def cut_tree(entry, method, folder, leaf):
+    """(the tree, its cuts file, the tree after the cuts, share of wood removed)"""
     tree = engine.grow(entry["seed"], entry["shape"], entry["years"])
     if folder:
         file = json.loads(cuts_path(folder, entry).read_text())
@@ -60,6 +61,13 @@ def judge(job):
     after = engine.cut(tree, file)
     removed = score.wood_removed(tree, after)
     baselines.check_budget(method, removed)
+    return tree, file, after, removed
+
+
+def judge(job):
+    """All rows for one tree and one method."""
+    entry, method, folder, shake, skip, leaf, final_test, files = job
+    tree, file, after, removed = cut_tree(entry, method, folder, leaf)
     rows = []
     for name, change in settings(tree["params"], shake).items():
         if name in skip:
@@ -73,6 +81,8 @@ def judge(job):
             **{k: sum(r[k] for r in runs) / len(runs) for k in runs[0]},
             "runs": runs,
         } | ({"provisional": True} if leaf["status"] != "frozen" else {}))
+    if fingerprint() != files:
+        raise ValueError("the code changed during the run. Rows saved so far are fine. Put it back, or save to a new file")
     return rows
 
 
@@ -105,30 +115,60 @@ def saved(out, files, methods):
     return have
 
 
-def open_test_run(out, methods, shake):
+def try_cuts(job):
+    """What is wrong with one method's cuts on one tree, or None. Grows and cuts, but never scores."""
+    entry, method, folder, leaf = job
+    try:
+        cut_tree(entry, method, folder, leaf)
+    except (OSError, ValueError, KeyError, RuntimeError) as e:
+        return f"{entry['shape']}-{entry['seed']}: {e}"
+
+
+def open_test_run(out, methods, shake, leaf, jobs):
     """Lets the one test run start or go on. Anything else is an error."""
-    if not engine.growth_is_frozen():
-        raise ValueError("the tag calibrated-v1 doesn't exist, so growth isn't frozen. No test run yet")
-    note = HERE / "results" / f"TEST-RUN{'-SHAKEN' if shake else ''}.json"
-    cuts = "".join(cuts_hash(cuts_path(f, e)) for m, f in sorted(methods.items()) if f for e in split("test"))
-    now = {"out": str(out.resolve()), "methods": sorted(methods), "files": fingerprint(),
-           "cuts": hashlib.sha256(cuts.encode()).hexdigest()[:16]}
-    if note.exists():
-        before = json.loads(note.read_text())
+    if changed := engine.changed_since_calibration():
+        raise ValueError(f"changed since the tag calibrated-v1: {', '.join(changed)}")
+    need = {"rule", "solver"} if shake else {"none", "random", "rule", "solver"}
+    if missing := need - methods.keys():
+        raise ValueError(f"the test set runs once, so name every method with --methods. Missing: {', '.join(sorted(missing))}")
+    now = {"out": str(out.resolve()), "files": fingerprint(), "methods": {
+        m: hashlib.sha256("".join(cuts_hash(cuts_path(f, e)) for e in split("test")).encode()).hexdigest()[:16] if f else None
+        for m, f in sorted(methods.items())}}
+
+    def places(name):  # the lock, seen by every worktree, and a copy to commit
+        return [engine.shared_folder() / f"cut-here-{name}", HERE / "results" / name]
+
+    def note(name):
+        return next((json.loads(p.read_text()) for p in places(name) if p.exists()), None)
+
+    name = "TEST-RUN-SHAKEN.json" if shake else "TEST-RUN.json"
+    if before := note(name):
         if {k: before[k] for k in now} != now:
-            raise ValueError(f"the test set has been run already ({note.name}, {before['started']}) and something changed since")
+            raise ValueError(f"the test set has been run already ({name}, {before['started']}) and something changed since")
         return
+    if shake:
+        normal = note("TEST-RUN.json")
+        if not normal:
+            raise ValueError("do the normal test run first")
+        if normal["files"] != now["files"] or any(normal["methods"].get(m, "none") != h for m, h in now["methods"].items()):
+            raise ValueError("the shaken run needs the same code and the same cuts as the normal test run")
     if out.exists():
-        raise ValueError(f"{out} exists, but there is no {note.name}. Use a new file")
-    note.parent.mkdir(exist_ok=True)
-    note.write_text(json.dumps(now | {"started": time.strftime("%Y-%m-%d %H:%M %z")}, indent=2) + "\n")
+        raise ValueError(f"{out} exists, but there is no {name}. Use a new file")
+    # Everything that can go wrong before a score, goes wrong here, while the run hasn't counted yet.
+    with Pool(jobs) as pool:
+        bad = [b for b in pool.imap_unordered(try_cuts, [(e, m, f, leaf) for e in split("test") for m, f in methods.items()]) if b]
+    if bad:
+        raise ValueError("nothing was scored and the test run hasn't started. Cuts to fix first:\n  " + "\n  ".join(sorted(bad)))
+    for p in places(name):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(now | {"started": time.strftime("%Y-%m-%d %H:%M %z")}, indent=2) + "\n")
 
 
 def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("--set", choices=["practice", "test"], default="practice")
     ask.add_argument("--out", type=Path)
-    ask.add_argument("--methods", nargs="+", default=list(baselines.BASELINES))
+    ask.add_argument("--methods", nargs="+")
     ask.add_argument("--shake", action="store_true")
     ask.add_argument("--jobs", type=int, default=2, help="trees at once. The Mac mini is shared, so 2")
     ask.add_argument("--provisional", action="store_true", help="practice only: allow a leaf size that isn't frozen yet")
@@ -147,7 +187,7 @@ def main():
             raise ValueError("say where to save, with --out")
         final_test = args.set == "test"
         methods = {}
-        for m in args.methods:
+        for m in args.methods or ([] if final_test else baselines.BASELINES):
             name, _, folder = m.partition("=")
             if name in baselines.BASELINES and folder or name not in baselines.BASELINES and not folder:
                 raise ValueError(f"{m}: give a folder for your own methods, like solver=DIR, and none for {', '.join(baselines.BASELINES)}")
@@ -158,7 +198,7 @@ def main():
         if lost:
             raise ValueError(f"{len(lost)} cuts files are missing, for example {lost[0]}")
         if final_test:
-            open_test_run(args.out, methods, args.shake)
+            open_test_run(args.out, methods, args.shake, leaf, args.jobs)
 
         files = fingerprint()
         have = saved(args.out, files, methods)

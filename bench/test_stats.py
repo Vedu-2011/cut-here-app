@@ -98,5 +98,36 @@ class Compare(unittest.TestCase):
             self.assertEqual((len(normal), len(shaken)), (8, 48))
 
 
+class Whole(unittest.TestCase):
+    def setUp(self):
+        split = json.loads((Path(stats.__file__).parent / "split.json").read_text())
+        names = [f"n{k} {s}25%" for k in range(14) for s in "+-"]
+        def make(settings, trees):
+            return [{"shape": t["shape"], "seed": t["seed"], "method": m, "setting": s, "files": "x", "cutsHash": h}
+                    for t in trees for m, h in (("solver", "c"), ("rule", None)) for s in settings]
+        self.rows, self.shaken = make(["normal"], split["practice"]), make(names, split["practice"])
+        self.test_rows = make(["normal"], split["test"])  # made-up rows. No tree is grown
+
+    def test_whole_runs_are_fine(self):
+        for rows, shaken in ((self.rows, []), (self.rows, self.shaken), (self.test_rows, [])):
+            stats.check_whole(rows, shaken, "solver", "rule")
+
+    def test_parts_and_mixtures_are_not(self):
+        other = lambda rows, **new: [rows[0] | new] + rows[1:]
+        for rows, shaken, why in (
+            (self.rows[2:], [], "79 trees"),
+            (self.test_rows[:80], [], "40 trees"),
+            (self.rows + self.test_rows, [], "320 trees"),
+            (other(self.rows, files="y"), [], "different code"),
+            (self.rows, other(self.shaken, files="y"), "different code"),
+            (self.rows, other(self.shaken, cutsHash="d"), "other cuts"),
+            (self.test_rows, self.shaken, "another tree"),
+            (self.rows, self.shaken[1:], "finished"),
+            (self.rows, self.shaken[56:], "finished"),
+        ):
+            with self.assertRaisesRegex(ValueError, why):
+                stats.check_whole(rows, shaken, "solver", "rule")
+
+
 if __name__ == "__main__":
     unittest.main()

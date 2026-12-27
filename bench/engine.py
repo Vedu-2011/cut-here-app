@@ -1,11 +1,12 @@
 """The only door to the engine: its three commands, run as a program. Nothing else in bench/ may start one."""
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 STAMP = ("engine", "seed", "shape", "year", "nextId")
 
 
@@ -44,12 +45,35 @@ def regrow(tree, seed, years=1, params=None):
     return run("regrow", "--seed", str(seed), "--years", str(years), tree=tree, **more)
 
 
+def files():
+    """The command line and everything it imports, step by step. So work on the page or the solver changes nothing here."""
+    found, todo = [], [ROOT / "cli/engine.ts"]
+    while todo:
+        file = todo.pop()
+        if file not in found:
+            found.append(file)
+            names = re.findall(r"""(?:from|import)\s*\(?\s*["'](\.[^"']+)["']""", file.read_text())
+            todo += [(file.parent / name).resolve() for name in names]
+    return sorted(found)
+
+
 def fingerprint():
     """A hash of the engine's files, so results made with different growth can't be mixed. Only hashed, never read into the score."""
-    files = [ROOT / "cli/engine.ts", ROOT / "src/contract.ts", ROOT / "src/check.ts", *sorted((ROOT / "src/engine").rglob("*.ts"))]
-    return hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in files)).hexdigest()
+    return hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in files())).hexdigest()
 
 
-def growth_is_frozen():
-    done = subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/tags/calibrated-v1"], cwd=ROOT, capture_output=True)
-    return done.returncode == 0
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True)
+
+
+def changed_since_calibration():
+    """Files of the engine, and the leaf size, that aren't what they were at the tag calibrated-v1. No tag = an error."""
+    if git("rev-parse", "-q", "--verify", "refs/tags/calibrated-v1").returncode:
+        raise ValueError("the tag calibrated-v1 doesn't exist, so growth isn't frozen. No test run yet")
+    names = [f.relative_to(ROOT).as_posix() for f in [*files(), ROOT / "bench/leafsize.json"]]
+    return [n for n in names if git("show", f"calibrated-v1:{n}").stdout != (ROOT / n).read_bytes()]
+
+
+def shared_folder():
+    """Git's own folder. Every worktree of this repo on this computer has the same one."""
+    return (ROOT / git("rev-parse", "--git-common-dir").stdout.decode().strip()).resolve()

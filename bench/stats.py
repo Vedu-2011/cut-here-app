@@ -1,6 +1,8 @@
 """Is one method better than another? Compared tree by tree, with a 95% interval.
 
-    python3 bench/stats.py results.jsonl solver rule
+    python3 bench/stats.py results.jsonl solver rule [--shaken shaken.jsonl]
+
+It wants whole runs: every practice tree or every test tree, all made with the same code and the same cuts.
 
 Each tree is one pair: method A's number minus method B's on that same tree. The interval comes from drawing the trees
 again 10,000 times, as many of each shape as the split has, and reading off the middle 95% of the averages.
@@ -15,6 +17,7 @@ import numpy as np
 
 DRAWS = 10_000
 BAR_POINTS = 3.0
+SETTINGS = 28  # 14 growth numbers, up and down
 
 
 def paired(a, b, groups=None, draws=DRAWS):
@@ -38,6 +41,27 @@ def paired(a, b, groups=None, draws=DRAWS):
 def read(path):
     rows = [json.loads(line) for line in Path(path).read_text().splitlines()]
     return [r for r in rows if r.get("setting", "normal") == "normal"], [r for r in rows if r.get("setting", "normal") != "normal"]
+
+
+def check_whole(rows, shaken, a, b):
+    """Stops on a run that isn't finished, or on rows that don't belong together."""
+    rows, shaken = ([r for r in part if r["method"] in (a, b)] for part in (rows, shaken))
+    split = json.loads((Path(__file__).parent / "split.json").read_text())
+    sets = {name: {(t["shape"], t["seed"]) for t in split[name]} for name in ("practice", "test")}
+    trees = {(r["shape"], r["seed"]) for r in rows}
+    if trees not in sets.values():
+        raise ValueError(f"{len(trees)} trees. That isn't all the practice trees, or all the test trees")
+    if len({r["files"] for r in rows + shaken}) > 1:
+        raise ValueError("these rows were made with different code")
+    if shaken:
+        cuts = {(r["shape"], r["seed"], r["method"]): r["cutsHash"] for r in rows}
+        done = {}
+        for r in shaken:
+            if cuts.get(key := (r["shape"], r["seed"], r["method"]), "none") != r["cutsHash"]:
+                raise ValueError(f"the shaken run has another tree or other cuts: {key}")
+            done.setdefault(key, set()).add(r["setting"])
+        if done.keys() != cuts.keys() or any(len(s) != SETTINGS for s in done.values()):
+            raise ValueError("the shaken run isn't finished")
 
 
 def line_up(rows, a, b):
@@ -101,9 +125,13 @@ def main():
     ask.add_argument("results")
     ask.add_argument("a")
     ask.add_argument("b")
+    ask.add_argument("--shaken", help="the file from the --shake run, if it is another one")
     args = ask.parse_args()
     try:
         rows, shaken = read(args.results)
+        if args.shaken:
+            shaken += read(args.shaken)[1]
+        check_whole(rows, shaken, args.a, args.b)
         if any(r.get("provisional") for r in rows + shaken):
             print("NOTE: leaf size wasn't frozen for these. They don't count.")
         result = compare(rows, args.a, args.b)

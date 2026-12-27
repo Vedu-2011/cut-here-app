@@ -45,13 +45,14 @@ class WholePath(unittest.TestCase):
         self.out = self.dir / "out.jsonl"
         self.trees = [t for t in run.split("practice") if t["years"] == 10][:2]
         light = score.light
-        self.frozen = True
+        self.changed = []
         for thing, name, new in (
             (engine, "run", relabelled), (run, "Pool", SamePool), (run, "split", lambda name: self.trees),
             (score, "light", lambda t, leaf, rays=16: light(t, leaf, 16)),  # quick: only the path is tested here
             (baselines, "light", lambda t, leaf: light(t, leaf, 16)),
             (score, "leaf_size", lambda provisional=False: {"status": "frozen", "leafAreaPerMeter": 0.1, "leafReach": 0.08}),
-            (engine, "growth_is_frozen", lambda: self.frozen), (run, "HERE", self.dir),
+            (engine, "changed_since_calibration", lambda: self.changed), (run, "HERE", self.dir),
+            (engine, "shared_folder", lambda: self.dir / "git"),
             (run, "fingerprint", lambda: self.code),
         ):
             patch = mock.patch.object(thing, name, new)
@@ -115,20 +116,58 @@ class WholePath(unittest.TestCase):
         self.assertIn({"alpha": 2.5}, asked)
 
     def test_the_test_run_happens_once(self):
-        self.frozen = False
-        with self.assertRaisesRegex(SystemExit, "calibrated-v1"):
+        cuts = self.dir / "cuts"
+        cuts.mkdir()
+        for t in self.trees:
+            tree = engine.grow(t["seed"], t["shape"], t["years"])
+            run.cuts_path(cuts, t).write_text(json.dumps(engine.cuts_file(tree, baselines.random_cuts(tree, None))))
+        methods = ["none", "random", "rule", f"solver={cuts}"]
+        lock = self.dir / "git" / "cut-here-TEST-RUN.json"
+
+        def go(*more, use=methods):
+            return self.go("--set", "test", "--methods", *use, *more)
+
+        def refused(why, *more, **use):
+            with self.assertRaisesRegex(SystemExit, why):
+                go(*more, **use)
+
+        self.changed = ["leafsize.json"]
+        refused("calibrated-v1: leafsize")
+        self.changed = []
+        with self.assertRaisesRegex(SystemExit, "Missing: none, random, rule, solver"):
             self.go("--set", "test")
-        self.assertFalse(self.out.exists())
-        self.frozen = True
-        rows = self.go("--set", "test", "--methods", "none")
-        self.assertEqual(self.go("--set", "test", "--methods", "none"), rows)  # going on is fine
-        for change in ("methods", "code", "file"):
-            if change == "code":
-                self.code = "two"
-            if change == "file":
-                self.code, self.out = "one", self.dir / "again.jsonl"
-            with self.assertRaisesRegex(SystemExit, "already"):
-                self.go("--set", "test", "--methods", *(["none", "random"] if change == "methods" else ["none"]))
+        refused("Missing: solver", use=methods[:3])
+        refused("normal test run first", "--shake", use=methods[2:])
+        # One bad cuts file: it is named, nothing is scored, and the run still hasn't started.
+        path = run.cuts_path(cuts, self.trees[1])
+        good = path.read_text()
+        path.write_text(json.dumps({**json.loads(good), "cuts": []}))
+        refused(f"{self.trees[1]['seed']}: solver: took off 0")
+        self.assertFalse(self.out.exists() or lock.exists())
+        path.write_text(good)
+        rows = go()
+        self.assertEqual(len(rows), 8)
+        self.assertTrue(lock.exists() and (self.dir / "results/TEST-RUN.json").exists())
+        self.assertEqual(go(), rows)  # going on is fine
+        refused("already", use=methods + [f"more={cuts}"])
+        self.code = "two"
+        refused("already")
+        first, self.out = self.out, self.dir / "shaken.jsonl"
+        refused("same code", "--shake", use=methods[2:])
+        self.code = "one"
+        refused("already")  # another file
+        path.write_text(json.dumps(json.loads(good), indent=1))
+        refused("same cuts", "--shake", use=methods[2:])
+        path.write_text(good)
+        lock.unlink()  # a fresh copy of the repo only has the committed note
+        refused("already")
+
+    def test_code_that_changes_during_the_run(self):
+        codes = iter(["one", "one", "two", "two"])
+        with mock.patch.object(run, "fingerprint", lambda: next(codes)):
+            with self.assertRaisesRegex(SystemExit, "changed during"):
+                self.go("--methods", "none")
+        self.assertEqual(len(self.out.read_text().splitlines()), 1)
 
 
 class Settings(unittest.TestCase):
@@ -151,6 +190,13 @@ class ForReal(unittest.TestCase):
                         run.main()
             self.assertFalse(out.exists())
         self.assertEqual(len(run.fingerprint()), 16)
+
+    def test_which_files_are_growth(self):
+        names = {f.relative_to(engine.ROOT).as_posix() for f in engine.files()}
+        self.assertLessEqual({"cli/engine.ts", "src/check.ts", "src/contract.ts"}, names)
+        self.assertFalse({n for n in names if "main.ts" in n or "solve" in n or "light" in n}, names)
+        self.assertTrue((engine.shared_folder() / "HEAD").exists())
+        self.assertFalse((engine.shared_folder() / "cut-here-TEST-RUN.json").exists() and not (HERE / "results/TEST-RUN.json").exists())
 
 
 if __name__ == "__main__":

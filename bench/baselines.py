@@ -69,13 +69,15 @@ class Wood:
 
 
 def crossings(tree, wood):
-    """Pairs of branches with live wood closer than CROSSING, bark to bark, leaving out pieces that share an end."""
+    """Pairs of branches with live wood closer than CROSSING, bark to bark. A branch never crosses the limb it grows from:
+    where they join, they always touch."""
     p = Pieces(tree)
     live = np.flatnonzero(p.alive)
     a, e, r = p.start[live], (p.end - p.start)[live], p.radius[live]
     ids = p.id[live]
     ups = np.array([wood.nodes[int(i)]["parent"] for i in ids], dtype=np.int64)
     middle, half = a + e / 2, p.length[live] / 2
+    grows_from = {b: wood.branch[n["parent"]] for b, n in wood.nodes.items() if wood.branch[b] == b != wood.trunk}
     pairs = set()
     for i in range(len(live)):
         far = np.linalg.norm(middle[i + 1:] - middle[i], axis=1)
@@ -86,7 +88,7 @@ def crossings(tree, wood):
         close = bar_gap(a[i], e[i], a[j], e[j]) < r[i] + r[j] + CROSSING
         for k in j[close]:
             one, two = wood.branch[int(ids[i])], wood.branch[int(ids[k])]
-            if one != two:
+            if one != two and grows_from.get(one) != two and grows_from.get(two) != one:
                 pairs.add((min(one, two), max(one, two)))
     return sorted(pairs)
 

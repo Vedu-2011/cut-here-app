@@ -53,10 +53,19 @@ class Order(unittest.TestCase):
         rows = b.branch_table(t, LEAFY)
         ids = sorted((r for r in rows if 0.01 <= r["share"] <= 0.1 and not r["crosses"]), key=lambda r: r["share"])[:2]
         first, second = ids[0]["id"], ids[1]["id"]
-        rest = [(r["id"], None) for r in rows if r["id"] not in (first, second)]
+        wood = b.Wood(t)  # leave the limbs these two sit on, or the two would come off with them
+        rest = [(r["id"], None) for r in rows if not {first, second} & {r["id"], *wood.beyond(r["id"])}]
         cut = [c["node"] for c in b.fill_budget(t, [(first, None), (second, first)] + rest)]
         self.assertIn(first, cut)
         self.assertNotIn(second, cut)
+
+    def test_a_branch_never_crosses_the_limb_it_grows_from(self):
+        # A thick trunk of short pieces, and a slanted branch whose second piece still touches it.
+        rows = [stick(k, k - 1 if k else None, (0, k / 10, 0), radius=0.09) for k in range(12)]
+        rows += [stick(20, 5, (0.07, 0.57, 0), "side"), stick(21, 20, (0.14, 0.64, 0)), stick(22, 21, (0.6, 0.7, 0))]
+        rows += [stick(30, 21, (0.14, 0.7, 0.1), "side"), stick(31, 30, (0.02, 0.9, 0.05))]  # comes back to the trunk
+        by = {r["id"]: r["crosses"] for r in b.branch_table(tree(rows), LEAFY)}
+        self.assertEqual(by, {20: [], 30: [0]})
 
     def test_bar_gap(self):
         u = np.array([1.0, 0, 0])

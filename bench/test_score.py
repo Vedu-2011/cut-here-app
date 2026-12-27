@@ -23,6 +23,11 @@ def lit(t, leaf=BARE, rays=score.RAYS):
     return float(light[list(ids).index(2)])
 
 
+def wire(to):
+    """Wood too thin to see, coming in from far away, to hang a blocker on."""
+    return [piece(5, 0, (50, 0.01, 7), radius=1e-7), piece(3, 5, to, radius=1e-7)]
+
+
 def wall(z, height):
     return {"from": [-5000, z], "to": [5000, z], "height": height}
 
@@ -45,7 +50,7 @@ class ByHand(unittest.TestCase):
         # A ball of radius R, its middle D straight up, hides the cone sin(a) = R/D. A level sensor loses sin(a)^2.
         # R = 1, D = sqrt(2): it loses exactly half. A very short thick bar is a ball.
         up = 1 + math.sqrt(2)
-        ball = [piece(3, 1, (0, up, 0), radius=1e-6, alive=False), piece(4, 3, (0, up + 1e-9, 0), radius=1, alive=False)]
+        ball = [*wire((0, up, 0)), piece(4, 3, (0, up + 1e-9, 0), radius=1, alive=False)]
         self.assertAlmostEqual(lit(twig(*ball)), 0.5, delta=0.005)
 
     def test_half_the_sky_blocked_by_a_wall(self):
@@ -71,6 +76,27 @@ class ByHand(unittest.TestCase):
         trunk = [piece(3, 0, (-0.001, 0.0001, 0), radius=1e-6), piece(4, 3, (-0.001, 9, 0), radius=0.1)]
         self.assertAlmostEqual(lit(twig(*trunk)), 0.5, delta=0.005)
 
+    def test_it_does_not_matter_how_many_pieces_the_trunk_has(self):
+        # A flat shoot that starts in the middle of a tall trunk. Out on the bark it sees half the sky.
+        for radius in (0.03, 0.06, 0.08, 0.12):
+            for turn in (0, 1, 2.5):
+                for steps in (1, 90):
+                    rows = [piece(0, None, (0, 0, 0))]
+                    rows += [piece(k, k - 1, (0, 9 * k / steps, 0), radius=radius) for k in range(1, steps + 1)]
+                    foot = piece(500, 0, (0, 0.55, 0), radius=1e-6)
+                    shoot = piece(501, 500, (0.05 * math.cos(turn), 0.55, 0.05 * math.sin(turn)), "side", made=10)
+                    ids, light = score.light(tree([*rows, foot, shoot]), BARE)
+                    self.assertEqual(list(ids), [501])
+                    self.assertAlmostEqual(light[0], 0.5, delta=0.01, msg=(radius, turn, steps))
+
+    def test_a_spot_right_on_the_middle_line_gets_out_too(self):
+        for end in ((0, 1.01, 0), (0.0, 0.99, 0.02)):  # a twig along the trunk, and one across it
+            rows = [piece(0, None, (0, 0, 0)), piece(1, 0, (0, 0.99, 0)), piece(3, 0, (0, 9, 0), radius=0.1)]
+            t = tree([*rows, piece(2, 1, end, made=10)])
+            if end[2]:
+                t["nodes"][1]["position"], t["nodes"][3]["position"] = [0, 0.99, -0.01], [0, 0.99, 0.01]
+            self.assertAlmostEqual(float(score.light(t, BARE)[1][0]), 0.5, delta=0.01)
+
     def test_one_leaf_puff_straight_above(self):
         # The light lost to a puff of radius R, D above, that dims by exp(-k * path):
         #   light = 1 - (R/D)^2 + (2/D^2) * integral from 0 to R of h * exp(-2kh) dh
@@ -80,7 +106,7 @@ class ByHand(unittest.TestCase):
         by_hand = 1 - (R / D) ** 2 + 2 / D**2 * inner
         self.assertLess(by_hand, 0.6)
         length = 0.0002  # so thin that only the puff matters
-        above = [piece(3, 1, (0, 1.1 - length / 2, 0), radius=1e-7, alive=True),
+        above = [*wire((0, 1.1 - length / 2, 0)),
                  piece(4, 3, (0, 1.1 + length / 2, 0), made=10, radius=1e-7)]
         got = lit(twig(*above), {"leafAreaPerMeter": area / length, "leafReach": R})
         self.assertAlmostEqual(got, by_hand, delta=0.005)
@@ -89,7 +115,8 @@ class ByHand(unittest.TestCase):
         # Every way out is R long, so the light is exp(-k * R).
         R, area, length = 0.08, 0.02, 0.0002
         k = 0.5 * area / (4 / 3 * math.pi * R**3)
-        there = [piece(3, 1, (0, 1 - length / 2, 0), radius=1e-7), piece(4, 3, (0, 1 + length / 2, 0), made=10, radius=1e-7)]
+        # A tenth of a millimeter to the side, so its wood doesn't touch the spot.
+        there = [*wire((1e-4, 1 - length / 2, 0)), piece(4, 3, (1e-4, 1 + length / 2, 0), made=10, radius=1e-7)]
         got = lit(twig(*there), {"leafAreaPerMeter": area / length, "leafReach": R})
         # The twig itself is 2 cm of young wood too, but its own puff doesn't count.
         self.assertAlmostEqual(got, math.exp(-k * R), delta=1e-3)
@@ -102,6 +129,17 @@ def slow_light(t, leaf, rays):
     result = []
     for me in young:
         spot = (p.start[me] + p.end[me]) / 2
+        for _ in range(20):  # out of the wood, deepest piece first
+            worst, push = 0, None
+            for j in range(len(p.id)):
+                a, e = p.start[j], p.end[j] - p.start[j]
+                out = spot - (a + np.clip((spot - a) @ e / (e @ e), 0, 1) * e)
+                far = np.linalg.norm(out)
+                if j != me and p.radius[j] - far > worst:
+                    worst, push = p.radius[j] - far, out / far * (p.radius[j] - far + score.BARK)
+            if push is None:
+                break
+            spot = spot + push
         total = 0.0
         for d in score.sky(rays):
             keep = 1.0
@@ -267,7 +305,7 @@ class Separate(unittest.TestCase):
         """Only engine.py may start another program, and only the engine's command line."""
         ours = {f.stem for f in HERE.glob("*.py")}
         allowed = ours | {"argparse", "collections", "contextlib", "hashlib", "io", "json", "math", "multiprocessing",
-                          "numpy", "pathlib", "random", "subprocess", "sys", "tempfile", "time", "unittest", "ast", "os"}
+                          "numpy", "pathlib", "random", "re", "subprocess", "sys", "tempfile", "time", "unittest", "ast", "os"}
         for file in HERE.glob("*.py"):
             text = file.read_text()
             used = set()
@@ -278,8 +316,7 @@ class Separate(unittest.TestCase):
                     used.add(node.module.split(".")[0])
             self.assertLessEqual(used, allowed, file.name)
             if not file.name.startswith("test_"):
-                # engine.py names the folder once, to hash it.
-                self.assertEqual(text.count("src/engine"), int(file.name == "engine.py"), file.name)
+                self.assertNotIn("src/engine", text, file.name)
                 if file.name != "engine.py":
                     self.assertNotIn("subprocess", used, file.name)
 
