@@ -1,5 +1,5 @@
 import { BUD_STATES, FORMAT_VERSION, SHAPES } from "./contract.ts";
-import type { CutsFile, GrowParams, Seed, Shape, TreeFile, Vec3 } from "./contract.ts";
+import type { CutsFile, GrowParams, Seed, Shape, Tree, TreeFile, TreeStamp, Vec3 } from "./contract.ts";
 
 /** Checks for anything that comes from a file, the command line or a link. They throw a plain sentence. */
 
@@ -41,22 +41,39 @@ const PARAM_KEYS = Object.keys({
   branchAngle: 0, lightPull: 0, upPull: 0, twigRadius: 0, pipePower: 0, shedBelow: 0, rootShare: 0,
 } satisfies Record<keyof GrowParams, 0>);
 
+const ABOVE_ZERO = ["internodeLength", "voxelSize", "shadeFalloff", "twigRadius", "pipePower"];
+
 export function checkSomeParams(v: unknown): Partial<GrowParams> {
   need(isObj(v), "params must be an object");
   onlyKeys(v, PARAM_KEYS, "params");
   for (const [k, n] of Object.entries(v)) need(isNum(n) && n >= 0, `params.${k} must be a number, 0 or more`);
+  for (const k of ABOVE_ZERO) need(v[k] !== 0, `params.${k} must be above 0`);
+  for (const k of ["lambda", "rootShare"]) need(v[k] === undefined || (v[k] as number) <= 1, `params.${k} must be 1 or less`);
   return v as Partial<GrowParams>;
 }
 
-function checkEnvelope(v: unknown, format: string, body: string): Obj {
+function checkEnvelope(v: unknown, format: string, body: string[]): Obj {
   need(isObj(v) && v.format === format, `not a ${format} file`);
   need(v.version === FORMAT_VERSION, `${format}: version must be ${FORMAT_VERSION}`);
-  onlyKeys(v, ["format", "version", body], format);
+  onlyKeys(v, ["format", "version", ...body], format);
   return v;
 }
 
+const STAMP_KEYS = ["engine", "seed", "shape", "year", "nextId"] as const satisfies (keyof TreeStamp)[];
+
+/** Stops cuts chosen on one tree from landing on another. */
+export function checkSameTree(stamp: TreeStamp, tree: Tree): void {
+  for (const k of STAMP_KEYS) {
+    need(stamp[k] === tree[k], `these cuts are for another tree: ${k} is ${stamp[k]}, but this tree has ${tree[k]}`);
+  }
+}
+
 export function checkCutsFile(v: unknown): CutsFile {
-  const file = checkEnvelope(v, "cut-here/cuts", "cuts");
+  const file = checkEnvelope(v, "cut-here/cuts", ["for", "cuts"]);
+  const stamp = file.for;
+  need(isObj(stamp), "cuts: \"for\" must say which tree they are for");
+  onlyKeys(stamp, STAMP_KEYS, "for");
+  for (const k of STAMP_KEYS) need(k in stamp, `for: is missing ${k}`);
   need(Array.isArray(file.cuts), "cuts must be a list");
   file.cuts.forEach((c: unknown, i) => {
     need(isObj(c), `cut ${i}: must be an object`);
@@ -71,7 +88,7 @@ const TREE_KEYS = ["engine", "seed", "shape", "year", "params", "walls", "rootEn
 const NODE_KEYS = ["id", "parent", "position", "direction", "axis", "yearMade", "radius", "alive", "bud"];
 
 export function checkTreeFile(v: unknown): TreeFile {
-  const t = checkEnvelope(v, "cut-here/tree", "tree").tree;
+  const t = checkEnvelope(v, "cut-here/tree", ["tree"]).tree;
   need(isObj(t), "tree must be an object");
   onlyKeys(t, TREE_KEYS, "tree");
   need(typeof t.engine === "string" && t.engine, "tree.engine must be a name");

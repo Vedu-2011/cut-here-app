@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { checkTreeFile } from "../src/check.ts";
-import { SHAPES, woodAge } from "../src/contract.ts";
+import { liveLength, removedShare, SHAPES, woodAge } from "../src/contract.ts";
 import type { Cut, Tree } from "../src/contract.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "cuthere-"));
@@ -25,7 +25,8 @@ function tree(args: string[], input?: string): Tree {
   return checkTreeFile(JSON.parse(r.stdout)).tree;
 }
 const fileOf = (t: Tree) => ({ format: "cut-here/tree", version: 1, tree: t });
-const cutsOf = (cuts: Cut[]) => save({ format: "cut-here/cuts", version: 1, cuts });
+const stamp = ({ engine, seed, shape, year, nextId }: Tree) => ({ engine, seed, shape, year, nextId });
+const cutsOf = (t: Tree, cuts: Cut[]) => save({ format: "cut-here/cuts", version: 1, for: stamp(t), cuts });
 const growArgs = ["grow", "--seed", "7", "--shape", "open-center", "--years", "6"];
 
 /** Every id beyond `id`, worked out without the engine. */
@@ -52,12 +53,12 @@ describe("each command prints a tree that matches the contract", () => {
     const side = before.nodes.find((n) => n.axis === "side" && beyond(before, n.id).length > 2)!;
     const ids = before.nodes.map((n) => n.id);
 
-    const thin = tree(["cut", "--tree", path, "--cuts", cutsOf([{ node: side.id, kind: "thin" }])]);
+    const thin = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "thin" }])]);
     const thinGone = [side.id, ...beyond(before, side.id)];
     expect(thin.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !thinGone.includes(i)));
     expect(thin.pastCuts).toEqual([{ node: side.id, kind: "thin", at: side.parent, year: 6 }]);
 
-    const head = tree(["cut", "--tree", path, "--cuts", cutsOf([{ node: side.id, kind: "head" }])]);
+    const head = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "head" }])]);
     expect(head.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !beyond(before, side.id).includes(i)));
     expect(head.nextId).toBe(before.nextId);
   });
@@ -68,8 +69,8 @@ describe("each command prints a tree that matches the contract", () => {
     const outer = before.nodes.find((n) => n.axis === "side" && beyond(before, n.id).length > 2)!;
     const inside = beyond(before, outer.id).find((i) => beyond(before, i).length > 0)!;
     const cuts: Cut[] = [{ node: outer.id, kind: "thin" }, { node: inside, kind: "head" }];
-    const a = tree(["cut", "--tree", path, "--cuts", cutsOf(cuts)]);
-    const b = tree(["cut", "--tree", path, "--cuts", cutsOf(cuts.toReversed())]);
+    const a = tree(["cut", "--tree", path, "--cuts", cutsOf(before, cuts)]);
+    const b = tree(["cut", "--tree", path, "--cuts", cutsOf(before, cuts.toReversed())]);
     expect(a).toEqual(b);
   });
 
@@ -79,15 +80,42 @@ describe("each command prints a tree that matches the contract", () => {
     const after = tree(args, JSON.stringify(fileOf(before)));
     expect(after.year).toBe(8);
     expect(after.params).toEqual({ ...before.params, alpha: 2.5 });
-    const ids = after.nodes.map((n) => n.id);
-    expect(ids).toEqual(expect.arrayContaining(before.nodes.map((n) => n.id)));
-    expect(ids.length).toBeGreaterThan(before.nodes.length);
+    expect(after.nodes.length).toBeGreaterThan(before.nodes.length);
     expect(tree(args, JSON.stringify(fileOf(before)))).toEqual(after);
   });
 });
 
+test("live wood is still there one winter later", () => {
+  const before = tree(growArgs);
+  const after = tree(["regrow", "--tree", save(fileOf(before)), "--seed", "11", "--years", "1"]);
+  const live = before.nodes.filter((n) => n.alive).map((n) => n.id);
+  expect(after.nodes.map((n) => n.id)).toEqual(expect.arrayContaining(live));
+});
+
+test("two years at once is the same as one year and then another", () => {
+  const start = JSON.stringify(fileOf(tree(growArgs)));
+  const step = (input: string, years: string) => engine(["regrow", "--tree", "-", "--seed", "11", "--years", years], input).stdout;
+  expect(step(step(start, "1"), "1")).toBe(step(start, "2"));
+});
+
+test("grow takes growth numbers too", () => {
+  const t = tree([...growArgs, "--params", save({ lambda: 0.46 })]);
+  expect(t.params.lambda).toBe(0.46);
+});
+
+test("removed wood: live length only, dead wood is free", () => {
+  const n = (id: number, parent: number | null, y: number, alive = true) =>
+    ({ id, parent, position: [0, y, 0], direction: [0, 1, 0], axis: "main", yearMade: 1, radius: 1, alive, bud: "spent" }) as Tree["nodes"][number];
+  const before = { nodes: [n(0, null, 0), n(1, 0, 3), n(2, 1, 4), n(3, 2, 9, false)] };
+  expect(liveLength(before)).toBe(4);
+  expect(removedShare(before, { nodes: before.nodes.slice(0, 3) })).toBe(0);
+  expect(removedShare(before, { nodes: before.nodes.slice(0, 2) })).toBe(0.25);
+});
+
 describe("bad input gets a sentence, exit code 1 and no tree", () => {
-  const path = save(fileOf(tree(growArgs)));
+  const good = tree(growArgs);
+  const path = save(fileOf(good));
+  const old = save(fileOf({ ...good, engine: "older" }));
   test.each([
     ["no command", []],
     ["unknown command", ["toString"]],
@@ -96,10 +124,13 @@ describe("bad input gets a sentence, exit code 1 and no tree", () => {
     ["unknown shape", ["grow", "--seed", "1", "--shape", "round", "--years", "3"]],
     ["no years", ["grow", "--seed", "1", "--shape", "one-trunk"]],
     ["years too big", ["grow", "--seed", "1", "--shape", "one-trunk", "--years", "61"]],
-    ["missing file", ["cut", "--tree", join(dir, "none.json"), "--cuts", cutsOf([])]],
-    ["cut on no node", ["cut", "--tree", path, "--cuts", cutsOf([{ node: 999999, kind: "thin" }])]],
-    ["thin the trunk", ["cut", "--tree", path, "--cuts", cutsOf([{ node: 0, kind: "thin" }])]],
-    ["head the foot", ["cut", "--tree", path, "--cuts", cutsOf([{ node: 0, kind: "head" }])]],
+    ["missing file", ["cut", "--tree", join(dir, "none.json"), "--cuts", cutsOf(good, [])]],
+    ["cut on no node", ["cut", "--tree", path, "--cuts", cutsOf(good, [{ node: 999999, kind: "thin" }])]],
+    ["thin the trunk", ["cut", "--tree", path, "--cuts", cutsOf(good, [{ node: 0, kind: "thin" }])]],
+    ["head the foot", ["cut", "--tree", path, "--cuts", cutsOf(good, [{ node: 0, kind: "head" }])]],
+    ["cuts for another tree", ["cut", "--tree", path, "--cuts", cutsOf({ ...good, seed: 8 }, [])]],
+    ["tree from another engine", ["regrow", "--tree", old, "--seed", "1", "--years", "1"]],
+    ["shade cube of no size", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ voxelSize: 0 })]],
     ["unknown growth number", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ alfa: 2 })]],
   ])("%s", (_name, args) => {
     const r = engine(args);

@@ -14,9 +14,9 @@ export const DEFAULT_PARAMS: GrowParams = {
   branchAngle: 0.8, lightPull: 0.6, upPull: 0.2, twigRadius: 0.003, pipePower: 2.5, shedBelow: 0.1, rootShare: 0.1,
 };
 
-/** Small seeded random numbers from 0 up to 1 (mulberry32). */
-function randomFrom(seed: Seed): () => number {
-  let a = seed >>> 0;
+/** Random numbers from 0 up to 1 (mulberry32) for one node in one year, so other branches never change its luck. */
+function randomFor(seed: Seed, year: number, node: number): () => number {
+  let a = (Math.imul(seed ^ Math.imul(year, 0x9e3779b1), 0x85ebca6b) ^ Math.imul(node + 1, 0xc2b2ae35)) >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = Math.imul(a ^ (a >>> 15), a | 1);
@@ -31,7 +31,7 @@ function unit(v: Vec3): Vec3 {
 }
 
 /** STUB season: every live tip gets one piece longer, and some get a side shoot. */
-function fakeSeason(tree: Tree, random: () => number): Tree {
+function fakeSeason(tree: Tree, seed: Seed): Tree {
   const year = tree.year + 1;
   const nodes = tree.nodes.map((n) => ({ ...n }));
   const parents = new Set(nodes.map((n) => n.parent));
@@ -47,6 +47,7 @@ function fakeSeason(tree: Tree, random: () => number): Tree {
     from.bud = "spent";
   };
   for (const tip of tips) {
+    const random = randomFor(seed, year, tip.id);
     const turn = random() * 2 * Math.PI;
     if (random() < 0.6) add(tip, unit([Math.cos(turn), 0.6, Math.sin(turn)]), "side");
     add(tip, unit([tip.direction[0], tip.direction[1] + 0.1, tip.direction[2]]), "main");
@@ -54,18 +55,18 @@ function fakeSeason(tree: Tree, random: () => number): Tree {
   return { ...tree, year, nextId, nodes };
 }
 
-export function grow(seed: Seed, shape: Shape, years: number): Tree {
+export function grow(seed: Seed, shape: Shape, years: number, params?: Partial<GrowParams>): Tree {
+  const all = { ...DEFAULT_PARAMS, ...params };
   let tree: Tree = {
-    engine: ENGINE, seed, shape, year: 0, params: { ...DEFAULT_PARAMS },
+    engine: ENGINE, seed, shape, year: 0, params: all,
     walls: shape === "leaning" ? [{ from: [-3, 1.5], to: [3, 1.5], height: 3 }] : [],
     rootEnergy: 0, nextId: 1, pastCuts: [],
     nodes: [{
       id: 0, parent: null, position: [0, 0, 0], direction: [0, 1, 0], axis: "main", yearMade: 1,
-      radius: DEFAULT_PARAMS.twigRadius, alive: true, bud: "active",
+      radius: all.twigRadius, alive: true, bud: "active",
     }],
   };
-  const random = randomFrom(seed);
-  for (let i = 0; i < years; i++) tree = fakeSeason(tree, random);
+  for (let i = 0; i < years; i++) tree = fakeSeason(tree, seed);
   return tree;
 }
 
@@ -104,8 +105,8 @@ export function cut(tree: Tree, cuts: readonly Cut[]): Tree {
 }
 
 export function regrow(tree: Tree, { seed, years, params }: RegrowOptions): Tree {
-  let next: Tree = { ...tree, engine: ENGINE, params: { ...tree.params, ...params } };
-  const random = randomFrom(seed);
-  for (let i = 0; i < years; i++) next = fakeSeason(next, random);
+  if (tree.engine !== ENGINE) throw new Error(`regrow: this tree is from engine "${tree.engine}", this one is "${ENGINE}"`);
+  let next: Tree = { ...tree, params: { ...tree.params, ...params } };
+  for (let i = 0; i < years; i++) next = fakeSeason(next, seed);
   return next;
 }

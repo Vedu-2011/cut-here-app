@@ -9,8 +9,18 @@
  * - A tree in a file is always a WINTER tree: no leaves, all growth finished. `year` counts finished seasons.
  * - One regrow year = one spring and summer, ending in the next winter.
  *
+ * What "light next summer" is measured on
+ * - Make the cuts, then regrow 1 year. That file is next summer's tree: it holds every shoot that summer grew.
+ * - Young wood = live pieces aged 1 to 3 (isYoungWood). Those carry the leaves, and those are what gets scored.
+ *   Light is taken at the middle of each piece. Each piece counts as one spot.
+ * - Leaves, all wood (dead too), and `walls` block light. A piece doesn't shade itself.
+ * - Leaf size and the sky are the data lane's: it writes them to bench/leafsize.json, and the page reads that file.
+ *   The two lanes write their light code separately and share only these definitions.
+ *
  * Same seed = same tree
  * - Same command, same inputs, same engine version: the same JSON, byte for byte.
+ * - Each random draw comes from (seed, year, node id). So regrowing 2 years equals 1 year + 1 year with the same seed,
+ *   and a cut on one branch doesn't reshuffle the luck of the others.
  * - Numbers are never rounded, so a tree survives being saved and loaded. Don't round them in Python either.
  */
 
@@ -29,8 +39,11 @@ export type Vec3 = [number, number, number];
  * What the one bud on a node is doing this winter.
  * - active: alive, and it grew or formed last season
  * - dormant: alive, but it did not grow last season. A cut can wake it
- * - spent: it already grew out into a shoot, so there is no bud here any more
+ * - spent: it already grew out, so there is no bud here any more
  * - dead
+ *
+ * A tip bud that carries its shoot on is spent too. The new pieces it makes each get their own bud: a side bud, or the
+ * new tip bud on the last one. So below a heading cut there are side buds left to wake.
  */
 export const BUD_STATES = ["active", "dormant", "spent", "dead"] as const;
 export type BudState = (typeof BUD_STATES)[number];
@@ -50,14 +63,16 @@ export interface TreeNode {
   direction: Vec3;
   /**
    * main: carries on the shoot it grows from. side: starts a new branch. First node: main.
-   * A node has at most one main child.
+   * A node has at most one main child. After a heading cut, a shoot from the end node's own bud is main; every shoot
+   * from a bud further down is side.
    */
   axis: "main" | "side";
   /** The season this piece grew in, 1 or later. For age in years use woodAge(). */
   yearMade: number;
   /** Half the thickness of this piece. */
   radius: number;
-  /** false = dead wood still on the tree. It still blocks light. Everything beyond dead wood is dead too. */
+  /** false = dead wood still on the tree. It still blocks light. Everything beyond dead wood is dead too.
+   *  A branch that dies stays on the tree that winter. In a later season the engine may drop it: then its nodes are gone. */
   alive: boolean;
   /** The bud at the end of this piece. At the tip of a shoot it carries the shoot on; anywhere else it is a side bud. Dead wood has a "spent" or "dead" one. */
   bud: BudState;
@@ -94,7 +109,8 @@ export interface PastCut extends Cut {
 
 /**
  * Every growth number. All plain numbers, so a test can loop over the keys and move each one up or down.
- * Names follow Palubicki et al. 2009 where there is one. The list and the values are open until the tag engine-v1.
+ * Names follow Palubicki et al. 2009 where there is one. The list and the values are open until the tag engine-v1,
+ * and the values until calibrated-v1.
  */
 export interface GrowParams {
   /** Energy made per unit of light (the paper's alpha). */
@@ -128,7 +144,8 @@ export interface GrowParams {
 }
 
 export interface Tree {
-  /** Which engine made it. "stub" = fake wood for testing the plumbing. Never score a "stub" tree. */
+  /** Which engine made it. "stub" = fake wood for testing the plumbing. Never score a "stub" tree.
+   *  The name changes whenever growth changes, and regrow refuses a tree from another engine. */
   engine: string;
   /** The seed it was first grown from. */
   seed: Seed;
@@ -163,14 +180,38 @@ export interface TreeFile {
   tree: Tree;
 }
 
+/** Copied from the tree the cuts were chosen on. Node ids repeat between trees, so `cut` refuses a tree that differs. */
+export type TreeStamp = Pick<Tree, "engine" | "seed" | "shape" | "year" | "nextId">;
+
 /** What a list of cuts looks like in a .json file. */
 export interface CutsFile {
   format: "cut-here/cuts";
   version: typeof FORMAT_VERSION;
+  for: TreeStamp;
   cuts: Cut[];
 }
 
 /** 1 = grew last season ("one-year wood"). "1 to 3 year old wood" is woodAge 1, 2 or 3. */
 export function woodAge(tree: Pick<Tree, "year">, node: Pick<TreeNode, "yearMade">): number {
   return tree.year - node.yearMade + 1;
+}
+
+export function isYoungWood(tree: Pick<Tree, "year">, node: TreeNode): boolean {
+  return node.alive && woodAge(tree, node) <= 3;
+}
+
+/** Total length of all live wood, trunk included. Dead wood counts as nothing. */
+export function liveLength(tree: Pick<Tree, "nodes">): number {
+  const at = new Map(tree.nodes.map((n) => [n.id, n.position]));
+  let total = 0;
+  for (const n of tree.nodes) {
+    const from = n.parent === null ? undefined : at.get(n.parent);
+    if (n.alive && from) total += Math.hypot(...n.position.map((x, k) => x - from[k]!));
+  }
+  return total;
+}
+
+/** The wood budget: share of live length the cuts took off, 0 to 1. `after` is what `cut` returned, before any regrowth. */
+export function removedShare(before: Pick<Tree, "nodes">, after: Pick<Tree, "nodes">): number {
+  return 1 - liveLength(after) / liveLength(before);
 }

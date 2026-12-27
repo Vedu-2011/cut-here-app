@@ -1,23 +1,25 @@
 /**
  * The engine from the command line. The Python scorer talks to the engine only through these three commands.
  *
- *   node cli/engine.ts grow   --seed 7 --shape open-center --years 8
+ *   node cli/engine.ts grow   --seed 7 --shape open-center --years 8 [--params params.json]
  *   node cli/engine.ts cut    --tree tree.json --cuts cuts.json
  *   node cli/engine.ts regrow --tree tree.json --seed 11 --years 3 [--params params.json]
  *
  * Each prints one tree file (TreeFile in src/contract.ts) and nothing else. "-" reads that file from stdin.
  * params.json holds only the numbers to change, like {"alpha": 2.5}.
+ * cuts.json is a CutsFile. Its "for" part is copied from the tree, so cuts can't land on the wrong one.
+ * Job 030 adds `solve --tree tree.json --seed 5`, which will print a CutsFile. Until then "solve" is an error.
  * Anything wrong: a sentence on stderr, exit code 1, nothing on stdout.
  */
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { checkCutsFile, checkSeed, checkShape, checkSomeParams, checkTreeFile, checkYears } from "../src/check.ts";
+import { checkCutsFile, checkSameTree, checkSeed, checkShape, checkSomeParams, checkTreeFile, checkYears } from "../src/check.ts";
 import { FORMAT_VERSION } from "../src/contract.ts";
 import type { Tree, TreeFile } from "../src/contract.ts";
 import { cut, grow, regrow } from "../src/engine/index.ts";
 
 const FLAGS: Record<string, { must: string[]; may: string[] }> = {
-  grow: { must: ["seed", "shape", "years"], may: [] },
+  grow: { must: ["seed", "shape", "years"], may: ["params"] },
   cut: { must: ["tree", "cuts"], may: [] },
   regrow: { must: ["tree", "seed", "years"], may: ["params"] },
 };
@@ -46,9 +48,16 @@ function run(argv: string[]): Tree {
     }
   };
 
-  if (command === "grow") return grow(checkSeed(whole("seed")), checkShape(text("shape")), checkYears(whole("years")));
-  if (command === "cut") return cut(checkTreeFile(json("tree")).tree, checkCutsFile(json("cuts")).cuts);
-  const params = values.params ? checkSomeParams(json("params")) : undefined;
+  if (command === "cut") {
+    const { tree } = checkTreeFile(json("tree"));
+    const file = checkCutsFile(json("cuts"));
+    checkSameTree(file.for, tree);
+    return cut(tree, file.cuts);
+  }
+  const params = values.params === undefined ? undefined : checkSomeParams(json("params"));
+  if (command === "grow") {
+    return grow(checkSeed(whole("seed")), checkShape(text("shape")), checkYears(whole("years")), params);
+  }
   const how = { seed: checkSeed(whole("seed")), years: checkYears(whole("years")), params };
   return regrow(checkTreeFile(json("tree")).tree, how);
 }
