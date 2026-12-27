@@ -388,7 +388,9 @@ export function openPage(scene: TreeScene | null) {
     };
     const measure = () => {
       const s = $("stage").getBoundingClientRect();
-      scene.setFree({ left: s.left + 8, top: s.top + 26, width: s.width - 16, height: s.height - 26 });
+      // The colour key sits at the top. It is taller, and nearer the tree, on a wide screen.
+      const top = innerWidth >= 900 ? 62 : 36;
+      scene.setFree({ left: s.left + 8, top: s.top + top, width: s.width - 16, height: s.height - top });
     };
     new ResizeObserver(measure).observe($("stage"));
     addEventListener("resize", measure);
