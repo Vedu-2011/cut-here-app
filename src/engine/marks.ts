@@ -1,5 +1,5 @@
 import type { Tree, Vec3 } from "../contract.ts";
-import { gap } from "./math.ts";
+import { gap, minus, size } from "./math.ts";
 
 /** Two pieces of different branches rub when less than this is left between their bark, in meters. */
 const TOUCH = 0.01;
@@ -46,4 +46,50 @@ export function rubbing(tree: Pick<Tree, "nodes">): Set<number> {
     else cells.set(key, [i]);
   }
   return hurt;
+}
+
+/** Branches a grower looks at first. Each list holds ids you can hand to cut(tree, id, "thin"). */
+export interface Marks {
+  /** The thinner of two branches that rub. */
+  rubbing: number[];
+  dead: number[];
+  /** Branches that grow back toward the middle of the tree. */
+  inward: number[];
+  /** Branches that go nearly straight up, within 30 degrees. */
+  upright: number[];
+}
+
+const STEEP = 0.8660254037844386; // the cosine of 30 degrees
+/** A branch counts as inward when its tip is this much closer to the trunk line than its start, in meters. */
+const INWARD = 0.1;
+
+export function marks(tree: Tree): Marks {
+  const { nodes } = tree;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  // `first` is the first piece of the side branch a node sits on, null on the trunk. `last` is that branch's far end.
+  const first = new Map<number, number | null>();
+  const last = new Map<number, Vec3>();
+  for (const n of nodes) {
+    const f = n.axis === "side" ? n.id : n.parent === null ? null : first.get(n.parent)!;
+    first.set(n.id, f);
+    if (f !== null) last.set(f, n.position);
+  }
+  const rubbed = new Set<number>();
+  for (const id of rubbing(tree)) {
+    const f = first.get(id);
+    if (f !== null && f !== undefined) rubbed.add(f);
+  }
+  const found: Marks = { rubbing: [...rubbed].sort((a, b) => a - b), dead: [], inward: [], upright: [] };
+  const fromTrunk = (p: Vec3) => Math.sqrt(p[0] * p[0] + p[2] * p[2]);
+  for (const [id, end] of last) {
+    const parent = byId.get(byId.get(id)!.parent!)!;
+    if (!byId.get(id)!.alive) {
+      if (parent.alive) found.dead.push(id);
+      continue;
+    }
+    const way = minus(end, parent.position);
+    if (fromTrunk(parent.position) - fromTrunk(end) > INWARD) found.inward.push(id);
+    if (way[1] >= STEEP * size(way)) found.upright.push(id);
+  }
+  return found;
 }
