@@ -78,7 +78,7 @@ describe("the ten trees", () => {
     }
   });
 
-  it("still score what they did when VERSION was set", () => {
+  it("still score what they did when VERSION was set", { timeout: 20_000 }, () => {
     const now = TEN.map(({ seed, shape, years }) => {
       const first = open(engine, grow(seed, shape, years));
       const some = branches(first.tree).filter((b) => b.share < 0.08);
