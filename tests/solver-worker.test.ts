@@ -67,12 +67,21 @@ test("stop gives the best plan so far", async () => {
   await gone;
 }, 30_000);
 
+test("a time limit too short for any plan still gives a whole one, in a few tries", async () => {
+  const { page, gone } = inThread();
+  const answer = await askSolver(tree, { effort: endless, limitMs: 1, worker: () => page }).answer;
+  expect(answer.finished).toBe(false);
+  expect(answer.tries).toBeLessThan(8);
+  expect(answer.removed).toBeGreaterThan(BUDGET.least - 1e-9);
+  await gone;
+}, 30_000);
+
 test("a time limit ends a search that would go on for hours", async () => {
   const { page, gone } = inThread();
   const start = performance.now();
   const answer = await askSolver(tree, { effort: endless, limitMs: 3000, worker: () => page }).answer;
   expect(answer.finished).toBe(false);
-  expect(performance.now() - start).toBeLessThan(15_000);
+  expect(performance.now() - start).toBeLessThan(6000);
   await gone;
 }, 30_000);
 

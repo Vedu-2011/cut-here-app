@@ -20,7 +20,7 @@ import type * as Run from "../src/solver/run.ts";
 const SLOWER = 4, LIMIT = 5000;
 const TREES = [["open-center", 6], ["one-trunk", 7], ["neglected", 7], ["leaning", 8], ["neglected", 9], ["leaning", 10]] as const;
 const port = Number(process.env.PORT ?? 3410);
-const server = await createServer({ logLevel: "error", server: { port, strictPort: true, watch: null } });
+const server = await createServer({ logLevel: "error", server: { host: "127.0.0.1", port, strictPort: true, watch: null } });
 await server.listen();
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext(devices["Pixel 7"]);
@@ -28,7 +28,7 @@ const page = await context.newPage();
 page.on("pageerror", (e) => {
   throw e;
 });
-await page.goto(`http://localhost:${port}/`);
+await page.goto(`http://127.0.0.1:${port}/`);
 const cdp = await context.newCDPSession(page);
 
 const rows = [];

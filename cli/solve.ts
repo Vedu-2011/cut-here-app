@@ -8,7 +8,8 @@
  * Stop it any time and run it again: it goes on. JOBS sets how many trees at once, 3 if not set.
  */
 import { fork } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { FORMAT_VERSION, removedShare } from "../src/contract.ts";
 import type { Cut, CutsFile, Tree } from "../src/contract.ts";
 import { cut, grow } from "../src/engine/index.ts";
@@ -51,6 +52,18 @@ for (const m of methods) mkdirSync(`${out}/${m}`, { recursive: true });
 
 const mine = process.env.CUT_HERE_PART;
 if (mine === undefined) {
+  // Old cuts are kept, so they must come from the same code.
+  const code = createHash("sha256");
+  for (const folder of ["../src/engine/", "../src/solver/"]) {
+    const at = new URL(folder, import.meta.url);
+    for (const f of readdirSync(at).sort()) code.update(f).update(readFileSync(new URL(f, at)));
+  }
+  const made = code.digest("hex");
+  for (const m of methods) {
+    const note = `${out}/${m}.code`;
+    if (existsSync(note) ? readFileSync(note, "utf8") !== made : readdirSync(`${out}/${m}`).length) throw new Error(`${out}/${m} holds cuts made by other code. Use a new folder.`);
+    writeFileSync(note, made);
+  }
   const parts = Number(process.env.JOBS ?? 3);
   const codes = await Promise.all(Array.from({ length: parts }, (_, i) => new Promise((done) => {
     fork(process.argv[1]!, process.argv.slice(2), { env: { ...process.env, CUT_HERE_PART: `${i}/${parts}` } }).on("exit", done);
@@ -70,6 +83,7 @@ if (mine === undefined) {
     appendFileSync(`${out}/${m}.jsonl`, JSON.stringify({ shape: t.shape, seed: t.seed, pieces: tree.nodes.length, cuts: cuts.filter((c) => alive.has(c.node)).length, removed: removedShare(tree, after), ms }) + "\n");
     const { engine, seed, shape, year, nextId } = tree;
     const all: CutsFile = { format: "cut-here/cuts", version: FORMAT_VERSION, for: { engine, seed, shape, year, nextId }, cuts };
-    writeFileSync(file, JSON.stringify(all));
+    writeFileSync(`${file}.part`, JSON.stringify(all));
+    renameSync(`${file}.part`, file);
   }
 }
