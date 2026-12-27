@@ -69,7 +69,15 @@ class Squares {
   }
 }
 
-export function look(tree: Tree, rays: number): Look {
+/** The same list with room for twice `many`. */
+function bigger<T extends Int32Array | Float64Array>(list: T, many: number): T {
+  const next = new (list.constructor as new (n: number) => T)(many * 2);
+  next.set(list);
+  return next;
+}
+
+/** `stays` marks pieces that no cut will take off. A ray that hits one is dark for good, so the rest of its way is left out. */
+export function look(tree: Tree, rays: number, stays?: Uint8Array): Look {
   const { nodes } = tree;
   const count = nodes.length;
   const place = new Map(nodes.map((n, i) => [n.id, i]));
@@ -107,11 +115,29 @@ export function look(tree: Tree, rays: number): Look {
     }
   }
 
+  // Pieces by the square of ground they stand over, so each spot only checks its own surroundings.
+  let half = 0;
+  for (let j = 6; j < box.length; j++) half = Math.max(half, Math.abs(box[j]!));
+  const wide = Math.ceil((2 * half) / SQUARE) + 1;
+  const ground = new Squares();
+  const sides = new Float64Array(count * 4);
+  sides[0] = 1; // piece 0 again: an empty box
+  sides[2] = 1;
+  for (let j = 1; j < count; j++) {
+    sides[j * 4] = (box[j * 6]! + half) / SQUARE;
+    sides[j * 4 + 1] = (box[j * 6 + 3]! + half) / SQUARE;
+    sides[j * 4 + 2] = (box[j * 6 + 2]! + half) / SQUARE;
+    sides[j * 4 + 3] = (box[j * 6 + 5]! + half) / SQUARE;
+  }
+  ground.fill(sides, count, wide);
+
   /** A twig's middle can lie inside a thick limb. Then the spot is on that limb's bark. Same rule as light(). */
   const outOfWood = (p: Vec3, me: number): Vec3 => {
     let limb = -1;
     let off: Vec3 = [0, 0, 0];
-    for (let j = 1, b = 6; j < count; j++, b += 6) {
+    const square = Math.floor((p[2] + half) / SQUARE) * wide + Math.floor((p[0] + half) / SQUARE);
+    for (let k = ground.start[square]!, end = ground.start[square + 1]!; k < end; k++) {
+      const j = ground.items[k]!, b = j * 6;
       if (p[0] < box[b]! || p[0] > box[b + 3]! || p[2] < box[b + 2]! || p[2] > box[b + 5]! || p[1] < box[b + 1]! || p[1] > box[b + 4]!) continue;
       const r = radius[j]!;
       if (j === me || (limb >= 0 && r <= radius[limb]!)) continue;
@@ -149,22 +175,16 @@ export function look(tree: Tree, rays: number): Look {
   const woodOver = new Squares(), leavesOver = new Squares();
   const bar = new Float64Array(count * 6);
   const barLong = new Float64Array(count);
+  const barFar = new Float64Array(count);
   const barEdges = new Float64Array(count * 4);
   const ball = new Float64Array(balls.length);
   const ballEdges = new Float64Array(ownerOf.length * 4);
-  const r2 = LEAF.leafReach * LEAF.leafReach;
+  const LEAF_REACH = LEAF.leafReach, r2 = LEAF_REACH * LEAF_REACH;
+  const ballAt = Float64Array.from(balls), leafOwner = Int32Array.from(ownerOf), leafThick = Float64Array.from(thick);
   // Rays are taken one at a time, so what is found lands here first and is put in spot order at the end.
   let foundOwner = new Int32Array(spots.length * rays * 8), foundThrough = new Float64Array(spots.length * rays * 8);
   const from = new Int32Array(spots.length * rays), upTo = new Int32Array(spots.length * rays);
   let found = 0;
-  const makeRoom = (many: number) => {
-    const o = new Int32Array(many * 2), t = new Float64Array(many * 2);
-    o.set(foundOwner);
-    t.set(foundThrough);
-    foundOwner = o;
-    foundThrough = t;
-  };
-
   const ways = skyWays(rays);
   for (let r = 0; r < rays; r++) {
     const way = ways[r]!;
@@ -178,6 +198,7 @@ export function look(tree: Tree, rays: number): Look {
       bar[b] = x; bar[b + 1] = y; bar[b + 2] = foot[a]! * wx + foot[a + 1]! * wy + foot[a + 2]! * wz;
       bar[b + 3] = dx; bar[b + 4] = dy; bar[b + 5] = run[a]! * wx + run[a + 1]! * wy + run[a + 2]! * wz;
       barLong[j] = dx * dx + dy * dy;
+      barFar[j] = Math.max(bar[b + 2]!, bar[b + 2]! + bar[b + 5]!) + w;
       barEdges[e] = ((dx < 0 ? x + dx : x) - w + reach) / SQUARE;
       barEdges[e + 1] = ((dx < 0 ? x : x + dx) + w + reach) / SQUARE;
       barEdges[e + 2] = ((dy < 0 ? y + dy : y) - w + reach) / SQUARE;
@@ -186,10 +207,10 @@ export function look(tree: Tree, rays: number): Look {
     // Piece 0 has no length. An empty box keeps it out of every square.
     barEdges[0] = 1; barEdges[1] = 0; barEdges[2] = 1; barEdges[3] = 0;
     woodOver.fill(barEdges, count, across);
-    for (let j = 0; j < ownerOf.length; j++) {
+    for (let j = 0; j < leafOwner.length; j++) {
       const a = j * 3, e = j * 4;
-      const x = balls[a]! * sx + balls[a + 1]! * sy + balls[a + 2]! * sz, y = balls[a]! * ux + balls[a + 1]! * uy + balls[a + 2]! * uz;
-      ball[a] = x; ball[a + 1] = y; ball[a + 2] = balls[a]! * wx + balls[a + 1]! * wy + balls[a + 2]! * wz;
+      const x = ballAt[a]! * sx + ballAt[a + 1]! * sy + ballAt[a + 2]! * sz, y = ballAt[a]! * ux + ballAt[a + 1]! * uy + ballAt[a + 2]! * uz;
+      ball[a] = x; ball[a + 1] = y; ball[a + 2] = ballAt[a]! * wx + ballAt[a + 1]! * wy + ballAt[a + 2]! * wz;
       ballEdges[e] = (x - LEAF.leafReach + reach) / SQUARE;
       ballEdges[e + 1] = (x + LEAF.leafReach + reach) / SQUARE;
       ballEdges[e + 2] = (y - LEAF.leafReach + reach) / SQUARE;
@@ -197,13 +218,16 @@ export function look(tree: Tree, rays: number): Look {
     }
     leavesOver.fill(ballEdges, ownerOf.length, across);
 
-    for (let s = 0; s < spots.length; s++) {
+    spots: for (let s = 0; s < spots.length; s++) {
       const me = spots[s]!, at = s * rays + r;
       from[at] = found;
       const ax = spotAt[s * 3]!, ay = spotAt[s * 3 + 1]!, az = spotAt[s * 3 + 2]!;
       const x = ax * sx + ay * sy + az * sz, y = ax * ux + ay * uy + az * uz, z = ax * wx + ay * wy + az * wz;
       if (tree.walls.length && tree.walls.some((w) => hitsWall([ax, ay, az], way, w))) {
-        if (found === foundOwner.length) makeRoom(found + 1);
+        if (found === foundOwner.length) {
+          foundOwner = bigger(foundOwner, found + 1);
+          foundThrough = bigger(foundThrough, found + 1);
+        }
         foundOwner[found] = 0;
         foundThrough[found++] = 0;
         upTo[at] = found;
@@ -212,10 +236,14 @@ export function look(tree: Tree, rays: number): Look {
       const cx = Math.floor((x + reach) / SQUARE), cy = Math.floor((y + reach) / SQUARE);
       const square = cy * across + cx;
       const most = found + woodOver.start[square + 1]! - woodOver.start[square]! + leavesOver.start[square + 1]! - leavesOver.start[square]!;
-      if (most > foundOwner.length) makeRoom(most);
+      if (most > foundOwner.length) {
+        foundOwner = bigger(foundOwner, most);
+        foundThrough = bigger(foundThrough, most);
+      }
       for (let k = woodOver.start[square]!, end = woodOver.start[square + 1]!; k < end; k++) {
         const j = woodOver.items[k]!;
-        if (j === me) continue;
+        // Behind the spot, or the spot's own piece.
+        if (barFar[j]! < z || j === me) continue;
         const b = j * 6;
         const px = x - bar[b]!, py = y - bar[b + 1]!, pz = z - bar[b + 2]!;
         const dx = bar[b + 3]!, dy = bar[b + 4]!, dz = bar[b + 5]!, w = radius[j]!, long = barLong[j]!;
@@ -231,19 +259,26 @@ export function look(tree: Tree, rays: number): Look {
           hit = fx * fx + fy * fy + fz * fz < w * w;
         }
         if (!hit) continue;
+        if (stays?.[j]) {
+          foundOwner[from[at]!] = j;
+          foundThrough[from[at]!] = 0;
+          found = from[at]! + 1;
+          upTo[at] = found;
+          continue spots;
+        }
         foundOwner[found] = j;
         foundThrough[found++] = 0;
       }
       for (let k = leavesOver.start[square]!, end = leavesOver.start[square + 1]!; k < end; k++) {
         const j = leavesOver.items[k]!, a = j * 3;
-        if (ownerOf[j] === me) continue;
+        if (ball[a + 2]! + LEAF_REACH <= z || leafOwner[j] === me) continue;
         const dx = ball[a]! - x, dy = ball[a + 1]! - y;
         const h2 = r2 - dx * dx - dy * dy;
         if (h2 <= 0) continue;
         const h = Math.sqrt(h2), mid = ball[a + 2]! - z;
         if (mid + h <= 0) continue;
-        foundOwner[found] = ownerOf[j]!;
-        foundThrough[found++] = exp(-thick[j]! * (mid + h - Math.max(0, mid - h)));
+        foundOwner[found] = leafOwner[j]!;
+        foundThrough[found++] = exp(-leafThick[j]! * (mid + h - Math.max(0, mid - h)));
       }
       upTo[at] = found;
     }

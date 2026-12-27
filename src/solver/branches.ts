@@ -1,6 +1,5 @@
 import type { Cut, Tree } from "../contract.ts";
 import { size, minus } from "../engine/math.ts";
-import type { Look } from "./look.ts";
 
 /** A cut the solver may choose, and where it sits among the others. */
 export interface Choice extends Cut {
@@ -109,14 +108,15 @@ export function cutsFor(b: Branches, picked: readonly number[]): Cut[] {
   ];
 }
 
-/** Which choice sits closest over each piece of a grown tree. Going up through `inside` gives every choice that takes it off. */
-export function coverOf(b: Branches, l: Look): Int32Array {
+/** For each piece of a tree grown from this one: the closest choice that takes it off, or -1. Going up through `inside` gives them all. */
+export function coverOf(b: Branches, after: Tree): Int32Array {
   const thin = new Map<number, number>(), head = new Map<number, number>();
   b.choices.forEach((c, k) => (c.kind === "thin" ? thin : head).set(c.node, k));
-  const cover = new Int32Array(l.parent.length).fill(-1);
-  for (let i = 1; i < cover.length; i++) {
-    const p = l.parent[i]!;
-    cover[i] = thin.get(l.ids[i]!) ?? head.get(l.ids[p]!) ?? cover[p]!;
-  }
+  const cover = new Int32Array(after.nodes.length);
+  const by = new Map<number, number>();
+  after.nodes.forEach((n, i) => {
+    cover[i] = n.parent === null ? -1 : (thin.get(n.id) ?? head.get(n.parent) ?? by.get(n.parent)!);
+    by.set(n.id, cover[i]!);
+  });
   return cover;
 }

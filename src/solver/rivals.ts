@@ -3,9 +3,8 @@ import { marks } from "../engine/marks.ts";
 import { randomFor } from "../engine/math.ts";
 import { branchesOf, coverOf, cutsFor, woodLeft } from "./branches.ts";
 import type { Branches } from "./branches.ts";
-import { ahead, grown } from "./plan.ts";
-import type { Wood } from "./plan.ts";
-import { shadeOf } from "./guess.ts";
+import { ahead, grown, shadeFrom, smallest, top } from "./plan.ts";
+import type { Effort, Wood } from "./plan.ts";
 import { look } from "./look.ts";
 
 /**
@@ -54,7 +53,7 @@ export function gardenerCuts(tree: Tree, wood: Wood): Cut[] {
   const b = branchesOf(tree, wood.most);
   const at = new Map(live(b).map((c) => [b.choices[c]!.node, c]));
   const { rubbing, inward, upright } = marks(tree);
-  const l = look(tree, 32), cover = coverOf(b, l);
+  const l = look(tree, 32), cover = coverOf(b, tree);
   const sun = new Float64Array(b.choices.length), spots = new Float64Array(b.choices.length);
   for (let s = 0; s < l.spots.length; s++) {
     let sum = 0;
@@ -76,33 +75,26 @@ export function gardenerCuts(tree: Tree, wood: Wood): Cut[] {
 }
 
 export interface Greedy {
-  /** What it looks at before each cut: the winter tree as it stands, one summer grown from the uncut tree, or one grown again after every cut. */
-  sees: "winter" | "summer" | "every summer";
-  /** Best cut for the light, or best for the light per share of wood. */
-  by: "light" | "light per wood";
+  /** What it sees before each cut: the winter tree as it stands, or next summer, grown again after every cut. */
+  sees: "winter" | "summer";
+  /** The best cut is the one with the most light, or the one with the most light for its share of the wood. */
+  by: "light" | "light for wood";
 }
 
 /** The best single cut, again and again, until the budget is full. */
-export function greedyCuts(tree: Tree, wood: Wood, { sees, by }: Greedy, seeds: readonly number[], rays = 32, blur = 0.1): Cut[] {
+export function greedyCuts(tree: Tree, wood: Wood, cuts: number, { sees, by }: Greedy, { rays, blur, floor }: Effort, seeds: readonly number[]): Cut[] {
   const b = branchesOf(tree, wood.most);
   const picked: number[] = [];
-  const winter = () => {
-    const l = look(tree, rays);
-    return [shadeOf(l, coverOf(b, l))];
-  };
-  let summers = sees === "winter" ? winter() : grown(b, [], seeds, rays);
+  let summers = [shadeFrom(b, tree, rays)];
   for (;;) {
     const { adds, removed } = woodLeft(b, picked);
     if (removed >= wood.least) return cutsFor(b, picked);
-    if (sees === "every summer" && picked.length) summers = grown(b, picked, seeds, rays);
+    if (sees === "summer") summers = grown(b, picked, seeds, rays);
+    const small = smallest(cuts - picked.length, wood.least - removed);
     const { now, each } = ahead(b, summers, picked, blur);
-    let best = -1, top = -Infinity;
-    for (let c = 0; c < adds.length; c++) {
-      if (adds[c]! < 0.004 || removed + adds[c]! > wood.most) continue;
-      const worth = (each[c]! - now) / (by === "light" ? 1 : adds[c]!);
-      if (worth > top) [top, best] = [worth, c];
-    }
-    if (best < 0) throw new Error("no way to stay inside the budget");
+    const best = top(Float64Array.from(adds, (add, c) =>
+      add < small || removed + add > wood.most ? -Infinity : (each[c]! - now) / (by === "light" ? 1 : Math.max(add, floor))));
+    if (best < 0) throw new Error("There is no way to cut this tree inside the budget.");
     picked.push(best);
   }
 }
