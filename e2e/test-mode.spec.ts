@@ -1,0 +1,212 @@
+import { mkdirSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { decode } from "../src/view/result-code.ts";
+
+test.use({ launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }, deviceScaleFactor: 2 });
+test.describe.configure({ timeout: 180_000 });
+test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "this file sets its own screen sizes"));
+
+const SHOTS = process.env.SHOTS;
+
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+}
+
+/** Everything the page asks for, and everything that goes wrong. */
+function watch(page: Page) {
+  const seen = { errors: [] as string[], requests: [] as string[] };
+  page.on("pageerror", (e) => seen.errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && seen.errors.push(m.text()));
+  page.on("request", (r) => seen.requests.push(r.url()));
+  return seen;
+}
+
+async function open(page: Page) {
+  await page.goto("/test");
+  await page.waitForSelector("body[data-ready=yes]");
+}
+
+const progress = (page: Page) => page.locator("#progress");
+const next = (page: Page) => page.locator("#next");
+
+/** Picks a branch from the list and takes it off. */
+async function cutFromList(page: Page, nth: number) {
+  await page.locator("#list-open").click();
+  await page.locator("#list li button").nth(nth).click();
+  await page.locator("#remove").click();
+}
+
+async function summer(page: Page) {
+  await next(page).click();
+  await expect(page.locator("body")).toHaveAttribute("data-air", "summer");
+  await expect(page.locator("#line")).toHaveText("This is next summer.");
+  // The words on the tree show up, and the numbers settle, when the growing is over.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => document.getElementById("marks")!.style.visibility === "");
+  // The page ignores presses for 0.3 s after its big button gets new words.
+  await page.waitForTimeout(350);
+}
+
+const row = async (page: Page, id: string) => Number((await page.locator(id).innerText()).replace("%", ""));
+
+test("all ten trees on a phone: the code holds the scores that were shown, and nothing is asked for after the page has loaded", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Without the growing animation. The other tests here have it.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const seen = watch(page);
+  await open(page);
+  await page.waitForLoadState("networkidle");
+  const loaded = seen.requests.length;
+  await expect(progress(page)).toHaveText("Tree 1 of 10");
+  await shot(page, "375-1-tree-1");
+
+  const shown: { score: number; cuts: number }[] = [];
+  const beside: { none: number; rules: number }[] = [];
+  for (let tree = 1; tree <= 10; tree++) {
+    await expect(progress(page)).toHaveText(`Tree ${tree} of 10`);
+    await expect(next(page)).toHaveText("See next summer");
+    await page.waitForTimeout(350);
+    await expect(page.locator("#rules-row")).toBeHidden();
+    const cuts = 1 + tree % 3;
+    for (let i = 0; i < cuts; i++) await cutFromList(page, 12 + i);
+    if (tree === 1) await shot(page, "375-2-cut");
+    await summer(page);
+    await expect(page.locator("#rules-row")).toBeVisible();
+    if (tree === 1 || tree === 10) await shot(page, `375-3-summer-${tree}`);
+    shown.push({ score: await row(page, "#lit"), cuts });
+    beside.push({ none: await row(page, "#lit-uncut"), rules: await row(page, "#lit-rules") });
+    await expect(next(page)).toHaveText(tree < 10 ? "Next tree" : "Get my code");
+    await next(page).click();
+  }
+
+  await expect(page.locator("#end")).toBeVisible();
+  await expect(page.locator("#panel")).toBeHidden();
+  const code = await page.locator("#code").innerText();
+  expect(decode(code)).toEqual({ version: expect.any(Number), trees: shown });
+  console.log("sample code:", code);
+  for (let i = 0; i < 10; i++) {
+    await expect(page.locator("#ten tbody tr").nth(i).locator("td")).toHaveText([`${shown[i]!.score}%`, `${beside[i]!.none}%`, `${beside[i]!.rules}%`]);
+  }
+  await page.locator("#copy").click();
+  await expect(page.locator("#copy")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+  await shot(page, "375-4-end");
+  expect(seen.requests.slice(loaded)).toEqual([]);
+  expect(seen.errors).toEqual([]);
+
+  // The code is still there after a reload.
+  await page.reload();
+  await expect(page.locator("#code")).toHaveText(code);
+});
+
+test("a reload keeps the cuts, the summer and the tree", async ({ page }) => {
+  await open(page);
+  await cutFromList(page, 10);
+  await cutFromList(page, 14);
+  const cut = await page.locator("#cut").innerText();
+  await page.reload();
+  await expect(page.locator("#cut")).toHaveText(cut);
+  await page.locator("#undo").click();
+  await page.locator("#undo").click();
+  await expect(page.locator("#undo")).toBeDisabled();
+  await expect(page.locator("#cut")).toHaveText("0%");
+  await cutFromList(page, 10);
+
+  await summer(page);
+  await expect(page.locator("#undo")).toBeDisabled();
+  const lit = await page.locator("#lit").innerText();
+  await page.reload();
+  await expect(next(page)).toHaveText("Next tree");
+  await expect(page.locator("#lit")).toHaveText(lit);
+  await next(page).click();
+  await expect(progress(page)).toHaveText("Tree 2 of 10");
+  await page.reload();
+  await expect(progress(page)).toHaveText("Tree 2 of 10");
+  await expect(page.locator("#cut")).toHaveText("0%");
+  expect(await page.evaluate(() => [localStorage.length, document.cookie, Object.keys(sessionStorage)])).toEqual([0, "", ["cut-here-ten-trees"]]);
+});
+
+test("a browser that refuses storage still plays on", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("no", "SecurityError"); } });
+  });
+  const seen = watch(page);
+  await open(page);
+  await cutFromList(page, 10);
+  await summer(page);
+  await next(page).click();
+  await expect(progress(page)).toHaveText("Tree 2 of 10");
+  expect(seen.errors).toEqual([]);
+});
+
+test("no more than 25% may go, and leaving a tree alone is asked about once", async ({ page }) => {
+  await open(page);
+  await next(page).click();
+  await expect(page.locator("#say")).toContainText("You haven't cut anything yet");
+  await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
+  while (await row(page, "#cut").then((n) => !(n > 25))) await cutFromList(page, 1);
+  await next(page).click();
+  await expect(page.locator("#say")).toContainText("The limit is 25%, so undo a cut.");
+  await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
+  while (!(await page.locator("#undo").isDisabled())) await page.locator("#undo").click();
+  await next(page).click();
+  await page.waitForTimeout(700);
+  await summer(page);
+  await expect(page.locator("#lit")).toHaveText(await page.locator("#lit-uncut").innerText());
+});
+
+for (const [width, height] of [[320, 568], [375, 667], [375, 812], [812, 375], [1440, 900]] as const) {
+  test(`everything fits at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const inside = async (id: string) => {
+      const b = (await page.locator(id).boundingBox())!;
+      expect(b.x, id).toBeGreaterThanOrEqual(0);
+      expect(b.y, id).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, id).toBeLessThanOrEqual(width);
+      expect(b.y + b.height, id).toBeLessThanOrEqual(height + 0.5);
+      return b;
+    };
+    const buttons = ["#next", "#light", "#list-open", "#rules-open", "#undo", "#about-open", "#turn-left"];
+    // A phone held sideways: the panel scrolls, and only the big button has to be there at once.
+    const low = height < 500;
+    if (low) buttons.splice(1, 3);
+    const stage = async () => expect((await page.locator("#stage").boundingBox())!.height).toBeGreaterThan(height > 500 ? 150 : 100);
+    await shot(page, `${width}x${height}-winter`);
+    for (const id of buttons) expect(Math.min((await inside(id)).height, 44), id).toBe(44);
+    await stage();
+    await cutFromList(page, 10);
+    await summer(page);
+    await shot(page, `${width}x${height}-summer`);
+    for (const id of buttons) await inside(id);
+    if (low) await page.locator("#rules-open").scrollIntoViewIfNeeded();
+    await inside(low ? "#rules-open" : "#rules-row");
+    await stage();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.locator("#rules-open").click();
+    await expect(page.locator("#rules")).toBeVisible();
+    await shot(page, `${width}x${height}-rules`);
+    await page.locator("#rules [data-close]").click();
+
+    // Straight to the end.
+    await page.evaluate(() => {
+      const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
+      s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, cuts: i, none: 50, rules: 80 }));
+      sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+    });
+    await page.reload();
+    await expect(page.locator("#end")).toBeVisible();
+    await shot(page, `${width}x${height}-end`);
+    await inside("#code");
+    await inside("#copy");
+    await page.locator("#ten tfoot").scrollIntoViewIfNeeded();
+    await inside("#ten tfoot");
+    await page.locator("#end .small-print").last().scrollIntoViewIfNeeded();
+    await inside("#end .small-print >> nth=1");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

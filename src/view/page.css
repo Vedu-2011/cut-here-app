@@ -168,7 +168,7 @@ body.ten h1 { font-size: 14px; }
 #code {
   display: block; padding: 12px; border-radius: 8px; background: var(--ink); color: var(--paper); text-align: center;
   font: 700 21px/1.4 "Familjen Grotesk", sans-serif; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
-  user-select: all; -webkit-user-select: all;
+  user-select: all; -webkit-user-select: all; text-wrap: balance;
 }
 #end .main { min-height: 54px; }
 #end .ask { font-weight: 600; font-size: 16px; }
@@ -228,5 +228,12 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   #panel { grid-area: 3 / 1; align-self: start; max-height: 100%; overflow: auto; padding: 12px; gap: 8px; }
   #stage { grid-row: 2 / 4; }
   #say { min-height: 42px; font-size: 14px; line-height: 20px; }
+  body.ten .name { display: flex; align-items: baseline; gap: 10px; }
+  body.ten h1 { font-size: 14px; }
+  body.ten #progress { font-size: 18px; }
+  body.ten #line { padding: 0 0 6px; }
+  body.ten #score .yours td { font-size: 24px; line-height: 27px; }
+  body.over main { grid-template-rows: auto auto minmax(0, 1fr); }
+  #end { grid-area: 3 / 1; max-height: 100%; padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
