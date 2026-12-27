@@ -1,0 +1,23 @@
+# Planning files. Never commit these.
+AUTOPLAN*
+BUILD-DAY*
+JOB-*.md
+
+# Secrets
+.env*
+
+node_modules
+dist/
+.netlify
+.vercel
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*
+
+# Playwright output
+/test-results/
+/playwright-report/
+
+# Python (bench/)
+__pycache__/
+.venv/
