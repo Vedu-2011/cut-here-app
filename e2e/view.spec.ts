@@ -53,11 +53,11 @@ for (const { width, height, touch } of SIZES) {
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/${width}-${name}.png` });
       };
-      await page.goto("/");
+      await page.goto("/?tree=48");
       await ready(page);
       await expect(page.locator("#line")).toHaveText("Tap a branch to cut it.");
       await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
-      await expect(page.getByRole("button", { name: "Show me a good answer" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Make it like my tree" })).toBeEnabled();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const before = await score(page);
       await shot("1-start");
@@ -134,7 +134,7 @@ test.describe("without a mouse or a finger", () => {
 
   test("keys alone: pick from the list, cut, grow, undo", async ({ page }) => {
     const errors = watch(page);
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
     await page.getByRole("button", { name: "Branch list" }).focus();
     await page.keyboard.press("Enter");
@@ -160,7 +160,7 @@ test.describe("without a mouse or a finger", () => {
   });
 
   test("Escape lets go of a branch, and closes the list without picking", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
     await page.locator("#list-open").click();
     await page.keyboard.press("Escape");
@@ -173,7 +173,7 @@ test.describe("without a mouse or a finger", () => {
   });
 
   test("every button has a name", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
     const nameless = await page.locator("button").evaluateAll((all) =>
       all.filter((b) => !(b.getAttribute("aria-label") ?? b.textContent ?? "").trim()).map((b) => b.id));
@@ -183,7 +183,7 @@ test.describe("without a mouse or a finger", () => {
 
 test("the words on the tree cut too, and old wood never claims a light number", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/?tree=48");
   await ready(page);
   await tapABranch(page, false);
   await page.locator(".tag.press", { hasText: "Remove" }).click();
@@ -201,7 +201,7 @@ test("the words on the tree cut too, and old wood never claims a light number", 
 
 test("without WebGL the list still works and no marks pile up", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  await page.goto("/");
+  await page.goto("/?tree=48");
   await ready(page);
   await expect(page.locator("#live")).toContainText("can't draw the tree");
   await expect(page.locator("#light")).toBeHidden();
@@ -218,9 +218,9 @@ test("without WebGL the list still works and no marks pile up", async ({ page })
 for (const [width, height] of [[568, 320], [667, 375], [427, 300], [320, 400]] as const) {
   test(`every button can be reached at ${width} by ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
-    for (const id of ["#next", "#light", "#list-open", "#answer", "#undo", "#about-open", "#turn-left"]) {
+    for (const id of ["#next", "#light", "#list-open", "#mine-open", "#undo", "#about-open", "#turn-left"]) {
       await page.locator(id).scrollIntoViewIfNeeded();
       await expect(page.locator(id)).toBeInViewport({ ratio: 0.95 });
     }
@@ -232,7 +232,7 @@ test.describe("reduced motion", () => {
   test.use({ viewport: { width: 375, height: 812 }, contextOptions: { reducedMotion: "reduce" } });
 
   test("the summer is there at once, nothing moves", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
     const before = await page.locator("#spots").innerText();
     await page.locator("#next").click();
@@ -254,7 +254,7 @@ test("a second press never skips the summer, and five summers end in a new tree"
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const wait of [0, 60, 180, 250]) {
-    await page.goto("/");
+    await page.goto("/?tree=48");
     await ready(page);
     const box = (await page.locator("#next").boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
@@ -279,7 +279,7 @@ test("a second press never skips the summer, and five summers end in a new tree"
 
 test("every result shows both numbers beside no cuts, in the same size", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?tree=48");
   await ready(page);
   await page.locator("#list-open").click();
   await page.locator("#list li button").nth(4).click();

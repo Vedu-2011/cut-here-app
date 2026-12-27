@@ -25,10 +25,14 @@
       <p id="line">Tap a branch to cut it.</p>
 
       <div id="stage">
+        <div id="pair" hidden>
+          <figure><canvas id="pair-before"></canvas><figcaption>Before the cut</figcaption></figure>
+          <figure><canvas id="pair-after"></canvas><figcaption>One summer later</figcaption></figure>
+        </div>
         <ul id="key-summer" class="key" hidden>
-          <li><i style="background: var(--shoot)"></i>New growth</li>
-          <li><i style="background: var(--shade)"></i>Too shady</li>
-          <li><i style="background: var(--fruit)"></i>Fruit</li>
+          <li><i class="shoot"></i>New growth</li>
+          <li><i class="shade"></i>Too shady</li>
+          <li><i class="fruit"></i>Fruit</li>
         </ul>
         <div id="key-light" class="key" hidden>
           <span>Dark</span><i class="ramp"><b>fruit needs 30%</b></i><span>Full sun</span><span class="old"><i></i>Old wood</span>
@@ -49,7 +53,7 @@
             <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Lit spots</th><th scope="col">Cut off</th></tr>
           </thead>
           <tbody>
-            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
+            <tr class="yours"><th scope="row" id="whose">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
             <tr class="uncut"><th scope="row">Never cut</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
           </tbody>
         </table>
@@ -58,7 +62,7 @@
             <button id="next" type="button" class="main">See next summer</button>
             <button id="light" type="button" aria-pressed="false">Light view</button>
             <button id="list-open" type="button">Branch list</button>
-            <button id="answer" type="button" disabled>Show me a good answer <small>not ready yet</small></button>
+            <button id="mine-open" type="button">Make it like my tree</button>
           </div>
           <div id="do-branch" inert>
             <button id="remove" type="button" class="cut"><span>Remove whole branch</span><small></small></button>
@@ -73,6 +77,30 @@
     <dialog id="list" aria-labelledby="list-title">
       <div class="top"><h2 id="list-title">Branches, biggest first</h2><button type="button" class="quiet" data-close>Close</button></div>
       <ul></ul>
+    </dialog>
+    <dialog id="mine" aria-labelledby="mine-title">
+      <form method="dialog">
+        <div class="top"><h2 id="mine-title">What is your tree like?</h2><button type="button" class="quiet" data-close>Close</button></div>
+        <fieldset>
+          <legend>How old?</legend>
+          <label><input type="radio" name="age" value="new" /><span>Planted this year</span></label>
+          <label><input type="radio" name="age" value="young" checked /><span>2 to 4 years</span></label>
+          <label><input type="radio" name="age" value="older" /><span>5 or more</span></label>
+        </fieldset>
+        <fieldset class="later">
+          <legend>What shape?</legend>
+          <label><input type="radio" name="form" value="leader" checked /><span>One tall trunk</span></label>
+          <label><input type="radio" name="form" value="bowl" /><span>Open bowl</span></label>
+        </fieldset>
+        <fieldset class="later">
+          <legend>How crowded?</legend>
+          <label><input type="radio" name="crowd" value="open" /><span>Open</span></label>
+          <label><input type="radio" name="crowd" value="average" checked /><span>Average</span></label>
+          <label><input type="radio" name="crowd" value="crowded" /><span>Crowded</span></label>
+        </fieldset>
+        <p id="mine-note"></p>
+        <button id="mine-grow" type="submit" class="main">Grow this tree</button>
+      </form>
     </dialog>
     <dialog id="about" aria-labelledby="about-title">
       <div class="top"><h2 id="about-title">About this tree</h2><button type="button" class="quiet" data-close>Close</button></div>

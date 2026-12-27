@@ -13,6 +13,8 @@ export interface Label {
 
 export interface Story {
   text: string;
+  /** The last part of `text`: did it help, or what was traded. Empty when nothing was cut. */
+  verdict: string;
   labels: Label[];
 }
 
@@ -174,7 +176,7 @@ export function verdict(f: Pick<Facts, "cut" | "lit" | "spots" | "aloneLit" | "a
     if (f.cut > TOO_MUCH) return `${more}, but it cost a lot of wood.`;
     // A plain cut can keep fewer lit spots than no cut at all. Then say that too.
     const held = f.plainSpots === null ? `${capital(alone)} it has ${bar}` : `${capital(plain)} keeps ${bar}${f.spots < f.aloneSpots ? `, and no cuts at all keeps ${f.aloneSpots}` : ""}`;
-    return `That helped: ${more[0]!.toLowerCase()}${more.slice(1)}. You kept ${spotCount(f.spots, "lit ")}. ${held}.`;
+    return `That helped: ${more[0]!.toLowerCase()}${more.slice(1)}. The tree kept ${spotCount(f.spots, "lit ")}. ${held}.`;
   }
   const lost = f.aloneSpots - f.spots;
   const spots = lost > 0 ? `and you have ${spotCount(lost, "fewer lit ")}` : lost < 0 ? `but you have ${spotCount(-lost, "more lit ")}` : "and just as many lit spots";
@@ -207,15 +209,16 @@ export function tellStory(f: Facts): Story {
     const text = f.lit < 0.995
       ? `You left it alone. It put out ${shoots(grew)}, and ${percent(1 - f.lit)} of its fruit wood is too shady for good fruit.`
       : `You left it alone. It put out ${shoots(grew)}, and light reaches all of its fruit wood.`;
-    return { text, labels };
+    return { text, verdict: "", labels };
   }
+  const judged = verdict(f);
   const lot = f.cut > TOO_MUCH ? "That was over 25%, more than Purdue's guide allows in one winter. " : "";
-  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${verdict(f)}`, labels };
+  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${judged}`, verdict: judged, labels };
 
   const changed = turnedWords(f) || "no old spot went light or dark";
   // One shoot can sit below two cuts on the same branch, so count each shoot once.
   const heads = onTree.filter((x) => x.c.kind === "head");
   const grew = new Set(heads.flatMap((x) => shootsBelow(f.tree, x.c.at).map((n) => n.id))).size;
   const more = grew > 0 ? ` ${capital(shoots(grew))} grew where you shortened.` : "";
-  return { text: `${lot}After your ${count(cuts.length)} cuts, ${changed}.${more} ${verdict(f)}`, labels };
+  return { text: `${lot}After your ${count(cuts.length)} cuts, ${changed}.${more} ${judged}`, verdict: judged, labels };
 }

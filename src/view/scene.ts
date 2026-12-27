@@ -172,6 +172,21 @@ export class TreeScene {
     this.draw();
   }
 
+  /** Draws one still picture into another canvas. Only for people who asked for less motion: everything is in place at once. */
+  photograph(p: Picture, marked: ReadonlySet<number> | null, trees: readonly Tree[], into: HTMLCanvasElement) {
+    const { free, size, sizeTo } = this;
+    const { clientWidth: width, clientHeight: height } = into;
+    this.show(p, false);
+    this.mark(marked, null);
+    this.free = { left: 6, top: 6, width: width - 12, height: height - 12 };
+    this.size = this.sizeTo = sizeOf(trees);
+    this.frame(performance.now());
+    into.width = width * this.using;
+    into.height = height * this.using;
+    into.getContext("2d")!.drawImage(this.canvas, 0, 0, into.width, into.height, 0, 0, into.width, into.height);
+    Object.assign(this, { free, size, sizeTo });
+  }
+
   private addWounds(p: Picture) {
     const { byId } = mapOf(p.tree);
     const rounds = p.wounds.flatMap((w) => {

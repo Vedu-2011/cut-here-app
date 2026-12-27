@@ -2,8 +2,8 @@
 
 export const TOO_BIG = 1_000_000_000;
 
-/** The most crowded of seeds 1 to 69, picked before the growth was calibrated. docs/CALIBRATION.md measures its single cuts on these five. The first one is what a new visitor sees. */
-export const GOOD_ONES = [48, 31, 49, 57, 3] as const;
+/** The most crowded of seeds 1 to 69, picked before the growth was calibrated. docs/CALIBRATION.md measures its single cuts on these five. The first one is what a new visitor sees, and the example in example.ts is a cut on it. */
+export const GOOD_ONES = [57, 48, 31, 49, 3] as const;
 
 /** The tree asked for in the address (`?tree=12`), or the first good one. */
 export function seedFrom(search: string): number {

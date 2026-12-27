@@ -15,31 +15,19 @@
  */
 import { createHash } from "node:crypto";
 import { headEveryShoot } from "../cli/plans.ts";
-import { SHAPES, isYoungWood, removedShare } from "../src/contract.ts";
+import { SHAPES, removedShare } from "../src/contract.ts";
 import type { Shape, Tree } from "../src/contract.ts";
 import { cut, grow } from "../src/engine/index.ts";
 import { engine } from "../src/view/engine-port.ts";
 import { look } from "../src/view/game.ts";
 import type { Score } from "../src/view/game.ts";
 import { simpleRules } from "../src/view/simple-rules.ts";
+import { crowding } from "./crowding.ts";
 
 const BILLION = 1_000_000_000n;
 const ROOM = 0.05;
 const PIECES = [250, 600] as const;
 const EACH_SHAPE = 60;
-
-function crowding(tree: Tree): number {
-  const at = new Map(tree.nodes.map((n) => [n.id, n.position]));
-  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-  let meters = 0;
-  for (const n of tree.nodes) {
-    if (!isYoungWood(tree, n) || n.parent === null) continue;
-    const from = at.get(n.parent)!;
-    meters += Math.hypot(...n.position.map((x, k) => x - from[k]!));
-    n.position.forEach((x, k) => { low[k] = Math.min(low[k]!, x); high[k] = Math.max(high[k]!, x); });
-  }
-  return meters / high.reduce((v, h, k) => v * (h - low[k]!), 1);
-}
 
 interface Candidate { seed: number; shape: Shape; years: number; crowd: number; pieces: number; none: Score; rules: Score; head: Score }
 const sized: Candidate[] = [];

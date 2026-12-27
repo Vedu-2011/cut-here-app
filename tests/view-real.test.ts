@@ -40,7 +40,7 @@ describe("the page on the real engine", () => {
     expect(sides).toBeGreaterThan(9);
     expect(alone.story!.text).toContain(`It put out ${sides} new shoots`);
 
-    const other = start(engine, GOOD_ONES[1]);
+    const other = start(engine, 31);
     const told = branches(other.tree).slice(0, 30).map((b) => nextSummer(engine, makeCut(engine, other, { node: b.first, kind: "thin" })).story!.text);
     expect(told.filter((t) => t.includes("of full sun")).length).toBeGreaterThan(0); // the loop below must have something to check
     for (const t of told) if (t.includes("of full sun")) expect(t).toMatch(/gets [^.]*% of full sun, not [^.]*%/);
@@ -67,7 +67,7 @@ describe("the page on the real engine", () => {
     const good = cut(67);
     expect(good.you.spots).toBeGreaterThan(good.plain.spots);
     expect(good.you.spots).toBeLessThan(good.none.spots);
-    expect(good.text).toContain(`That helped: a bigger share of what is left gets good light than with no cuts. You kept ${good.you.spots} lit spots. A plain cut this size keeps ${good.plain.spots}, and no cuts at all keeps ${good.none.spots}.`);
+    expect(good.text).toContain(`That helped: a bigger share of what is left gets good light than with no cuts. The tree kept ${good.you.spots} lit spots. A plain cut this size keeps ${good.plain.spots}, and no cuts at all keeps ${good.none.spots}.`);
     expect(good.text).not.toContain(TOO_BIG);
 
     // The share rose by 5 points, but the plain cut keeps more lit spots.
@@ -86,7 +86,7 @@ describe("the page on the real engine", () => {
   });
 
   it("holds a cut against no cuts when the simple rules find nothing that small", () => {
-    const first = start(engine, GOOD_ONES[1]);
+    const first = start(engine, 31);
     expect(plainCut(engine, first.tree, 1e-6)).toBeNull();
   });
 
