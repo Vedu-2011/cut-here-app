@@ -148,6 +148,12 @@ function together(a: number[], b: number[]): number {
   return xx && yy ? xy / Math.sqrt(xx * yy) : 0;
 }
 
+/** How two lists go together once what both share with a third is taken out. */
+function apart(a: number[], b: number[], held: number[]): number {
+  const ab = together(a, b), ah = together(a, held), bh = together(b, held);
+  return (ab - ah * bh) / Math.sqrt((1 - ah * ah) * (1 - bh * bh));
+}
+
 /** A shoot this long, in cm, counts as strong. The mean long shoot in Stephan 2007 is 15 to 21 cm. */
 const STRONG = 15;
 const ruleJob = (t: Seeded) => {
@@ -186,12 +192,12 @@ const ruleJob = (t: Seeded) => {
     for (let n = at.get(id)!; n.axis === "main" && at.get(n.parent!)!.yearMade === tree.year; ids.push(n.id)) n = at.get(n.parent!)!;
     return ids;
   };
-  // Headed: high on a long shoot from last summer, six or more of its pieces left below the cut. Thinned: branches of any age.
+  // Headed: high on a long shoot from last summer, six or more of its pieces left below the cut. Thinned: branches that start on young wood, so both cuts sit among fresh buds.
   const middles = tree.nodes.filter((n) => n.yearMade === tree.year && n.parent !== null && kids.has(n.id) && down(n.id).length === 6).slice(0, 5).map((n) => n.id);
   const sides = tree.nodes.filter((n) => n.axis === "side" && n.alive);
-  const thinned = sides.filter((_, i) => i % 7 === 0).slice(0, 5);
+  const thinned = sides.filter((n) => isYoungWood(tree, at.get(n.parent!)!)).filter((_, i) => i % 7 === 0).slice(0, 5);
   const headed = middles.map((id) => ({ after: from(next(cut(tree, id, "head")), down(id)), before: from(uncut, down(id)) }));
-  const off = thinned.map((n) => from(next(cut(tree, n.id, "thin")), four(n.parent!)));
+  const off = thinned.map((n) => ({ after: from(next(cut(tree, n.id, "thin")), four(n.parent!)), before: from(uncut, four(n.parent!)) }));
 
   const tips = tree.nodes.filter((n) => n.alive && !kids.has(n.id) && n.bud !== "dead");
   const grew = tips.map((n) => from(uncut, [n.id]).cm);
@@ -200,13 +206,26 @@ const ruleJob = (t: Seeded) => {
     for (const m of tree.nodes) if (m.parent !== null && all.has(m.parent)) all.add(m.id);
     return from(uncut, [...all]).cm;
   });
+  const up = tips.map((n) => n.direction[1]), height = tips.map((n) => n.position[1]), close = tips.map((n) => -Math.hypot(n.position[0], n.position[2]));
+  const radius = sides.map((n) => n.radius), isTip = new Set(tips.map((n) => n.id));
+  const ends = sides.map((n) => {
+    let count = 0;
+    const todo = [n.id];
+    for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+      if (isTip.has(id)) count++;
+      todo.push(...(kids.get(id) ?? []));
+    }
+    return count;
+  });
   const hard = liveLength(next(randomCuts(tree, 31), 3)) / liveLength(next(tree, 3));
   return {
     headShoots: headed.length ? mean(headed.map((x) => x.after.shoots)) : null, uncutShoots: headed.length ? mean(headed.map((x) => x.before.shoots)) : null,
     headStrong: headed.length ? mean(headed.map((x) => x.after.strong)) : null, uncutStrong: headed.length ? mean(headed.map((x) => x.before.strong)) : null,
-    headCm: headed.length ? mean(headed.map((x) => x.after.cm)) : null, thinCm: off.length ? mean(off.map((x) => x.cm)) : null,
-    steep: together(tips.map((n) => n.direction[1]), grew), high: together(tips.map((n) => n.position[1]), grew),
-    near: -together(tips.map((n) => Math.hypot(n.position[0], n.position[2])), grew), thick: together(sides.map((n) => n.radius), beyond), hard,
+    headCm: headed.length ? mean(headed.map((x) => x.after.cm)) : null, uncutHeadCm: headed.length ? mean(headed.map((x) => x.before.cm)) : null,
+    thinCm: off.length ? mean(off.map((x) => x.after.cm)) : null, uncutThinCm: off.length ? mean(off.map((x) => x.before.cm)) : null,
+    steep: together(up, grew), high: together(height, grew), near: together(close, grew), thick: together(radius, beyond), hard,
+    // The same with one other thing held equal: height for steepness, steepness for the next two, the number of tips for thickness.
+    steepOnly: apart(up, grew, height), highOnly: apart(height, grew, up), nearOnly: apart(close, grew, up), thickOnly: apart(radius, beyond, ends),
   };
 };
 
@@ -228,8 +247,8 @@ export const CHANGES: Change[] = [
   { name: "leaves reach 4 cm", leaf: { leafReach: 0.04 } },
   { name: "leaves reach 14 cm", leaf: { leafReach: 0.14 } },
   { name: "light mark 20%", good: 0.2 },
-  { name: "upright pull 0.45", rules: { upright: 0.45 } },
-  { name: "upright pull 1.0", rules: { upright: 1 } },
+  { name: "upright pull 0.56 (Tromp 1968, 1966 with fruit)", rules: { upright: 0.56 } },
+  { name: "upright pull 1.67 (Tromp 1968, 1966 without fruit)", rules: { upright: 1.67 } },
   { name: "wounds close 9 mm a year", rules: { woundCloses: 0.009 } },
   { name: "water sprouts from 30% off", rules: { tooMuch: 0.3 } },
   { name: "water sprouts from 20% off", rules: { tooMuch: 0.2 } },
@@ -264,6 +283,8 @@ const sensitivityJob = (t: Seeded, i: number) => {
 
 // ---------------------------------------------------------------- cuts
 
+/** Vermont's page 6 has much less shade in small trees. This leaf amount gives about that (docs/CALIBRATION.md). */
+export const FEWER_LEAVES = 0.15;
 /** The trees on the page, then 45 more of the same shape and age. */
 const DENSE: Seeded[] = [48, 31, 49, 57, 3, ...Array.from({ length: 45 }, (_, i) => 10_000 + i)].map((seed) => ({ seed, shape: "neglected", years: 9 }));
 const cutJob = (t: Seeded) => {
@@ -285,8 +306,8 @@ const cutJob = (t: Seeded) => {
     if (id !== undefined) line.push(id);
   }
   const bad = line[Math.floor((line.length - 1) / 2)]!;
-  const look = (x: Tree) => {
-    const all = [1, 2, 3, 4, 5].map((k) => [...light(regrow(x, { seed: 500 + k, years: 1 }), LEAF, FINE).values()]);
+  const look = (x: Tree, leaf: Leaf) => {
+    const all = [1, 2, 3, 4, 5].map((k) => [...light(regrow(x, { seed: 500 + k, years: 1 }), leaf, FINE).values()]);
     return {
       light: mean(all.map(mean)), share: mean(all.map((s) => s.filter((v) => v >= GOOD_LIGHT).length / s.length)),
       lit: mean(all.map((s) => s.filter((v) => v >= GOOD_LIGHT).length)),
@@ -296,7 +317,7 @@ const cutJob = (t: Seeded) => {
     const s = [...light(x, LEAF, FINE).values()];
     return { light: mean(s), share: s.filter((v) => v >= GOOD_LIGHT).length / s.length, lit: s.filter((v) => v >= GOOD_LIGHT).length };
   };
-  const one = (x: Tree) => ({ off: removedShare(tree, x), now: now(x), next: look(x) });
+  const one = (x: Tree) => ({ off: removedShare(tree, x), now: now(x), next: look(x, LEAF), fewer: look(x, { ...LEAF, leafAreaPerMeter: FEWER_LEAVES }) });
   return {
     seed: t.seed, none: one(tree), good: good === undefined ? null : one(cut(tree, good, "thin")),
     small: small === undefined ? null : one(cut(tree, small, "thin")), bad: one(cut(tree, bad, "head")),
@@ -328,7 +349,7 @@ if (!isMainThread && isJob(workerData?.job)) {
     const rows = parts.flat().sort((a, b) => a[0] - b[0]).map(([, row]) => row);
     const short = (_: string, v: unknown) => (typeof v === "number" ? Math.round(v * 1e5) / 1e5 : v);
     mkdirSync(FOLDER, { recursive: true });
-    const head = { job, leaf: LEAF, ...(job === "leaf" ? { steps: LEAF_STEPS } : {}), ...(job === "sensitivity" ? { plans: PLANS, changes: CHANGES.map((c) => c.name) } : {}) };
+    const head = { job, leaf: LEAF, rules: RULES, ...(job === "leaf" ? { steps: LEAF_STEPS } : {}), ...(job === "sensitivity" ? { plans: PLANS, changes: CHANGES.map((c) => c.name) } : {}) };
     writeFileSync(new URL(`${job}.json`, FOLDER), `{"about": ${JSON.stringify(head)},\n"rows": [\n${rows.map((r) => JSON.stringify(r, short)).join(",\n")}\n]}\n`);
     console.log(`${rows.length} trees saved in docs/calibration/${job}.json`);
   } else console.log("Say which one: leaf, tree, rules, sensitivity, cuts or write.");

@@ -27,8 +27,8 @@ Built in (`tipHold`, `upright`, `FRUIT`).
 - Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "Most of the shoot growth on a vertically oriented branch develops from the terminal shoot bud."
 - UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "The steeper the angle of a branch, the more vigorously it will grow, provided all the other conditions are identical." and "Flat limbs or limbs that form a wide angle with the trunk in general are productive limbs."
 
-- How much more upright wood grows is read from J. Tromp, [Flower-bud formation and shoot growth in apple as affected by shoot orientation](https://natuurtijdschriften.nl/pub/539507/ABN1968017003007.pdf), 1968. Page 214, table 1: 160.5 cm of growth on upright trees, 84.7 cm on flat ones. That is 1.9 times, so `upright` is 0.9.
-- So is how often wood carries fruit buds. Page 215, table 2, 1967, trees with fruit: 30.4% on flat wood, 24.3% on upright wood. The gap was bigger in other years and on trees without fruit. These were one-year-old Golden Delicious trees in pots.
+- How much more upright wood grows is read from J. Tromp, [Flower-bud formation and shoot growth in apple as affected by shoot orientation](https://natuurtijdschriften.nl/pub/539507/ABN1968017003007.pdf), 1968. Page 214, table 1: 160.5 cm of growth on upright trees, 84.7 cm on flat ones. That is 1.9 times, so `upright` is 0.9. That was 1965. In 1966 the trees hardly grew, and it was 1.6 times with fruit and 2.7 times without. The table is about whole small trees, and I use it for one bud.
+- So is how often wood carries fruit buds. Page 215, table 2, flowers of 1967 on trees that had fruit in 1966: 30.4% on flat wood, 24.3% on upright wood. The gap was bigger in other years and on trees without fruit. These were one-year-old Golden Delicious trees in pots.
 
 ### 5. Fruit needs light
 Built in. The two marks are read from the sources: 30% of full sun (`GOOD_LIGHT`) and 20% (`FAIR_LIGHT`). A branch in deep shade that can't feed itself dies (`shedBelow`).
@@ -52,19 +52,19 @@ Comes out by itself. Energy kept in the roots feeds fewer buds, so each one that
 - UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "The more severely a tree is pruned, the smaller that tree will be."
 
 ## Leaves and light
-- University of Vermont, [Light interception by apple tree canopies](https://www.uvm.edu/d10-files/documents/2024-06/Lightinterceptionbyappletreecanopies.pdf), page 5: "29-0% FS 29% of total leaf area" (FS is full sun). The leaf number, 0.27 m² on a meter of young wood, is set so uncut practice trees match this.
+- University of Vermont, [Light interception by apple tree canopies](https://www.uvm.edu/d10-files/documents/2024-06/Lightinterceptionbyappletreecanopies.pdf), page 5: "29-0% FS 29% of total leaf area" (FS is full sun). The leaf number, 0.27 m² on a meter of young wood, is set so uncut practice trees match this. Page 6 has less shade in small trees, 12% at 4 m and 1.6% at 2.5 m. Next to those, this 3 m tree is too dark inside.
 - Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "The interior portion of the tree receives less than 30% full sun." Figure 1: "about one third of the tree volume receives inadequate light (0-29% full sun)".
 - M. Penzel and others, [2020](https://doi.org/10.31545/intagr/12754), page 413: "The canopy's light extinction coefficient (k)" is "assumed to be 0.5". This tree uses 0.5 too. Page 416, table 2: 2.5 to 7.6 m² of leaf on one tree.
 - C. Poblete-Echeverría and others, [2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4367337/), section 3.1: that coefficient went "from a minimum of 0.25 to a maximum of 0.95". The mean was 0.68.
 - S. Middleton and others, [2002](https://era.dpi.qld.gov.au/id/eprint/8115/1/page43.pdf), tables 3 to 5: leaf area over ground 0.48 to 3.78, and 3.0 to 57.1 m² of leaf on one tree.
 - A. N. Atay and E. Atay, [2022](http://doi.org/10.16882/HortiS.1067242), page 1: "These primary spur leaves can usually make up 30 to 60 percent of the total leaf area on an apple tree". They quote Van den Ende 2018.
-- Stephan and others, [2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/), table 5: long shoots were 14.97 to 21.11 cm on average, by variety and training.
+- Stephan and others, [2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/), table 5: long shoots were 14.97 to 21.11 on average, by variety and training. The table shows no unit. I read it as cm, like its table 6.
 
 ## How the tree grows at all
 - W. Palubicki and others, [Self-organizing tree models for image synthesis](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf), SIGGRAPH 2009, sections 4.1 to 4.5: shade in cubes under each leaf, energy down to the trunk and back up to the buds, shedding, and wood that thickens with what it carries. I wrote my own code from the paper. `alpha` and `lambda` start from its values. I added the energy kept in the roots, the pruning rules above and the shapes.
 
 ## What did not match
-- UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "Branches closer to the central leader grow more vigorously than those further from it." This tree does **not** do this. On 200 trees, tips further out grew slightly more, and the rule held in only 17. I left it that way instead of forcing it.
+- UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "Branches closer to the central leader grow more vigorously than those further from it." This tree does **not** do this. On 200 trees, tips further out grew slightly more. The rule held in 17, and in 7 once steepness was held equal. I left it that way instead of forcing it.
 
 - Our trees are smaller than the ones in the sources, and get dark faster at the rim. The table is in [docs/CALIBRATION.md](docs/CALIBRATION.md).
 

@@ -48,7 +48,7 @@ function treeTable(): string {
   const vt = "[Virginia Tech](https://pubs.ext.vt.edu/422/422-021/422-021.html)";
   const aus = "[Middleton 2002](https://era.dpi.qld.gov.au/id/eprint/8115/1/page43.pdf)";
   return `${table(["What", "Ours: mean (lowest to highest)", "Published", "Our mean is", "Why, or what to know"], [
-    row("Leaf area of the tree, m²", "leaves", m1, `2.5 to 57.1: 2.5 to 7.6 in [Penzel 2020](https://doi.org/10.31545/intagr/12754), table 2; 3.0 to 57.1 in ${aus}, table 5`, [2.5, 57.1], "Our smallest 6-year trees are below it."),
+    row("Leaf area of the tree, m²", "leaves", m1, `2.5 to 57.1: 2.5 to 7.6 in [Penzel 2020](https://doi.org/10.31545/intagr/12754), table 2; 3.0 to 57.1 in ${aus}, table 5`, [2.5, 57.1], `${rows.filter((r) => r.leaves < 2.5).length} of our ${rows.length} trees are below it, all 6 or 7 years old.`),
     row("Leaf area over the ground it covers", "lai", m1, `0.5 to 3.8 (${aus}, tables 3 to 5)`, [0.48, 3.78], "Not the same ground: theirs is the tree's whole plot, gaps included. Ours is only under the tree. Over a plot ours would be lower."),
     row("Leaves on wood 2 and 3 years old", "olderLeaf", pct, "30 to 60% on spurs ([Atay 2022](http://doi.org/10.16882/HortiS.1067242), p. 1, quoting Van den Ende 2018)", [0.3, 0.6], "We have no spurs. Older young wood stands in for them. Nobody set this one."),
     row("New shoot, mean length", "newShoot", cm, "15 to 21 cm ([Stephan 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/), long shoots)", [14.97, 21.11]),
@@ -56,8 +56,8 @@ function treeTable(): string {
     row("Width at 8 years", "spread", m, `4.4 to 4.9 m (${vt}, table 1)`, [4.42, 4.88], "Same reason. Ours is the width of a circle with the same ground.", eight),
     row("Leaves in bright light (over 60%)", "bright", pct, `33% (${uvm}, p. 5)`, [0.31, 0.35], "One leaf number can't fit all three zones. Our trees have a thinner bright rim."),
     row("Leaves in middle light", "half", pct, `38% (${uvm}, p. 5)`, [0.36, 0.4], "The other side of the same miss."),
-    row("Leaves in the dark (under 30%)", "dark", pct, `29% (${uvm}, p. 5); about a third of the tree (${vt}, figure 1)`, [0.27, 0.34], "Set on 80 other trees to be 29%. So this row only shows that it carries over."),
-    row("Light 2 feet (0.6 m) in from the edge, a third of the way up", "in2", pct, `78 to 98% (${uvm}, p. 13 to 19)`, [0.78, 0.98], "Ours gets dark faster at the rim. Our trees are smaller and hold their leaves closer together."),
+    row("Leaves in the dark (under 30%)", "dark", pct, `29% (${uvm}, p. 5); about a third of the tree (${vt}, figure 1)`, [0.27, 0.34], "Set on 80 other trees to be 29%, so this row only shows that it carries over. Vermont's p. 6 gives less shade in small trees: 24% at 5 m, 12% at 4 m, 1.6% at 2.5 m. Next to those ours is too dark."),
+    row("Light 2 feet (0.6 m) in from the edge, a third of the way up", "in2", pct, `78 to 99% (${uvm}, p. 13 to 19)`, [0.78, 0.99], `Ours gets dark faster at the rim. Our trees are smaller and hold their leaves closer together. ${here(rows.map((r) => r.in2)).length} trees are that wide.`),
     row("Light 4 feet (1.2 m) in, same height", "in4", pct, `20% in an unpruned standard tree, 48% on M26, 92 to 98% in a slender spindle (${uvm}, p. 13 to 19)`, [0.2, 0.98], `Only ${here(rows.map((r) => r.in4)).length} trees are that wide.`),
     row("Light beside the trunk, half way up", "center", pct, "I found no number for a tree this small", null, "Vermont has 3 to 90% at 6 feet in, by tree. Ours aren't 6 feet deep."),
     row("Light at the lowest fifth of the leaves", "low", pct, `3 to 78% through the lower part of an unpruned standard tree (${uvm}, p. 19)`, [0.03, 0.78], "A very wide range, so an easy one."),
@@ -74,18 +74,19 @@ function rulesTable(): string {
     return `${pairs.filter((r) => is(r[a]!, r[b]!)).length} of ${pairs.length}`;
   };
   const up = (k: Key) => `${col(k).filter((x) => x > 0).length} of ${rows.length}`;
-  const link = (k: Key) => `They go together at ${m(k).toFixed(2).replace("-", "−")} (1 is always, 0 is not at all)`;
+  const two = (x: number) => x.toFixed(2).replace("-", "−");
+  const link = (k: Key, held: Key, what: string) => `They go together at ${two(m(held))} with ${what} held equal (1 is always, 0 is not at all). ${two(m(k))} without that`;
   const a = "[UMass, training](https://www.umass.edu/agriculture-food-environment/fruit/fact-sheets/fr-h-2-2020-apple-tree-training-pruning)";
   const b = "[UMass, shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth)";
   const vt = "[Virginia Tech](https://pubs.ext.vt.edu/422/422-021/422-021.html)";
   const strong = m("headStrong");
   return table(["Rule", "Source", "What our trees do", "Trees where it holds", "Match", "Written into the code?"], [
     ["1. A heading cut makes the 3 to 4 buds below it grow hard", a, `${strong.toFixed(1)} strong shoots (15 cm or more) below the cut, ${m("uncutStrong").toFixed(1)} without it. The weaker buds under those open too, ${m("headShoots").toFixed(1)} in all`, both("headStrong", "uncutStrong", (x, y) => x > y), strong >= 3 && strong <= 4.05 ? "yes" : "partly", "yes"],
-    ["2. A thinning cut wakes less than a heading cut", vt, `${m("thinCm").toFixed(0)} cm of new wood near a thinning cut, ${m("headCm").toFixed(0)} cm below a heading cut`, both("thinCm", "headCm", (x, y) => x < y), "yes", "no"],
-    ["3. Steeper wood grows more", b, link("steep"), up("steep"), "yes", "yes"],
-    ["4. Higher wood grows more", b, link("high"), up("high"), "yes", "no"],
-    ["5. Thicker branches grow more", b, link("thick"), up("thick"), "yes", "no"],
-    ["6. Branches closer to the trunk grow more", b, `${link("near")}, so it is the other way round`, up("near"), "**no**", "no"],
+    ["2. A thinning cut wakes less than a heading cut", vt, `${m("thinCm").toFixed(0)} cm of new wood starts by a thinning cut, ${m("uncutThinCm").toFixed(0)} cm in the same spot without it. ${m("headCm").toFixed(0)} cm below a heading cut, ${m("uncutHeadCm").toFixed(0)} cm without it`, both("thinCm", "headCm", (x, y) => x < y), "yes", "no"],
+    ["3. Steeper wood grows more", b, link("steep", "steepOnly", "height"), up("steepOnly"), "yes", "yes"],
+    ["4. Higher wood grows more", b, link("high", "highOnly", "steepness"), up("highOnly"), "yes", "no"],
+    ["5. Thicker branches grow more", b, link("thick", "thickOnly", "the number of tips"), up("thickOnly"), "yes", "no"],
+    ["6. Branches closer to the trunk grow more", b, `${link("near", "nearOnly", "steepness")}. So it is the other way round`, up("nearOnly"), "**no**", "no"],
     ["7. Harder pruning gives a smaller tree", b, `With a quarter off, ${pct(m("hard"))} of the uncut tree's wood after 3 summers`, `${col("hard").filter((x) => x < 1).length} of ${rows.length}`, "yes", "no"],
   ]);
 }
@@ -113,17 +114,17 @@ function sensitivityTable(): string {
 function cutsTable(): string {
   const { rows } = load("cuts");
   const five = rows.slice(0, 5);
-  const change = (list: typeof rows, plan: "good" | "small" | "bad", when: "now" | "next", what: "light" | "share" | "lit") =>
+  const change = (list: typeof rows, plan: "good" | "small" | "bad", when: "now" | "next" | "fewer", what: "light" | "share" | "lit") =>
     here(list.map((r) => (r[plan] ? r[plan][when][what] - r.none[when][what] : null)));
   const line = (name: string, plan: "good" | "small" | "bad") => [five, rows].map((list, i) => [
     i ? `the same, all ${list.length} trees` : `${name}, the 5 trees on the page`, pct(mean(here(list.map((r) => r[plan]?.off ?? null)))),
     points(mean(change(list, plan, "now", "share"))), points(mean(change(list, plan, "next", "light"))), points(mean(change(list, plan, "next", "share"))),
     `${change(list, plan, "next", "share").filter((x) => x > 0).length} of ${list.length}`, mean(change(list, plan, "next", "lit")).toFixed(0).replace("-", "−"),
   ]);
-  const none = (list: typeof rows, when: "now" | "next") => `${pct(mean(list.map((r) => r.none[when].share)))}`;
+  const none = (list: typeof rows, when: "now" | "next" | "fewer") => `${pct(mean(list.map((r) => r.none[when].share)))}`;
   return `${table(["Cut", "Wood taken off", "Lit share that winter, points", "Mean light next summer, points", "**Lit share next summer, points**", "Trees where it went up", "Lit pieces next summer"], [
     ...line("One good thinning cut", "good"), ...line("One bad heading cut", "bad"), ...line("One tiny thinning cut", "small"),
-  ])}\n\nEverything is against the same tree with no cut. With no cut, the lit share goes from ${none(five, "now")} to ${none(five, "next")} on the page's 5 trees, and from ${none(rows, "now")} to ${none(rows, "next")} on all ${rows.length}.`;
+  ])}\n\nEverything is against the same tree with no cut. With no cut, the lit share goes from ${none(five, "now")} to ${none(five, "next")} on the page's 5 trees, and from ${none(rows, "now")} to ${none(rows, "next")} on all ${rows.length}.\n\nThe same with fewer leaves, 0.15 m² on a meter, which fits Vermont's shade for small trees, all ${rows.length} trees: no cut ${none(rows, "fewer")} lit next summer, good thinning cut ${points(mean(change(rows, "good", "fewer", "share")))} points, bad heading cut ${points(mean(change(rows, "bad", "fewer", "share")))}.`;
 }
 
 export function writeTables(): void {

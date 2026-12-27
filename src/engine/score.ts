@@ -31,7 +31,7 @@ export function score(tree: Tree, sun: ReadonlyMap<number, number> = light(tree)
 
 /**
  * Chance that a well lit piece carries fruit: on flat wood, and on wood that points straight up.
- * Tromp 1968, table 2, trees that carried fruit in 1967: 30.4% flower clusters on flat trees, 24.3% on upright ones.
+ * Tromp 1968, table 2, flowers of 1967 on trees that had fruit the year before: 30.4% flower clusters on flat trees, 24.3% on upright ones.
  */
 export const FRUIT = { onFlat: 0.3, onUpright: 0.24 };
 

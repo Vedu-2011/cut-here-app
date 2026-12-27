@@ -25,9 +25,11 @@ describe("the numbers set on the practice trees", () => {
     expect(RULES.tooMuch).toBe(0.25); // RHS
   });
 
-  test("every saved result was made with today's leaf amount", () => {
+  test("every saved result was made with today's leaf amount and growth rules", () => {
     for (const job of ["leaf", "tree", "rules", "sensitivity", "cuts"]) {
-      expect(JSON.parse(read(`docs/calibration/${job}.json`)).about.leaf, job).toEqual(LEAF);
+      const { about } = JSON.parse(read(`docs/calibration/${job}.json`));
+      expect(about.leaf, job).toEqual(LEAF);
+      expect(about.rules, job).toEqual(RULES);
     }
   });
 

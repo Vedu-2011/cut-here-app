@@ -12,11 +12,11 @@ import { shadeOf } from "./shade.ts";
  * The size of each number is my choice, unless SOURCES.md says it was read from a source.
  */
 export const RULES = {
-  /** An unbroken upright tip holds back the side buds under it by this share. A flat one holds back half as much. */
+  /** An unbroken upright tip holds back the side buds under it by this share. A flat one holds back three quarters of that. */
   tipHold: 0.6,
   /** Side buds further below the end of the shoot ask for less: this much per piece. A heading cut then gives 3 to 4 strong shoots (UMass). */
   lessPerPiece: 0.8,
-  /** A tip that points straight up asks for this much more than a flat one. Tromp 1968: 160.5 cm against 84.7 cm, so 1.9 times. */
+  /** A tip that points straight up asks for this much more than a flat one. Tromp 1968: 160.5 cm of growth against 84.7 cm, so 1.9 times. */
   upright: 0.9,
   /** How hard a sleeping bud on older wood asks, next to 1 for a fresh one. */
   sleeping: 0.02,

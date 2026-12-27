@@ -1,4 +1,4 @@
-{"about": {"job":"tree","leaf":{"leafAreaPerMeter":0.27,"leafReach":0.08}},
+{"about": {"job":"tree","leaf":{"leafAreaPerMeter":0.27,"leafReach":0.08},"rules":{"tipHold":0.6,"lessPerPiece":0.8,"upright":0.9,"sleeping":0.02,"tooMuch":0.25,"sproutChance":0.05,"sproutPull":2.5,"woundLoss":0.01,"woundCloses":0.006,"rubLoss":0.3,"deadFalls":0.4}},
 "rows": [
 {"shape":"open-center","years":6,"height":1.61096,"spread":0.95712,"leaves":1.72185,"ground":0.71949,"lai":2.39316,"newShoot":17.55998,"olderLeaf":0.50436,"bright":0.09615,"half":0.63462,"dark":0.26923,"in2":0.6473,"in4":null,"center":0.65349,"low":0.32852},
 {"shape":"one-trunk","years":6,"height":2.68047,"spread":1.14159,"leaves":2.15366,"ground":1.02355,"lai":2.10411,"newShoot":19.02281,"olderLeaf":0.47533,"bright":0.07937,"half":0.79365,"dark":0.12698,"in2":0.68604,"in4":null,"center":0.83038,"low":0.39366},
