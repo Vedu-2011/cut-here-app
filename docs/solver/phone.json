@@ -1,0 +1,92 @@
+{
+ "slower": 4,
+ "limitMs": 5000,
+ "sameAsNode": true,
+ "cancelEndsWorker": true,
+ "rows": [
+  {
+   "shape": "open-center",
+   "years": 6,
+   "seed": 77,
+   "pieces": 81,
+   "firstPlanMs": 151,
+   "answerMs": 1093,
+   "finished": true,
+   "tries": 26,
+   "share": 0.8409090909090909,
+   "shareWithoutLimit": 0.8409090909090909,
+   "longestFrameMs": 106,
+   "messages": 5
+  },
+  {
+   "shape": "one-trunk",
+   "years": 7,
+   "seed": 77,
+   "pieces": 288,
+   "firstPlanMs": 453,
+   "answerMs": 4059,
+   "finished": true,
+   "tries": 37,
+   "share": 0.8365384615384616,
+   "shareWithoutLimit": 0.8365384615384616,
+   "longestFrameMs": 123,
+   "messages": 15
+  },
+  {
+   "shape": "neglected",
+   "years": 7,
+   "seed": 77,
+   "pieces": 299,
+   "firstPlanMs": 572,
+   "answerMs": 4524,
+   "finished": false,
+   "tries": 35,
+   "share": 0.7901234567901234,
+   "shareWithoutLimit": 0.7901234567901234,
+   "longestFrameMs": 145,
+   "messages": 16
+  },
+  {
+   "shape": "leaning",
+   "years": 8,
+   "seed": 77,
+   "pieces": 300,
+   "firstPlanMs": 639,
+   "answerMs": 3912,
+   "finished": true,
+   "tries": 34,
+   "share": 0.7663230240549829,
+   "shareWithoutLimit": 0.7663230240549829,
+   "longestFrameMs": 144,
+   "messages": 17
+  },
+  {
+   "shape": "neglected",
+   "years": 9,
+   "seed": 77,
+   "pieces": 866,
+   "firstPlanMs": 1243,
+   "answerMs": 3636,
+   "finished": false,
+   "tries": 9,
+   "share": 0.5625,
+   "shareWithoutLimit": 0.5664864864864865,
+   "longestFrameMs": 146,
+   "messages": 27
+  },
+  {
+   "shape": "leaning",
+   "years": 10,
+   "seed": 77,
+   "pieces": 777,
+   "firstPlanMs": 748,
+   "answerMs": 4393,
+   "finished": false,
+   "tries": 13,
+   "share": 0.6652542372881356,
+   "shareWithoutLimit": 0.6828929068150209,
+   "longestFrameMs": 343,
+   "messages": 25
+  }
+ ]
+}
