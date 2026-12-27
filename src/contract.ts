@@ -14,7 +14,7 @@
  * - Young wood = live pieces aged 1 to 3 (isYoungWood). Those carry the leaves, and those are what gets scored.
  *   Light is taken at the middle of each piece. Each piece counts as one spot.
  * - Leaves, all wood (dead too), and `walls` block light. A piece doesn't shade itself.
- * - Leaf size and the sky are the data lane's: it writes them to bench/leafsize.json, and the page reads that file.
+ * - Leaf size and the sky are the data lane's: it writes them to bench/leafsize.json. The page has the same numbers in LEAF, and a test checks that they match.
  *   The two lanes write their light code separately and share only these definitions.
  *
  * Same seed = same tree
