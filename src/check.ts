@@ -36,19 +36,21 @@ export function checkYears(v: unknown): number {
   return v;
 }
 
-const PARAM_KEYS = Object.keys({
-  alpha: 0, lambda: 0, internodeLength: 0, voxelSize: 0, shadeStrength: 0, shadeFalloff: 0, shadeDepth: 0,
-  branchAngle: 0, lightPull: 0, upPull: 0, twigRadius: 0, pipePower: 0, shedBelow: 0, rootShare: 0,
-} satisfies Record<keyof GrowParams, 0>);
-
-const ABOVE_ZERO = ["internodeLength", "voxelSize", "shadeFalloff", "twigRadius", "pipePower"];
+/** Least and most of each growth number. Wide, but outside them the program can hang or run out of memory. */
+const PARAM_LIMITS = {
+  alpha: [0, 10], lambda: [0, 1], internodeLength: [0.02, 0.15], voxelSize: [0.05, 1], shadeStrength: [0, 10],
+  shadeFalloff: [1, 20], shadeDepth: [0, 2], branchAngle: [0, 3.2], lightPull: [0, 5], upPull: [0, 5],
+  twigRadius: [0.0005, 0.02], pipePower: [1, 6], shedBelow: [0, 10], rootShare: [0, 1],
+} satisfies Record<keyof GrowParams, [number, number]>;
+const PARAM_KEYS = Object.keys(PARAM_LIMITS);
 
 export function checkSomeParams(v: unknown): Partial<GrowParams> {
   need(isObj(v), "params must be an object");
   onlyKeys(v, PARAM_KEYS, "params");
-  for (const [k, n] of Object.entries(v)) need(isNum(n) && n >= 0, `params.${k} must be a number, 0 or more`);
-  for (const k of ABOVE_ZERO) need(v[k] !== 0, `params.${k} must be above 0`);
-  for (const k of ["lambda", "rootShare"]) need(v[k] === undefined || (v[k] as number) <= 1, `params.${k} must be 1 or less`);
+  for (const [k, [least, most]] of Object.entries(PARAM_LIMITS)) {
+    const n = v[k];
+    need(n === undefined || (isNum(n) && n >= least && n <= most), `params.${k} must be a number from ${least} to ${most}`);
+  }
   return v as Partial<GrowParams>;
 }
 

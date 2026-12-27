@@ -107,7 +107,16 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
       thick.push((LEAF_FACING * leaf.leafAreaPerMeter * long) / parts / room);
     }
   });
-  const spotAt = spots.map((i) => outOfWood(along(foot[i]!, run[i]!, 0.5), i));
+  const spotAt = spots.map((i) => {
+    let p = along(foot[i]!, run[i]!, 0.5);
+    // Out of one limb can mean into the next, so look again until it stays put.
+    for (let k = 0; k < 20; k++) {
+      const next = outOfWood(p, i);
+      if (next === p) break;
+      p = next;
+    }
+    return p;
+  });
 
   /** A twig's middle can lie inside a thick limb. Then its spot is on that limb's bark, or it would be dark for ever. */
   function outOfWood(p: Vec3, me: number): Vec3 {

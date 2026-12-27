@@ -33,12 +33,12 @@ Built in. The two marks are read from the sources: 30% of full sun (`GOOD_LIGHT`
 - Penn State, [Peach tree pruning](https://extension.psu.edu/peach-tree-pruning-managing-light-and-crop-load): "Flower bud development requires about 20% full sun, especially during June and July." and "Shoots developing in very shaded regions of the canopy tend to die during the growing season." This page is about peach. This tree is an apple.
 
 ### 6. Branches that rub, die or grow inward cost the tree, and get marked
-Rubbing is built in: the thinner branch loses part of its energy (`rubLoss`). Inward and crossing branches cost light, and that comes out by itself. Dead branches are only marked: they give nothing, still throw shade, and fall off after a few years (`deadFalls`).
+Rubbing is built in: the thinner branch loses part of its energy, once, however many places are rubbed (`rubLoss`). Inward and crossing branches cost light, and that comes out by itself. Dead branches are only marked: they give nothing, still throw shade, and fall off after a few years (`deadFalls`).
 - Cornell, [Pruning](https://blogs.cornell.edu/fruition/2023/04/10/pruning/): "Crossed branches can result in rubbing and injury particularly in high winds or when weighed down by fruit so eliminate one of them. Any branches that are growing toward the center of the tree will not serve the tree's need for sunlight and airflow."
 - RHS, [Renovating old trees](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): crossing branches "tend to rub together and get damaged."
 
 ### 7. A cut leaves a wound, and a big one costs more
-Built in (`woundLoss`, `woundCloses`). The loss goes with the wound's area. A wound closes from its rim, so a small one is gone in a year or two and a big one stays open for years.
+Built in (`woundLoss`, `woundCloses`). The loss goes with the wound's area. A wound closes from its rim, so a small one is gone in a year or two and a big one stays open for years. A thinning cut's wound counts where the branch joined. A heading cut's wound counts three pieces down from the cut, so it costs the new shoots there; the three is my own number.
 - UNH, [Pruning deciduous trees](https://extension.unh.edu/resource/pruning-deciduous-trees-fact-sheet): "Woundwood is able to overgrow small cuts quickly during the active growing season, but large cuts may never develop a layer of woundwood over the entire wound."
 - Mississippi State, [Understanding pruning and injury wounds](https://extension.msstate.edu/publications/understanding-pruning-and-injury-wounds-fruit-trees): "size of the wound is important. Therefore, try to minimize wound size when pruning."
 - That a wound takes energy from the wood past it is my own simple way to give it a price. The sources warn about slow healing and rot, not about energy.

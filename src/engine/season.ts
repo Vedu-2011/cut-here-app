@@ -1,15 +1,15 @@
 import { isYoungWood, liveLength, woodAge } from "../contract.ts";
 import type { PastCut, Seed, Tree, TreeNode, Vec3 } from "../contract.ts";
-import { rubbing } from "./marks.ts";
 import { along, minus, PI, pow, randomFor, size, tipped, unit } from "./math.ts";
+import { rubbing } from "./rub.ts";
 import { shadeOf } from "./shade.ts";
 
 /**
  * One spring and summer. The order follows Palubicki et al. 2009, section 4: light at the leaves, energy down to the
  * trunk, energy back up to the buds (their "extended Borchert-Honda" split), new shoots, dead branches, thicker wood.
  *
- * RULES holds the pruning rules this file adds. Each one is a published rule: SOURCES.md has the link. The size of each
- * number is our choice, unless SOURCES.md says it was read from a source.
+ * RULES holds the pruning rules this file adds. SOURCES.md says which source each one comes from, and what is my own guess.
+ * The size of each number is my choice, unless SOURCES.md says it was read from a source.
  */
 export const RULES = {
   /** An unbroken upright tip holds back the side buds under it by this share. A flat one holds back half as much. */
@@ -31,7 +31,7 @@ export const RULES = {
   woundCloses: 0.006,
   /** Share of its energy a rubbed branch loses. */
   rubLoss: 0.3,
-  /** Chance that a dead branch falls off in any one year. */
+  /** Chance that a dead piece breaks off in any one year. Everything past it falls too. */
   deadFalls: 0.4,
 };
 /** Longest shoot one bud can make in a year, in pieces, and the energy that fills it. */
@@ -40,6 +40,8 @@ const FULL = LONGEST + 0.999;
 const ROUNDS = 4;
 /** Share of the energy no bud could use that is kept for next year. */
 const KEPT = 0.5;
+/** A heading cut hurts the branch this many pieces down from the cut. */
+const WOUND_REACH = 3;
 const LOWEST = 0.25; // meters. Shoots turn up before they reach the ground
 
 /** Share of last summer's live wood taken off this winter. */
@@ -115,12 +117,16 @@ export function season(before: Tree, seed: Seed): Tree {
   const pieces = new Float64Array(count);
   const wants = Float64Array.from(asks);
   const dies = new Uint8Array(count);
+  // A limb cut back to bare wood has no leaves yet. If it has live buds, it gets this one summer to make some.
+  const cutBack = new Uint8Array(count);
   for (let i = count - 1; i > 0; i--) {
     const n = nodes[i]!;
     if (!n.alive) continue;
     if (leafy(i)) energy[i]! += light[i]!;
     pieces[i]! += 1;
-    if (n.axis === "side" && params.alpha * energy[i]! < params.shedBelow * pieces[i]!) {
+    if (headed.has(n.id)) cutBack[i] = 1;
+    const spared = cutBack[i] && wants[i]! > 0;
+    if (n.axis === "side" && !spared && params.alpha * energy[i]! < params.shedBelow * pieces[i]!) {
       dies[i] = 1;
       wants[i] = 0;
       continue;
@@ -128,6 +134,7 @@ export function season(before: Tree, seed: Seed): Tree {
     const p = parent[i]!;
     energy[p]! += energy[i]!;
     pieces[p]! += pieces[i]!;
+    if (cutBack[i]) cutBack[p] = 1;
     wants[p]! += wants[i]!;
   }
 
@@ -135,11 +142,24 @@ export function season(before: Tree, seed: Seed): Tree {
   const made = params.alpha * energy[0]!;
   const loss = new Float64Array(count).fill(1);
   for (const c of before.pastCuts) {
-    const at = place.get(c.at);
+    let at = place.get(c.at);
     const r = c.radius * stillOpen(c, winter);
-    if (at !== undefined && r > 0) loss[at]! /= 1 + RULES.woundLoss * (r / 0.005) * (r / 0.005);
+    if (at === undefined || r <= 0) continue;
+    if (c.kind === "head") for (let k = 0; k < WOUND_REACH && nodes[at]!.axis === "main" && parent[at]! > 0; k++) at = parent[at]!;
+    loss[at]! /= 1 + RULES.woundLoss * (r / 0.005) * (r / 0.005);
   }
-  for (const id of rubbing({ ...before, nodes })) loss[place.get(id)!]! *= 1 - RULES.rubLoss;
+  // A branch loses this once, from the lowest place where it is rubbed.
+  const rubbed = rubbing({ nodes });
+  if (rubbed.size) {
+    const start = new Int32Array(count);
+    const done = new Set<number>();
+    for (let i = 0; i < count; i++) {
+      start[i] = i === 0 || nodes[i]!.axis === "side" ? i : start[parent[i]!]!;
+      if (!rubbed.has(nodes[i]!.id) || done.has(start[i]!)) continue;
+      done.add(start[i]!);
+      loss[i]! *= 1 - RULES.rubLoss;
+    }
+  }
   const forBud = new Float64Array(count);
   const gets = new Float64Array(count);
   const mainPart = new Float64Array(count);
@@ -181,7 +201,7 @@ export function season(before: Tree, seed: Seed): Tree {
     const n = nodes[i]!;
     if (dies[i] || !n.alive || (parent[i]! >= 0 && dies[parent[i]!])) {
       if (parent[i]! >= 0) dies[i] = 1;
-      n.alive = i === 0;
+      n.alive = n.alive && i === 0;
       if (n.bud !== "spent") n.bud = "dead";
       continue;
     }

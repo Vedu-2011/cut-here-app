@@ -9,13 +9,13 @@ A tree is a list of short pieces of wood, about 5 cm each. Every winter you can 
 2. The energy goes down to the trunk. Part of it stays in the roots until next year.
 3. The rest goes back up and is shared out to the buds. Buds in the light, at the tips and on upright wood ask for more.
 4. A bud with enough energy grows a shoot. A bud without waits.
-5. A branch too dark to feed itself dies.
+5. A branch too dark to feed itself dies. A limb you cut back to bare wood gets one summer to make new leaves, if it has a live bud. Without one it dies.
 6. Wood gets thicker where it carries more.
 
 The seed picks everything, so the same seed always grows the same tree, on any phone or computer.
 
 ## What is modelled
-Each has a source in [SOURCES.md](../SOURCES.md) and a test in `tests/behaviors.test.ts`.
+Each has a source in [SOURCES.md](../SOURCES.md) and a test in `tests/behaviors.test.ts`. The smaller rules are tested in `tests/rules.test.ts`.
 
 1. A heading cut wakes the buds just below it.
 2. A thinning cut takes the whole branch and wakes no cluster.
@@ -45,6 +45,8 @@ The harness checks that number with its own light code and 256 rays. So it is a 
 - Growers say branches close to the trunk grow harder than those far out. This tree doesn't do that.
 - How much a wound, a rubbing branch or a hard winter costs is my own guess. The direction comes from a source, the size doesn't.
 - The amount of leaf on a twig is still a stand-in number until it is set on the practice trees. With little leaf, almost every spot is bright and pruning hardly matters. With more leaf, it matters a lot.
+- Uncut trees never slow down with age. In the 8 trees I grew on, one of 20 years had 4 to 7 times the wood it had at 13. So don't trust the picture past about year 14.
+- Luck: the same seed gives a cut tree and an uncut tree the same luck for one summer. After that the new shoots differ, so part of any gap between two trees is chance. That is why the checks use many trees.
 - A higher share of lit wood can come from having less wood. In my check on 200 trees, a simple pruning rule raised the share after 3 summers, but the tree then had fewer lit pieces than an uncut one.
 
 ## Check it yourself

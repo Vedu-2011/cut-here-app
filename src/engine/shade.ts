@@ -12,7 +12,6 @@ export interface Shade {
   pull(at: Vec3): Vec3;
 }
 
-const MARGIN = 3; // cubes around the tree, so new shoots stay inside
 const FAINT = 0.05; // below this slope of the shade, a shoot hardly notices it
 
 /** Sky directions, all worth the same to a level spot. Few, because a wall is big and flat. */
@@ -37,6 +36,8 @@ export function hitsWall(p: Vec3, way: Vec3, { from, to, height }: Wall): boolea
 export function shadeOf(nodes: Tree["nodes"], leafy: (i: number) => boolean, walls: Wall[], params: GrowParams): Shade {
   const { voxelSize: edge, shadeStrength, shadeFalloff, shadeDepth } = params;
   const layers = Math.floor(shadeDepth / edge + 1e-9);
+  // Room around the tree for the longest new shoot, so it still feels shade at its tip.
+  const margin = Math.ceil((9 * params.internodeLength) / edge) + 2;
   const low: Vec3 = [Infinity, Infinity, Infinity];
   const high: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (const n of nodes) {
@@ -46,8 +47,8 @@ export function shadeOf(nodes: Tree["nodes"], leafy: (i: number) => boolean, wal
       if (c > high[k]!) high[k] = c;
     }
   }
-  const [x0, y0, z0] = [low[0] - MARGIN, low[1] - MARGIN, low[2] - MARGIN];
-  const nx = high[0] - x0 + MARGIN + 1, ny = high[1] - y0 + MARGIN + 1, nz = high[2] - z0 + MARGIN + 1;
+  const [x0, y0, z0] = [low[0] - margin, low[1] - margin, low[2] - margin];
+  const nx = high[0] - x0 + margin + 1, ny = high[1] - y0 + margin + 1, nz = high[2] - z0 + margin + 1;
   const grid = new Float64Array(nx * ny * nz);
   const drop: number[] = [];
   for (let q = 0, a = shadeStrength; q <= layers; q++, a /= shadeFalloff) drop.push(a);

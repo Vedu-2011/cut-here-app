@@ -20,7 +20,8 @@
  * Same seed = same tree
  * - Same command, same inputs, same engine version: the same JSON, byte for byte.
  * - Each random draw comes from (seed, year, node id). So regrowing 2 years equals 1 year + 1 year with the same seed,
- *   and a cut on one branch doesn't reshuffle the luck of the others.
+ *   and a cut on one branch doesn't reshuffle the luck of the others next summer. After that, new wood gets other ids,
+ *   so its luck differs too: compare over many seeds, not one.
  * - Numbers are never rounded, so a tree survives being saved and loaded. Don't round them in Python either.
  */
 

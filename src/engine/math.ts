@@ -77,7 +77,7 @@ export function tipped(way: Vec3, angle: number, turn: number): Vec3 {
   return unit([way[0] * k + a[0] * c + b[0] * s, way[1] * k + a[1] * c + b[1] * s, way[2] * k + a[2] * c + b[2] * s]);
 }
 
-/** Random numbers from 0 up to 1 (mulberry32) for one node in one year, so other branches never change its luck. */
+/** Random numbers from 0 up to 1 (mulberry32) for one node in one year. What happens on other branches doesn't change it. */
 export function randomFor(seed: number, year: number, node: number): () => number {
   let a = (Math.imul(seed ^ Math.imul(year, 0x9e3779b1), 0x85ebca6b) ^ Math.imul(node + 1, 0xc2b2ae35)) >>> 0;
   return () => {
