@@ -1,0 +1,66 @@
+import type { Cut, Tree } from "../contract.ts";
+import { isYoungWood, removedShare } from "../contract.ts";
+import { GOOD_LIGHT } from "./engine-port.ts";
+import type { ViewEngine } from "./engine-port.ts";
+import { tellStory } from "./story.ts";
+import type { Story } from "./story.ts";
+
+/** What the page is showing. Never changed in place, so undo is just going back to the one before. */
+export interface Moment {
+  phase: "winter" | "summer";
+  tree: Tree;
+  /** The same tree, never cut. */
+  uncut: Tree;
+  /** The tree at the start of this winter, before any of this winter's cuts. */
+  winterStart: Tree;
+  light: Map<number, number>;
+  fruit: number[];
+  score: Score;
+  uncutScore: Score;
+  /** Only in summer. */
+  story: Story | null;
+}
+
+export interface Score {
+  /** Share of 1 to 3 year old wood that gets good light, 0 to 1. */
+  lit: number;
+  fruit: number;
+  /** Share of the tree cut off this winter, 0 to 1. */
+  cut: number;
+}
+
+function look(engine: ViewEngine, tree: Tree, cut: number) {
+  const light = engine.light(tree);
+  const fruit = engine.fruit(tree, light);
+  const young = tree.nodes.filter((n) => isYoungWood(tree, n));
+  const lit = young.filter((n) => (light.get(n.id) ?? 0) >= GOOD_LIGHT).length / (young.length || 1);
+  return { light, fruit, score: { lit, fruit: fruit.length, cut } };
+}
+
+export function start(engine: ViewEngine, seed: number): Moment {
+  const tree = engine.makeTree(seed);
+  const seen = look(engine, tree, 0);
+  return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, story: null };
+}
+
+export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
+  const tree = engine.cut(m.tree, [cut]);
+  return { ...m, tree, ...look(engine, tree, removedShare(m.winterStart, tree)), story: null };
+}
+
+export function nextSummer(engine: ViewEngine, m: Moment): Moment {
+  const tree = engine.grow(m.tree, 1);
+  const uncut = m.tree === m.uncut ? tree : engine.grow(m.uncut, 1);
+  const seen = look(engine, tree, m.score.cut);
+  const uncutSeen = uncut === tree ? seen : look(engine, uncut, 0);
+  // "If you had left it alone this winter" is the fair comparison for one winter's cuts.
+  const alone = m.tree === m.winterStart ? tree : m.winterStart === m.uncut ? uncut : engine.grow(m.winterStart, 1);
+  const aloneLight = alone === tree ? seen.light : alone === uncut ? uncutSeen.light : engine.light(alone);
+  const story = tellStory({ tree, light: seen.light, lit: seen.score.lit, cut: m.score.cut, start: m.winterStart, alone, aloneLight });
+  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, story };
+}
+
+/** The leaves drop and the next winter's cutting starts. Same wood. */
+export function backToWinter(m: Moment): Moment {
+  return { ...m, phase: "winter", winterStart: m.tree, score: { ...m.score, cut: 0 }, story: null };
+}

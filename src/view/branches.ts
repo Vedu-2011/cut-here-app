@@ -1,0 +1,131 @@
+import type { Tree, TreeNode } from "../contract.ts";
+import { liveLength } from "../contract.ts";
+
+/** Plain questions about a tree. No drawing in here. A "branch" is named by its first piece. */
+
+export interface TreeMap {
+  byId: Map<number, TreeNode>;
+  kids: Map<number, TreeNode[]>;
+}
+
+const maps = new WeakMap<Tree, TreeMap>();
+
+export function mapOf(tree: Tree): TreeMap {
+  let map = maps.get(tree);
+  if (!map) {
+    map = { byId: new Map(), kids: new Map() };
+    for (const n of tree.nodes) {
+      map.byId.set(n.id, n);
+      if (n.parent === null) continue;
+      const list = map.kids.get(n.parent);
+      if (list) list.push(n);
+      else map.kids.set(n.parent, [n]);
+    }
+    maps.set(tree, map);
+  }
+  return map;
+}
+
+/** First piece of the branch this piece belongs to, or null when it is part of the trunk. */
+export function firstPiece(tree: Tree, id: number): number | null {
+  const { byId } = mapOf(tree);
+  let n = byId.get(id);
+  while (n && n.axis === "main" && n.parent !== null) n = byId.get(n.parent);
+  return n && n.parent !== null ? n.id : null;
+}
+
+/** This piece and everything that grows from it. */
+export function withAllBeyond(tree: Tree, id: number): Set<number> {
+  const { kids } = mapOf(tree);
+  const out = new Set([id]);
+  const todo = [id];
+  for (let at = todo.pop(); at !== undefined; at = todo.pop()) {
+    for (const k of kids.get(at) ?? []) {
+      out.add(k.id);
+      todo.push(k.id);
+    }
+  }
+  return out;
+}
+
+/** The pieces of one branch from its first to its tip, side branches left out. null = the trunk. */
+export function chain(tree: Tree, first: number | null): number[] {
+  const { byId, kids } = mapOf(tree);
+  let n = first === null ? tree.nodes[0] : byId.get(first);
+  const out: number[] = [];
+  while (n) {
+    out.push(n.id);
+    n = kids.get(n.id)?.find((k) => k.axis === "main");
+  }
+  return out;
+}
+
+/**
+ * Where "Shorten it" cuts. It is the piece that was tapped, moved in from the two ends so that a real stub stays and a
+ * real piece comes off. The trunk keeps at least its lower half. null = too short to shorten.
+ */
+export function shortenPoint(tree: Tree, first: number | null, tapped: number): number | null {
+  const line = chain(tree, first);
+  const { kids } = mapOf(tree);
+  const from = Math.max(first === null ? 1 : 0, Math.ceil(line.length * (first === null ? 0.5 : 0.25)) - 1);
+  const to = Math.min(line.length - 2, Math.floor(line.length * 0.8) - 1);
+  if (to < from) return null;
+  const at = line.indexOf(tapped);
+  const spot = line[Math.min(to, Math.max(from, at < 0 ? Math.floor(line.length / 2) : at))]!;
+  return kids.has(spot) ? spot : null;
+}
+
+/** Share of the tree's live wood in these pieces, 0 to 1. */
+export function woodShare(tree: Tree, ids: ReadonlySet<number>): number {
+  const { byId } = mapOf(tree);
+  let sum = 0;
+  for (const id of ids) {
+    const n = byId.get(id);
+    const p = n && n.parent !== null ? byId.get(n.parent) : undefined;
+    if (n?.alive && p) sum += Math.hypot(...n.position.map((x, k) => x - p.position[k]!));
+  }
+  return sum / (liveLength(tree) || 1);
+}
+
+/** Middle of the branch, for words like "low, on the left". */
+export function middle(tree: Tree, first: number | null): TreeNode {
+  const line = chain(tree, first);
+  return mapOf(tree).byId.get(line[Math.floor(line.length / 2)]!)!;
+}
+
+export interface Branch {
+  first: number;
+  share: number;
+}
+
+/** Every branch, biggest first. */
+export function branches(tree: Tree): Branch[] {
+  const { byId } = mapOf(tree);
+  const long = new Map<number, number>();
+  let all = 0;
+  for (let i = tree.nodes.length - 1; i > 0; i--) {
+    const n = tree.nodes[i]!;
+    const p = byId.get(n.parent!)!;
+    const own = n.alive ? Math.hypot(...n.position.map((x, k) => x - p.position[k]!)) : 0;
+    all += own;
+    const sum = (long.get(n.id) ?? 0) + own;
+    long.set(n.id, sum);
+    long.set(p.id, (long.get(p.id) ?? 0) + sum);
+  }
+  return tree.nodes
+    .filter((n) => n.axis === "side")
+    .map((n) => ({ first: n.id, share: long.get(n.id)! / (all || 1) }))
+    .sort((a, b) => b.share - a.share || a.first - b.first);
+}
+
+/** "Low branch on the left". `turn` is how far the tree is turned on screen, so the words match what is seen. */
+export function nameOf(tree: Tree, first: number | null, turn: number): string {
+  if (first === null) return "The trunk";
+  const top = Math.max(...tree.nodes.map((n) => n.position[1]));
+  const [x, y, z] = middle(tree, first).position;
+  const right = x * Math.cos(turn) + z * Math.sin(turn);
+  const near = z * Math.cos(turn) - x * Math.sin(turn);
+  const height = y < top * 0.36 ? "Low" : y < top * 0.68 ? "Middle" : "High";
+  const side = Math.abs(right) >= Math.abs(near) ? (right < 0 ? "on the left" : "on the right") : near > 0 ? "at the front" : "at the back";
+  return `${height} branch ${side}`;
+}
