@@ -1,0 +1,201 @@
+import { mkdirSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+// The graphics chip draws the tree. Without these, headless Chromium draws it on the processor, a frame a second.
+test.use({ launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] } });
+test.describe.configure({ timeout: 90_000 });
+test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "this file sets its own screen sizes"));
+
+const SHOTS = process.env.SHOTS;
+const SIZES = [
+  { width: 320, height: 568, touch: true },
+  { width: 375, height: 812, touch: true },
+  { width: 1440, height: 900, touch: false },
+];
+
+function watch(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  return errors;
+}
+
+const ready = (page: Page) => page.waitForSelector("body[data-ready=yes]");
+const score = (page: Page) => page.locator("#score .yours").innerText();
+
+/** Taps across the crown until a branch that can also be shortened lights up. */
+async function tapABranch(page: Page, touch: boolean) {
+  const box = (await page.locator("#stage").boundingBox())!;
+  for (const down of [0.5, 0.4, 0.6]) {
+    for (const across of [0.36, 0.62, 0.3, 0.68, 0.42]) {
+      const [x, y] = [box.x + box.width * across, box.y + box.height * down];
+      if (touch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      if (await page.locator("#marks .cut").count() === 2) return;
+    }
+  }
+  throw new Error("no branch under any of the taps");
+}
+
+for (const { width, height, touch } of SIZES) {
+  test.describe(`${width} wide`, () => {
+    test.use({ viewport: { width, height }, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1 });
+
+    test("load, tap a branch, cut, grow, undo, light view", async ({ page }) => {
+      const errors = watch(page);
+      const shot = async (name: string) => {
+        if (!SHOTS) return;
+        mkdirSync(SHOTS, { recursive: true });
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${SHOTS}/${width}-${name}.png` });
+      };
+      await page.goto("/");
+      await ready(page);
+      await expect(page.locator("#line")).toHaveText("Tap a branch to cut it.");
+      await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Show me a good answer" })).toBeDisabled();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const before = await score(page);
+      await shot("1-start");
+
+      // Tap: two marks on the tree, two big buttons.
+      await tapABranch(page, touch);
+      await expect(page.locator("#marks .cut")).toHaveCount(2);
+      for (const id of ["#remove", "#shorten", "#bigger", "#cancel", "#undo", "#new-tree", "#about-open", "#turn-left", "#turn-right"]) {
+        const b = (await page.locator(id).boundingBox())!;
+        expect(Math.min(b.height, b.width), id).toBeGreaterThanOrEqual(44);
+      }
+      await shot("2-picked");
+
+      // A mis-tap is one tap to undo.
+      await page.locator("#cancel").click();
+      await expect(page.locator("#marks .cut")).toHaveCount(0);
+      expect(await score(page)).toBe(before);
+
+      // Cut.
+      await tapABranch(page, touch);
+      await page.getByRole("button", { name: /^Shorten it/ }).click();
+      await expect(page.locator("#say")).toContainText(/^You cut off (under 1%|\d+%) of the tree/);
+      expect(await score(page)).not.toBe(before);
+      await shot("3-cut");
+
+      // Undo the cut, then cut again.
+      await page.getByRole("button", { name: "Undo" }).click();
+      expect(await score(page)).toBe(before);
+      await tapABranch(page, touch);
+      await page.getByRole("button", { name: /^Remove whole branch/ }).click();
+      const afterCut = await score(page);
+
+      // Grow: about two seconds, then the sentence, the score and the colour key.
+      await page.getByRole("button", { name: "See next summer" }).click();
+      await expect(page.locator("#line")).toHaveText("This is next summer.");
+      await expect(page.locator("#when")).toHaveText("This summer");
+      await expect(page.locator("#key-summer")).toBeVisible();
+      await expect(page.locator("#say")).toContainText(/^You took the whole branch off/);
+      await page.waitForTimeout(3500);
+      expect(await score(page)).not.toBe(afterCut);
+      await expect(page.locator("#lit-uncut")).toHaveText(/^\d+%$/);
+      const summer = await score(page);
+      await shot("4-summer");
+
+      // Light view.
+      const light = page.getByRole("button", { name: "Light view" });
+      await light.click();
+      await expect(light).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#key-light")).toBeVisible();
+      await shot("5-light");
+      await light.click();
+      await expect(page.locator("#key-light")).toBeHidden();
+      expect(await score(page)).toBe(summer);
+
+      // Undo the summer, then the cut.
+      await page.getByRole("button", { name: "Undo" }).click();
+      expect(await score(page)).toBe(afterCut);
+      await page.getByRole("button", { name: "Undo" }).click();
+      expect(await score(page)).toBe(before);
+      await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
+test.describe("without a mouse or a finger", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("keys alone: pick from the list, cut, grow, undo", async ({ page }) => {
+    const errors = watch(page);
+    await page.goto("/");
+    await ready(page);
+    await page.getByRole("button", { name: "Branch list" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name: "Branches, biggest first" })).toBeVisible();
+    const rows = page.locator("#list li button");
+    expect(await rows.count()).toBeGreaterThan(10);
+    const names = await rows.locator("span:first-child").allInnerTexts();
+    expect(new Set(names).size).toBe(names.length);
+    await rows.nth(2).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#remove")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#next")).toBeFocused();
+    await expect(page.locator("#live")).toContainText("You cut off");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#live")).toContainText("You took the whole branch off");
+    await page.locator("#undo").focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#undo")).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test("Escape lets go of a branch, and closes the list without picking", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await page.locator("#list-open").click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#list")).toBeHidden();
+    await expect(page.locator("#marks .cut")).toHaveCount(0);
+    await tapABranch(page, false);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#marks .cut")).toHaveCount(0);
+    await expect(page.locator("#next")).toBeFocused();
+  });
+
+  test("every button has a name", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    const nameless = await page.locator("button").evaluateAll((all) =>
+      all.filter((b) => !(b.getAttribute("aria-label") ?? b.textContent ?? "").trim()).map((b) => b.id));
+    expect(nameless).toEqual([]);
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ viewport: { width: 375, height: 812 }, contextOptions: { reducedMotion: "reduce" } });
+
+  test("the summer is there at once, nothing moves", async ({ page }) => {
+    await page.goto("/");
+    await ready(page);
+    await page.locator("#next").click();
+    await expect(page.locator("#lit")).toHaveText(await page.locator("#lit-uncut").innerText(), { timeout: 400 });
+    const frames = await page.evaluate(() => new Promise<number>((done) => {
+      let n = 0;
+      const real = window.requestAnimationFrame;
+      window.requestAnimationFrame = (f) => { n++; return real.call(window, f); };
+      setTimeout(() => done(n), 800);
+    }));
+    expect(frames).toBe(0);
+  });
+});
+
+test("nothing is stored and nothing leaves the page", async ({ page, baseURL }) => {
+  const elsewhere: string[] = [];
+  page.on("request", (r) => !r.url().startsWith(baseURL!) && !r.url().startsWith("data:") && !r.url().startsWith("blob:") && elsewhere.push(r.url()));
+  await page.goto("/");
+  await ready(page);
+  await page.locator("#next").click();
+  await page.waitForTimeout(500);
+  expect(elsewhere).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)).toBe(0);
+});
