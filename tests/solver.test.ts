@@ -148,8 +148,10 @@ test("the gardener takes rubbing branches first, then inward, then upright ones"
     const list = [...new Set([...rubbing, ...inward, ...upright])].filter((id) => b.choices.some((c) => c.kind === "thin" && c.node === id && c.share >= 0.01 && c.share <= 0.1));
     if (!list.length) continue;
     checked++;
-    const after = new Set(cut(tree, gardenerCuts(tree, BUDGET)).nodes.map((n) => n.id));
-    expect(after.has(list[0]!)).toBe(false);
+    // Room for just one cut of that size: it has to be the first on the list.
+    const share = b.choices.find((c) => c.kind === "thin" && c.node === list[0])!.share;
+    const dead = new Set(b.dead.map((c) => c.node));
+    expect(gardenerCuts(tree, { least: 0.99 * share, most: 1.01 * share }).filter((c) => !dead.has(c.node))).toEqual([{ node: list[0], kind: "thin" }]);
   }
   expect(checked).toBeGreaterThan(5);
 });
