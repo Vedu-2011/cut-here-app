@@ -52,7 +52,10 @@ def files():
         file = todo.pop()
         if file not in found:
             found.append(file)
-            names = re.findall(r"""(?:from|import)\s*\(?\s*["'](\.[^"']+)["']""", file.read_text())
+            text = file.read_text()
+            if re.search(r"createRequire|new URL\(|import\s*\(\s*[^\s\"']", text):
+                raise ValueError(f"{file.name} loads code in a way that can't be followed. Use a plain import")
+            names = re.findall(r"""(?:from|import)\s*\(?\s*["'](\.[^"']+)["']""", text)
             todo += [(file.parent / name).resolve() for name in names]
     return sorted(found)
 

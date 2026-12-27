@@ -110,6 +110,7 @@ class WholePath(unittest.TestCase):
         asked.clear()
         rows = self.go("--methods", "rule", "--shake")
         self.assertEqual(len(rows), 28)
+        self.assertEqual({r["settings"] for r in rows}, {28})
         self.assertEqual(len({r["setting"] for r in rows}), 28)
         self.assertEqual({len(r["runs"]) for r in rows}, {1})
         self.assertEqual(len({json.dumps(a) for a in asked}), 28)  # and each one reached the engine
@@ -121,7 +122,7 @@ class WholePath(unittest.TestCase):
         for t in self.trees:
             tree = engine.grow(t["seed"], t["shape"], t["years"])
             run.cuts_path(cuts, t).write_text(json.dumps(engine.cuts_file(tree, baselines.random_cuts(tree, None))))
-        methods = ["none", "random", "rule", f"solver={cuts}"]
+        methods = ["none", "random", "rule", f"solver={cuts}", f"plain-ai={cuts}"]
         lock = self.dir / "git" / "cut-here-TEST-RUN.json"
 
         def go(*more, use=methods):
@@ -134,10 +135,11 @@ class WholePath(unittest.TestCase):
         self.changed = ["leafsize.json"]
         refused("calibrated-v1: leafsize")
         self.changed = []
-        with self.assertRaisesRegex(SystemExit, "Missing: none, random, rule, solver"):
+        with self.assertRaisesRegex(SystemExit, "Missing: none, plain-ai, random, rule, solver"):
             self.go("--set", "test")
-        refused("Missing: solver", use=methods[:3])
-        refused("normal test run first", "--shake", use=methods[2:])
+        refused("Missing: plain-ai", use=methods[:4])
+        refused("Missing: solver", "--no-plain-ai", use=methods[:3])
+        refused("normal test run first", "--shake", use=methods[2:4])
         # One bad cuts file: it is named, nothing is scored, and the run still hasn't started.
         path = run.cuts_path(cuts, self.trees[1])
         good = path.read_text()
@@ -145,19 +147,23 @@ class WholePath(unittest.TestCase):
         refused(f"{self.trees[1]['seed']}: solver: took off 0")
         self.assertFalse(self.out.exists() or lock.exists())
         path.write_text(good)
+        codes = iter(["one", "two"])  # an edit while the cuts are tried
+        with mock.patch.object(run, "fingerprint", lambda: next(codes)):
+            refused("Nothing was scored")
+        self.assertFalse(self.out.exists() or lock.exists())
         rows = go()
-        self.assertEqual(len(rows), 8)
+        self.assertEqual(len(rows), 10)
         self.assertTrue(lock.exists() and (self.dir / "results/TEST-RUN.json").exists())
         self.assertEqual(go(), rows)  # going on is fine
         refused("already", use=methods + [f"more={cuts}"])
         self.code = "two"
         refused("already")
         first, self.out = self.out, self.dir / "shaken.jsonl"
-        refused("same code", "--shake", use=methods[2:])
+        refused("same code", "--shake", use=methods[2:4])
         self.code = "one"
         refused("already")  # another file
         path.write_text(json.dumps(json.loads(good), indent=1))
-        refused("same cuts", "--shake", use=methods[2:])
+        refused("same cuts", "--shake", use=methods[2:4])
         path.write_text(good)
         lock.unlink()  # a fresh copy of the repo only has the committed note
         refused("already")
@@ -190,6 +196,19 @@ class ForReal(unittest.TestCase):
                         run.main()
             self.assertFalse(out.exists())
         self.assertEqual(len(run.fingerprint()), 16)
+
+    def test_code_that_can_hide_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "cli").mkdir()
+            (Path(d) / "a.ts").write_text("export const x = 1;")
+            with mock.patch.object(engine, "ROOT", Path(d)):
+                main = Path(d) / "cli/engine.ts"
+                for text in ('import { x } from "../a.ts";', "import '../a.ts';", 'const a = await import("../a.ts");', "export * from '../a.ts';"):
+                    main.write_text(text)
+                    self.assertEqual({f.name for f in engine.files()}, {"engine.ts", "a.ts"}, text)
+                for text in ("await import(`../a.ts`)", "createRequire(here)", 'new URL("../a.ts", import.meta.url)'):
+                    main.write_text(text)
+                    self.assertRaisesRegex(ValueError, "can't be followed", engine.files)
 
     def test_which_files_are_growth(self):
         names = {f.relative_to(engine.ROOT).as_posix() for f in engine.files()}

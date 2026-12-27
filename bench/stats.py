@@ -17,7 +17,6 @@ import numpy as np
 
 DRAWS = 10_000
 BAR_POINTS = 3.0
-SETTINGS = 28  # 14 growth numbers, up and down
 
 
 def paired(a, b, groups=None, draws=DRAWS):
@@ -60,7 +59,8 @@ def check_whole(rows, shaken, a, b):
             if cuts.get(key := (r["shape"], r["seed"], r["method"]), "none") != r["cutsHash"]:
                 raise ValueError(f"the shaken run has another tree or other cuts: {key}")
             done.setdefault(key, set()).add(r["setting"])
-        if done.keys() != cuts.keys() or any(len(s) != SETTINGS for s in done.values()):
+        planned = {r["settings"] for r in shaken}  # the runner notes how many settings there are
+        if done.keys() != cuts.keys() or any({len(s)} != planned for s in done.values()):
             raise ValueError("the shaken run isn't finished")
 
 

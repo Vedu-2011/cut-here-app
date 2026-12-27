@@ -103,7 +103,8 @@ class Whole(unittest.TestCase):
         split = json.loads((Path(stats.__file__).parent / "split.json").read_text())
         names = [f"n{k} {s}25%" for k in range(14) for s in "+-"]
         def make(settings, trees):
-            return [{"shape": t["shape"], "seed": t["seed"], "method": m, "setting": s, "files": "x", "cutsHash": h}
+            return [{"shape": t["shape"], "seed": t["seed"], "method": m, "setting": s, "files": "x", "cutsHash": h,
+                     "settings": len(settings)}
                     for t in trees for m, h in (("solver", "c"), ("rule", None)) for s in settings]
         self.rows, self.shaken = make(["normal"], split["practice"]), make(names, split["practice"])
         self.test_rows = make(["normal"], split["test"])  # made-up rows. No tree is grown
@@ -124,6 +125,7 @@ class Whole(unittest.TestCase):
             (self.test_rows, self.shaken, "another tree"),
             (self.rows, self.shaken[1:], "finished"),
             (self.rows, self.shaken[56:], "finished"),
+            (self.rows, [r for r in self.shaken if r["setting"] != "n0 +25%"], "finished"),
         ):
             with self.assertRaisesRegex(ValueError, why):
                 stats.check_whole(rows, shaken, "solver", "rule")

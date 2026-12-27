@@ -42,7 +42,7 @@ If one fails, the claim is dropped and the result is published anyway, with ever
 
 ## The test set runs once
 - `run.py --set test` won't start before the tag `calibrated-v1` exists, or if the growth code or the leaf size changed since.
-- Every method has to be named, the solver included. Then all the cuts are tried on all the trees without scoring. Cuts outside 23 to 25% are listed and can still be fixed, because no score has been seen.
+- Every method has to be named, the solver and the plain AI included (`--no-plain-ai` leaves the AI out for good). Then all the cuts are tried on all the trees without scoring. Cuts outside 23 to 25% are listed and can still be fixed, because no score has been seen.
 - After that it writes down a hash of the code, the growth engine, the leaf size and every cuts file. If the run is interrupted, the same command goes on. With anything changed, it refuses. The note sits in git's own folder, where every worktree sees it, and in `bench/results/`, to commit.
 - The shaken run comes after it, with the same code and the same cuts.
 - `stats.py` only takes whole runs, so nobody can stop at a lucky moment.
@@ -53,7 +53,7 @@ If one fails, the claim is dropped and the result is published anyway, with ever
 | Until | What | How |
 |---|---|---|
 | `calibrated-v1` | Leaf size (`leafsize.json`), set on uncut practice trees only | Job 020 |
-| `calibrated-v1` | Growth numbers | Never after |
+| `calibrated-v1` | Growth: `cli/engine.ts` and everything it imports, `src/contract.ts` and `src/check.ts` too, comments included | Never after. So the solver gets its own command, `cli/solve.ts`, and its own types |
 | `calibrated-v1` | The simple rule and random cuts, only to make them stronger. One thing to try: they don't cut off a dead tip at the end of a living branch, and the solver may | On practice trees. Say what changed and why, here |
 | Never | The split, the scorer, the statistics, the bars above | A real bug is fixed in the open: written down here, with the numbers before and after |
 

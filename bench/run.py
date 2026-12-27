@@ -69,13 +69,14 @@ def judge(job):
     entry, method, folder, shake, skip, leaf, final_test, files = job
     tree, file, after, removed = cut_tree(entry, method, folder, leaf)
     rows = []
-    for name, change in settings(tree["params"], shake).items():
+    planned = settings(tree["params"], shake)
+    for name, change in planned.items():
         if name in skip:
             continue
         seeds = entry["judgeSeeds"][:1] if shake else entry["judgeSeeds"]
         runs = [score.score(engine.regrow(after, s, 1, change), leaf, final_test=final_test) for s in seeds]
         rows.append({
-            "shape": entry["shape"], "seed": entry["seed"], "method": method, "setting": name,
+            "shape": entry["shape"], "seed": entry["seed"], "method": method, "setting": name, "settings": len(planned),
             "files": files, "cutsHash": cuts_hash(cuts_path(folder, entry)) if folder else None,
             "engine": tree["engine"], "cuts": len(file["cuts"]), "woodRemoved": removed,
             **{k: sum(r[k] for r in runs) / len(runs) for k in runs[0]},
@@ -124,16 +125,22 @@ def try_cuts(job):
         return f"{entry['shape']}-{entry['seed']}: {e}"
 
 
-def open_test_run(out, methods, shake, leaf, jobs):
+def open_test_run(out, methods, shake, leaf, jobs, no_plain_ai=False):
     """Lets the one test run start or go on. Anything else is an error."""
-    if changed := engine.changed_since_calibration():
-        raise ValueError(f"changed since the tag calibrated-v1: {', '.join(changed)}")
-    need = {"rule", "solver"} if shake else {"none", "random", "rule", "solver"}
+    def check_frozen():
+        if changed := engine.changed_since_calibration():
+            raise ValueError(f"changed since the tag calibrated-v1: {', '.join(changed)}")
+
+    def now_running():
+        return {"out": str(out.resolve()), "files": fingerprint(), "methods": {
+            m: hashlib.sha256("".join(cuts_hash(cuts_path(f, e)) for e in split("test")).encode()).hexdigest()[:16] if f else None
+            for m, f in sorted(methods.items())}}
+
+    check_frozen()
+    need = {"rule", "solver"} if shake else {"none", "random", "rule", "solver"} | (set() if no_plain_ai else {"plain-ai"})
     if missing := need - methods.keys():
         raise ValueError(f"the test set runs once, so name every method with --methods. Missing: {', '.join(sorted(missing))}")
-    now = {"out": str(out.resolve()), "files": fingerprint(), "methods": {
-        m: hashlib.sha256("".join(cuts_hash(cuts_path(f, e)) for e in split("test")).encode()).hexdigest()[:16] if f else None
-        for m, f in sorted(methods.items())}}
+    now = now_running()
 
     def places(name):  # the lock, seen by every worktree, and a copy to commit
         return [engine.shared_folder() / f"cut-here-{name}", HERE / "results" / name]
@@ -159,6 +166,9 @@ def open_test_run(out, methods, shake, leaf, jobs):
         bad = [b for b in pool.imap_unordered(try_cuts, [(e, m, f, leaf) for e in split("test") for m, f in methods.items()]) if b]
     if bad:
         raise ValueError("nothing was scored and the test run hasn't started. Cuts to fix first:\n  " + "\n  ".join(sorted(bad)))
+    check_frozen()
+    if now_running() != now:
+        raise ValueError("something changed while the cuts were tried. Nothing was scored. Start again")
     for p in places(name):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(now | {"started": time.strftime("%Y-%m-%d %H:%M %z")}, indent=2) + "\n")
@@ -172,6 +182,7 @@ def main():
     ask.add_argument("--shake", action="store_true")
     ask.add_argument("--jobs", type=int, default=2, help="trees at once. The Mac mini is shared, so 2")
     ask.add_argument("--provisional", action="store_true", help="practice only: allow a leaf size that isn't frozen yet")
+    ask.add_argument("--no-plain-ai", action="store_true", help="test only: run without the plain AI. It can't be added later")
     ask.add_argument("--print-trees", type=Path, metavar="DIR")
     args = ask.parse_args()
     try:
@@ -198,7 +209,7 @@ def main():
         if lost:
             raise ValueError(f"{len(lost)} cuts files are missing, for example {lost[0]}")
         if final_test:
-            open_test_run(args.out, methods, args.shake, leaf, args.jobs)
+            open_test_run(args.out, methods, args.shake, leaf, args.jobs, args.no_plain_ai)
 
         files = fingerprint()
         have = saved(args.out, files, methods)
