@@ -167,7 +167,8 @@ export class TreeScene {
       this.growStart = performance.now();
       this.u.uGrow.value = 0;
     }
-    this.setAir(p.paint === "light" ? "light" : p.leaves ? "summer" : "winter", !calm.matches);
+    // The very first picture has nothing to fade from.
+    this.setAir(p.paint === "light" ? "light" : p.leaves ? "summer" : "winter", !calm.matches && this.airFrom.length > 0);
     this.draw();
   }
 

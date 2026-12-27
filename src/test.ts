@@ -16,7 +16,10 @@ const store: Store = {
     try { return sessionStorage.getItem(KEY); } catch { return null; }
   },
   write(text) {
-    try { sessionStorage.setItem(KEY, text); } catch { /* A reload will start over. */ }
+    try { sessionStorage.setItem(KEY, text); } catch {
+      // A reload will start over, so don't promise anything else.
+      $("saved").textContent = "This browser won't save your progress, so don't reload the page before you have your code.";
+    }
   },
 };
 
@@ -46,14 +49,16 @@ function showEnd() {
 }
 
 $("copy").onclick = async () => {
+  let copied = true;
   try {
     await navigator.clipboard.writeText(game.code);
-    $("copy").textContent = "Copied";
-    $("live").textContent = "The code is copied.";
   } catch {
+    // Browsers inside mail apps often refuse that. The old way still works in many of them.
     getSelection()!.selectAllChildren($("code"));
-    $("copy").textContent = "Press and hold the code to copy it";
+    copied = document.execCommand("copy");
   }
+  $("copy").textContent = copied ? "Copied" : "Press and hold the code to copy it";
+  $("live").textContent = copied ? "The code is copied." : "Copying didn't work. Select the code and copy it by hand.";
 };
 $("rules-open").onclick = () => ($("rules") as HTMLDialogElement).showModal();
 
@@ -84,4 +89,7 @@ openPage(openScene(), {
     return next;
   },
 });
-if (wasOver) showEnd();
+if (wasOver) {
+  $("live").textContent = "";
+  showEnd();
+}

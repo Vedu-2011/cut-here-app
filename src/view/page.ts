@@ -74,7 +74,8 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   function winterWords(m: Moment): string {
     if (round) {
       const limit = percent(round.limit);
-      if (m.wounds.length === 0) return scene ? `Cut what you think should go, up to ${limit} of the tree. Your score is how much of it gets good light next summer.` : NO_PICTURE;
+      const goal = `Cut what you think should go, up to ${limit} of the tree. Your score is how much of it gets good light next summer.`;
+      if (m.wounds.length === 0) return scene ? goal : `${NO_PICTURE} ${goal}`;
       if (m.score.cut <= round.limit) return `You cut off ${amount(m.score.cut)} of the tree. You can go up to ${limit}. When you're done, see next summer.`;
       return `You cut off ${percent(m.score.cut) === limit ? "a bit more than " : ""}${amount(m.score.cut)} of the tree. The limit is ${limit}, so undo a cut.`;
     }
@@ -162,7 +163,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     clearPins();
     draw(grow);
     const summer = now.phase === "summer";
-    $("line").textContent = summer ? "This is next summer." : "Tap a branch to cut it.";
+    $("line").textContent = summer ? "This is next summer." : scene ? "Tap a branch to cut it." : "Pick a branch to cut.";
     $("when").textContent = summer ? "This summer" : "Last summer";
     button("next").textContent = !summer ? "See next summer" : round ? round.nextWords() : now.summers < MOST_SUMMERS ? "Cut again next winter" : "Start a new tree";
     button("undo").disabled = past.length === 0 || (summer && round !== null);
@@ -253,6 +254,8 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     const node = kind === "thin" ? picked.first : picked.end;
     if (node === null) return;
     go(makeCut(engine, now, { node, kind }));
+    // "See next summer" comes up where "Remove" was. The second tap of a double tap must not press it.
+    settled = performance.now() + 500;
     button("next").focus({ preventScroll: true });
   }
 
@@ -320,13 +323,14 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   function mayGrow(): boolean {
     if (!round) return true;
     if (now.score.cut > round.limit) {
-      say(winterWords(now));
+      say(`Not yet. You cut off ${amount(now.score.cut)}, and the limit is ${percent(round.limit)}. Press Undo to put a branch back.`);
+      button("undo").focus({ preventScroll: true });
       return false;
     }
     if (now.wounds.length > 0 || leftAlone === now) return true;
     leftAlone = now;
     settled = performance.now() + 600;
-    say("You haven't cut anything yet. Tap a branch to start. To leave this tree as it is, press the button again.");
+    say(`You haven't cut anything yet. ${scene ? "Tap a branch" : "Pick one from the branch list"} to start. To leave this tree as it is, press the button again.`);
     return false;
   }
   button("next").onclick = (e) => {
@@ -334,6 +338,8 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     if (scene?.growing) {
       scene.finishGrowing();
       scene.draw();
+      // The next tap may only count once there was time to see the result.
+      settled = performance.now() + 500;
       return;
     }
     if (now.phase === "winter") {

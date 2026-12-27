@@ -55,11 +55,6 @@ export class TenTrees {
     const saved = this.read();
     this.done = saved?.done ?? [];
     this.moments = [this.fresh()];
-    if (this.finished) {
-      // Behind the code stands the last tree in leaf. There is nothing left to cut.
-      this.moments = [nextSummer(engine, this.moments[0]!)];
-      return;
-    }
     try {
       for (const cut of saved?.cuts ?? []) this.moments.push(makeCut(engine, this.moments.at(-1)!, cut));
       if (saved?.seen) this.moments.push(nextSummer(engine, this.moments.at(-1)!));
@@ -67,6 +62,8 @@ export class TenTrees {
       // Cuts that don't fit this tree: open it uncut.
       this.moments = [this.fresh()];
     }
+    // Behind the code stands the last tree, in leaf.
+    if (this.finished && this.moments.at(-1)!.phase === "winter") this.moments.push(nextSummer(engine, this.moments.at(-1)!));
   }
 
   get finished() { return this.done.length === TEN.length; }
@@ -95,8 +92,11 @@ export class TenTrees {
   /** Closes this tree. Gives the next one, or null after the tenth. */
   next(summer: Moment, rules: Score): Moment | null {
     this.done.push({ score: whole(summer.score.lit), cuts: summer.wounds.length, none: whole(summer.uncutScore.lit), rules: whole(rules.lit) });
+    if (this.finished) {
+      this.keep(summer);
+      return null;
+    }
     this.write({ version: VERSION, done: this.done, cuts: [], seen: false });
-    if (this.finished) return null;
     this.moments = [this.fresh()];
     return this.moments[0]!;
   }

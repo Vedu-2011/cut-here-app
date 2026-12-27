@@ -12,7 +12,7 @@ import { branches, mapOf, withAllBeyond, woodShare } from "./branches.ts";
 
 const AIM = 0.24;
 export const MOST = 0.25;
-/** Shares of the tree's wood in one ordinary cut. More than that is a main limb, which waits. */
+/** Shares of the tree's wood in one ordinary cut. More than that is a main limb, less is a twig. Both wait. */
 const USUAL = [0.01, 0.1] as const;
 
 export function simpleRules(engine: ViewEngine, tree: Tree, light: ReadonlyMap<number, number>): Cut[] {

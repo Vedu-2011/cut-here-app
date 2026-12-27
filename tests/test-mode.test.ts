@@ -80,23 +80,26 @@ describe("the ten trees", () => {
 
   it("still score what they did when VERSION was set", () => {
     const now = TEN.map(({ seed, shape, years }) => {
-      const m = nextSummer(engine, open(engine, grow(seed, shape, years)));
-      return `${(m.score.lit * 100).toFixed(1)}% of ${m.tree.nodes.length}`;
+      const first = open(engine, grow(seed, shape, years));
+      const some = branches(first.tree).filter((b) => b.share < 0.08);
+      // No cuts, one branch off, one shortened: regrowth after a cut counts too.
+      return [first, makeCut(engine, first, { node: some[0]!.first, kind: "thin" }), makeCut(engine, first, { node: some[1]!.first, kind: "head" })]
+        .map((m) => nextSummer(engine, m)).map((m) => `${(m.score.lit * 100).toFixed(1)}% of ${m.tree.nodes.length}`).join(", ");
     });
     // Different here? Then the trees or the light changed: raise VERSION in src/view/ten-trees.ts by one, then update this list.
     expect({ version: VERSION, now }).toMatchInlineSnapshot(`
       {
         "now": [
-          "100.0% of 485",
-          "98.8% of 804",
-          "99.3% of 849",
-          "99.8% of 664",
-          "98.9% of 596",
-          "100.0% of 429",
-          "98.7% of 658",
-          "99.6% of 601",
-          "95.9% of 904",
-          "99.5% of 836",
+          "100.0% of 485, 100.0% of 450, 100.0% of 462",
+          "98.8% of 804, 98.9% of 768, 98.7% of 770",
+          "99.3% of 849, 99.2% of 807, 99.4% of 814",
+          "99.8% of 664, 99.8% of 614, 99.8% of 621",
+          "98.9% of 596, 99.1% of 554, 99.1% of 575",
+          "100.0% of 429, 100.0% of 403, 100.0% of 409",
+          "98.7% of 658, 98.8% of 616, 98.6% of 628",
+          "99.6% of 601, 99.1% of 565, 99.8% of 586",
+          "95.9% of 904, 96.4% of 858, 96.6% of 867",
+          "99.5% of 836, 99.3% of 792, 99.8% of 794",
         ],
         "version": 1,
       }

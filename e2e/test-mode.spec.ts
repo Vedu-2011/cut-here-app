@@ -38,6 +38,8 @@ async function cutFromList(page: Page, nth: number) {
   await page.locator("#list-open").click();
   await page.locator("#list li button").nth(nth).click();
   await page.locator("#remove").click();
+  // The page ignores its big button for half a second here, so a double tap can't grow the summer.
+  await page.waitForTimeout(550);
 }
 
 async function summer(page: Page) {
@@ -140,6 +142,8 @@ test("a browser that refuses storage still plays on", async ({ page }) => {
   await summer(page);
   await next(page).click();
   await expect(progress(page)).toHaveText("Tree 2 of 10");
+  await page.locator("#about-open").click();
+  await expect(page.locator("#saved")).toContainText("won't save your progress");
   expect(seen.errors).toEqual([]);
 });
 
@@ -150,13 +154,62 @@ test("no more than 25% may go, and leaving a tree alone is asked about once", as
   await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
   while (await row(page, "#cut").then((n) => !(n > 25))) await cutFromList(page, 1);
   await next(page).click();
-  await expect(page.locator("#say")).toContainText("The limit is 25%, so undo a cut.");
+  await expect(page.locator("#say")).toContainText("the limit is 25%. Press Undo");
   await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
   while (!(await page.locator("#undo").isDisabled())) await page.locator("#undo").click();
   await next(page).click();
   await page.waitForTimeout(700);
   await summer(page);
   await expect(page.locator("#lit")).toHaveText(await page.locator("#lit-uncut").innerText());
+});
+
+test("a double tap never ends a tree or skips its result", async ({ page }) => {
+  await open(page);
+  await page.locator("#list-open").click();
+  await page.locator("#list li button").nth(10).click();
+  const at = (await page.locator("#remove").boundingBox())!;
+  const twice = async (gap: number) => {
+    for (const wait of [gap, 700]) {
+      await page.touchscreen.tap(at.x + 60, at.y + at.height / 2);
+      await page.waitForTimeout(wait);
+    }
+  };
+  await twice(150);
+  await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
+  await expect(page.locator("#undo")).toBeEnabled();
+  // One tap to grow, then two while it is growing.
+  await next(page).click();
+  await expect(next(page)).toHaveText("Next tree");
+  await page.waitForTimeout(350);
+  await twice(150);
+  await expect(progress(page)).toHaveText("Tree 1 of 10");
+  await expect(next(page)).toHaveText("Next tree");
+});
+
+test("without a picture, the task and the way to pick a branch are still there", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await open(page);
+  await expect(page.locator("#line")).toHaveText("Pick a branch to cut.");
+  await expect(page.locator("#say")).toContainText("up to 25% of the tree");
+  await next(page).click();
+  await expect(page.locator("#say")).toContainText("Pick one from the branch list");
+  await cutFromList(page, 10);
+  await expect(page.locator("#cut")).not.toHaveText("0%");
+});
+
+test("the code can be copied where the new way to copy is refused", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no")); });
+  await open(page);
+  await page.evaluate(() => {
+    const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
+    s.done = Array.from({ length: 10 }, () => ({ score: 60, cuts: 2, none: 50, rules: 80 }));
+    sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+  });
+  await page.reload();
+  await page.locator("#copy").click();
+  await expect(page.locator("#copy")).toHaveText("Copied");
+  expect(decode(await page.evaluate(() => navigator.clipboard.readText())).trees[0]).toEqual({ score: 60, cuts: 2 });
 });
 
 for (const [width, height] of [[320, 568], [375, 667], [375, 812], [812, 375], [1440, 900]] as const) {

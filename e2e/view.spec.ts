@@ -24,6 +24,9 @@ function watch(page: Page) {
 const ready = (page: Page) => page.waitForSelector("body[data-ready=yes]");
 const score = (page: Page) => page.locator("#score .yours").innerText();
 
+/** After a cut the page ignores its big button for half a second, so a double tap can't grow the summer. */
+const afterCut = (page: Page) => page.waitForTimeout(550);
+
 /** Taps across the crown until a branch that can also be shortened lights up. */
 async function tapABranch(page: Page, touch: boolean) {
   const box = (await page.locator("#stage").boundingBox())!;
@@ -85,7 +88,8 @@ for (const { width, height, touch } of SIZES) {
       expect(await score(page)).toBe(before);
       await tapABranch(page, touch);
       await page.getByRole("button", { name: /^Remove whole branch/ }).click();
-      const afterCut = await score(page);
+      const cutScore = await score(page);
+      await afterCut(page);
 
       // Grow: about two seconds, then the sentence, the score and the colour key.
       await page.getByRole("button", { name: "See next summer" }).click();
@@ -94,7 +98,7 @@ for (const { width, height, touch } of SIZES) {
       await expect(page.locator("#key-summer")).toBeVisible();
       await expect(page.locator("#say")).toContainText(/^(That was a lot to cut in one winter\. )?You took the whole branch off/);
       await page.waitForTimeout(3500);
-      expect(await score(page)).not.toBe(afterCut);
+      expect(await score(page)).not.toBe(cutScore);
       expect(await page.evaluate(() => {
         const box = (e: Element) => e.getBoundingClientRect();
         const covers = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -116,7 +120,7 @@ for (const { width, height, touch } of SIZES) {
 
       // Undo the summer, then the cut.
       await page.getByRole("button", { name: "Undo" }).click();
-      expect(await score(page)).toBe(afterCut);
+      expect(await score(page)).toBe(cutScore);
       await page.getByRole("button", { name: "Undo" }).click();
       expect(await score(page)).toBe(before);
       await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
@@ -145,6 +149,7 @@ test.describe("without a mouse or a finger", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("#next")).toBeFocused();
     await expect(page.locator("#live")).toContainText("You cut off");
+    await afterCut(page);
     await page.keyboard.press("Enter");
     await expect(page.locator("#live")).toContainText("You took the whole branch off");
     await page.locator("#undo").focus();
@@ -183,6 +188,7 @@ test("the words on the tree cut too, and old wood never claims a light number", 
   await tapABranch(page, false);
   await page.locator(".tag.press", { hasText: "Remove" }).click();
   await expect(page.locator("#say")).toContainText("You cut off");
+  await afterCut(page);
   await page.locator("#next").click();
   await page.waitForTimeout(3000);
   const box = (await page.locator("#stage").boundingBox())!;
@@ -203,6 +209,7 @@ test("without WebGL the list still works and no marks pile up", async ({ page })
   await page.locator("#list li button").nth(2).click();
   await expect(page.locator("#say")).toContainText("Take the whole branch off, or shorten it.");
   await page.locator("#remove").click();
+  await afterCut(page);
   await page.locator("#next").click();
   await expect(page.locator("#say")).toContainText("You took the whole branch off");
   await expect(page.locator("#marks > *")).toHaveCount(0);
