@@ -13,7 +13,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "e2e": "playwright test --workers=1",
-    "engine": "node cli/engine.ts"
+    "engine": "node cli/engine.ts",
+    "bench:test": "python3 bench/run_tests.py",
+    "speed": "node cli/speed.ts",
+    "sanity": "node cli/sanity.ts"
   },
   "dependencies": {
     "three": "^0.188.0"

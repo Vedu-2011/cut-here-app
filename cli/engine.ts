@@ -8,7 +8,7 @@
  * Each prints one tree file (TreeFile in src/contract.ts) and nothing else. "-" reads that file from stdin.
  * params.json holds only the numbers to change, like {"alpha": 2.5}.
  * cuts.json is a CutsFile. Its "for" part is copied from the tree, so cuts can't land on the wrong one.
- * Job 030 adds `solve --tree tree.json --seed 5`, which will print a CutsFile. Until then "solve" is an error.
+ * The solver has its own command, cli/solve.ts, because bench/ takes a fingerprint of this file and all it imports.
  * Anything wrong: a sentence on stderr, exit code 1, nothing on stdout.
  */
 import { readFileSync } from "node:fs";

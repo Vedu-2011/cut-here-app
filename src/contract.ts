@@ -20,7 +20,8 @@
  * Same seed = same tree
  * - Same command, same inputs, same engine version: the same JSON, byte for byte.
  * - Each random draw comes from (seed, year, node id). So regrowing 2 years equals 1 year + 1 year with the same seed,
- *   and a cut on one branch doesn't reshuffle the luck of the others.
+ *   and a cut on one branch doesn't reshuffle the luck of the others next summer. After that, new wood gets other ids,
+ *   so its luck differs too: compare over many seeds, not one.
  * - Numbers are never rounded, so a tree survives being saved and loaded. Don't round them in Python either.
  */
 
@@ -105,6 +106,10 @@ export interface PastCut extends Cut {
   at: number;
   /** Winter it was made in: the tree's `year` at that time. */
   year: number;
+  /** Half the width of the cut face, in meters. */
+  radius: number;
+  /** Meters of live wood it took off. A cut inside a branch that another cut took off counts 0, so the sum is never double. */
+  length: number;
 }
 
 /**
@@ -160,7 +165,7 @@ export interface Tree {
   rootEnergy: number;
   /** The next new node gets this id. Always above every id used so far, cut ones included. */
   nextId: number;
-  /** Cuts made so far, oldest first. Its wound (`at`) may be gone too, taken off by another cut. */
+  /** Cuts made so far, oldest first. The cuts that gave a young tree its shape inside "grow" aren't listed. A wound (`at`) may be gone too, taken off by another cut. */
   pastCuts: PastCut[];
   /** A parent always comes before its children. */
   nodes: TreeNode[];
@@ -206,7 +211,10 @@ export function liveLength(tree: Pick<Tree, "nodes">): number {
   let total = 0;
   for (const n of tree.nodes) {
     const from = n.parent === null ? undefined : at.get(n.parent);
-    if (n.alive && from) total += Math.hypot(...n.position.map((x, k) => x - from[k]!));
+    if (!n.alive || !from) continue;
+    // Not Math.hypot: browsers may round that one differently.
+    const x = n.position[0] - from[0], y = n.position[1] - from[1], z = n.position[2] - from[2];
+    total += Math.sqrt(x * x + y * y + z * z);
   }
   return total;
 }

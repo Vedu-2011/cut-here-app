@@ -56,7 +56,8 @@ describe("each command prints a tree that matches the contract", () => {
     const thin = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "thin" }])]);
     const thinGone = [side.id, ...beyond(before, side.id)];
     expect(thin.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !thinGone.includes(i)));
-    expect(thin.pastCuts).toEqual([{ node: side.id, kind: "thin", at: side.parent, year: 6 }]);
+    expect(thin.pastCuts).toEqual([{ node: side.id, kind: "thin", at: side.parent, year: 6, radius: side.radius, length: expect.any(Number) }]);
+    expect(thin.pastCuts[0]!.length).toBeCloseTo(liveLength(before) - liveLength(thin), 9);
 
     const head = tree(["cut", "--tree", path, "--cuts", cutsOf(before, [{ node: side.id, kind: "head" }])]);
     expect(head.nodes.map((n) => n.id)).toEqual(ids.filter((i) => !beyond(before, side.id).includes(i)));
@@ -131,6 +132,10 @@ describe("bad input gets a sentence, exit code 1 and no tree", () => {
     ["cuts for another tree", ["cut", "--tree", path, "--cuts", cutsOf({ ...good, seed: 8 }, [])]],
     ["tree from another engine", ["regrow", "--tree", old, "--seed", "1", "--years", "1"]],
     ["shade cube of no size", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ voxelSize: 0 })]],
+    ["shade cubes too small to finish", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ voxelSize: 0.0001 })]],
+    ["shade that reaches too far", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ shadeDepth: 1e9 })]],
+    ["pieces as long as a street", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ internodeLength: 100 })]],
+    ["pipe rule near zero", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ pipePower: 0.001 })]],
     ["unknown growth number", ["regrow", "--tree", path, "--seed", "1", "--years", "1", "--params", save({ alfa: 2 })]],
   ])("%s", (_name, args) => {
     const r = engine(args);
