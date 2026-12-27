@@ -9,6 +9,7 @@ Sun Dec 27, 2026. The tables are written by `python3 cli/solver_report.py` from 
 ## The checks
 
 <!-- checks: written by cli/solver_report.py -->
+
 <!-- end checks -->
 
 SUMMARY
@@ -28,9 +29,11 @@ Same tree, same budget and same effort give the same plan every time, unless it 
 ## 360 practice trees
 
 <!-- practice: written by cli/solver_report.py -->
+
 <!-- end practice -->
 
 <!-- duels: written by cli/solver_report.py -->
+
 <!-- end duels -->
 
 A tie means less than half a point apart.
@@ -39,11 +42,13 @@ A tie means less than half a point apart.
 The 360 trees were sorted by how crowded they are (meters of young wood in the box around the tree) and split into three equal groups before anything was scored.
 
 <!-- groups: written by cli/solver_report.py -->
+
 <!-- end groups -->
 
 ## Dense trees on their own
 
 <!-- dense: written by cli/solver_report.py -->
+
 <!-- end dense -->
 
 81 of the 120 dense trees are neglected trees. So "dense" here is mostly "neglected".
@@ -52,17 +57,20 @@ The 360 trees were sorted by how crowded they are (meters of young wood in the b
 These are the practice trees the harness froze before there was a solver. The bar is in `bench/FROZEN.md`.
 
 <!-- split: written by cli/solver_report.py -->
+
 <!-- end split -->
 
 ## Where it loses
 
 <!-- losses: written by cli/solver_report.py -->
+
 <!-- end losses -->
 
 ## Three summers later
 The solver only plans for next summer. Here are the same 80 trees and the same cuts, scored after three summers with no more pruning.
 
 <!-- later: written by cli/solver_report.py -->
+
 <!-- end later -->
 
 ## The limit of 12 cuts
@@ -71,6 +79,7 @@ The wood budget is the same for every method. The number of cuts isn't set by th
 That choice matters, so here are the 120 dense trees with no limit too.
 
 <!-- any: written by cli/solver_report.py -->
+
 <!-- end any -->
 
 ANYWORDS
@@ -92,6 +101,7 @@ The solver never reads the judge's code, its seeds or its results.
 On a phone browser slowed down 4 times, with the quick setting and a limit of 5 seconds. The Mac was busy with other work, so a quiet one is faster.
 
 <!-- phone: written by cli/solver_report.py -->
+
 <!-- end phone -->
 
 A browser can slow down a page but not a worker. So these times come from the worker's own loop on a slowed page. The last column is the real worker, not slowed. **Nobody has timed it on a real phone yet.**
