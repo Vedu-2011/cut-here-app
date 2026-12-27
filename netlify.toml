@@ -1,0 +1,4 @@
+# Draft previews only.
+[build]
+  command = "npm run build"
+  publish = "dist"
