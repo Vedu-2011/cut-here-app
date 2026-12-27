@@ -96,7 +96,7 @@ for (const { width, height, touch } of SIZES) {
       await expect(page.locator("#line")).toHaveText("This is next summer.");
       await expect(page.locator("#when")).toHaveText("This summer");
       await expect(page.locator("#key-summer")).toBeVisible();
-      await expect(page.locator("#say")).toContainText(/^(That was a lot to cut in one winter\. )?You took the whole branch off/);
+      await expect(page.locator("#say")).toContainText(/^(That was over 25%, more than Purdue's guide allows in one winter\. )?(Taking that branch off|You took that branch off|With that branch gone)/);
       await page.waitForTimeout(3500);
       expect(await score(page)).not.toBe(cutScore);
       expect(await page.evaluate(() => {
@@ -151,7 +151,7 @@ test.describe("without a mouse or a finger", () => {
     await expect(page.locator("#live")).toContainText("You cut off");
     await afterCut(page);
     await page.keyboard.press("Enter");
-    await expect(page.locator("#live")).toContainText("You took the whole branch off");
+    await expect(page.locator("#live")).toContainText(/that branch (off|gone)/);
     await page.locator("#undo").focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
@@ -211,7 +211,7 @@ test("without WebGL the list still works and no marks pile up", async ({ page })
   await page.locator("#remove").click();
   await afterCut(page);
   await page.locator("#next").click();
-  await expect(page.locator("#say")).toContainText("You took the whole branch off");
+  await expect(page.locator("#say")).toContainText(/that branch (off|gone)/);
   await expect(page.locator("#marks > *")).toHaveCount(0);
 });
 
@@ -234,12 +234,12 @@ test.describe("reduced motion", () => {
   test("the summer is there at once, nothing moves", async ({ page }) => {
     await page.goto("/");
     await ready(page);
-    const before = await page.locator("#fruit").innerText();
+    const before = await page.locator("#spots").innerText();
     await page.locator("#next").click();
     await expect(page.locator("#when")).toHaveText("This summer", { timeout: 400 });
-    // The first tree's fruit changes in a summer, so this fails if the score is not written.
-    await expect(page.locator("#fruit")).not.toHaveText(before, { timeout: 400 });
-    await expect(page.locator("#fruit")).toHaveText(await page.locator("#fruit-uncut").innerText(), { timeout: 400 });
+    // The first tree's lit spots change in a summer, so this fails if the score is not written.
+    await expect(page.locator("#spots")).not.toHaveText(before, { timeout: 400 });
+    await expect(page.locator("#spots")).toHaveText(await page.locator("#spots-uncut").innerText(), { timeout: 400 });
     const frames = await page.evaluate(() => new Promise<number>((done) => {
       let n = 0;
       const real = window.requestAnimationFrame;
@@ -276,6 +276,42 @@ test("a second press never skips the summer, and five summers end in a new tree"
   await expect(page).toHaveURL(/tree=31/);
   await expect(page.locator("#next")).toHaveText("See next summer");
 });
+
+test("every result shows both numbers beside no cuts, in the same size", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await ready(page);
+  await page.locator("#list-open").click();
+  await page.locator("#list li button").nth(4).click();
+  await page.locator("#remove").click();
+  await afterCut(page);
+  await page.locator("#next").click();
+  await expect(page.locator("#when")).toHaveText("This summer");
+  await expect(page.locator("#lit")).toHaveText(/^\d+%$/);
+  for (const id of ["#spots", "#spots-uncut"]) await expect(page.locator(id)).toHaveText(/^\d{2,3}$/);
+  await expect(page.locator("#cut")).toHaveText(/^\d+%$/);
+  const size = (id: string) => page.locator(id).evaluate((e) => getComputedStyle(e).font);
+  expect(await size("#spots")).toBe(await size("#lit"));
+  await expect(page.locator("#practice")).toHaveCount(0);
+});
+
+for (const width of [320, 375, 1440]) {
+  test(`the method page says what the score can't show, at ${width}`, async ({ page }) => {
+    const errors = watch(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/method");
+    await expect(page.getByRole("heading", { name: "What this score can't show" })).toBeVisible();
+    await expect(page.locator("main")).toContainText("only 1.2 points");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/method-${width}.png`, fullPage: true });
+    await page.locator(".back a").click();
+    await ready(page);
+    await page.locator("#about-open").click();
+    await page.locator("#about a[href='/method']").click();
+    await expect(page).toHaveURL(/method/);
+    expect(errors).toEqual([]);
+  });
+}
 
 test("nothing is stored and nothing leaves the page", async ({ page, baseURL }) => {
   const elsewhere: string[] = [];

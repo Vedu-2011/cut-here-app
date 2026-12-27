@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { decode } from "../src/view/result-code.ts";
+import type { Played } from "../src/view/result-code.ts";
 
 test.use({ launchOptions: { args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }, deviceScaleFactor: 2 });
 test.describe.configure({ timeout: 180_000 });
@@ -66,8 +67,8 @@ test("all ten trees on a phone: the code holds the scores that were shown, and n
   await expect(progress(page)).toHaveText("Tree 1 of 10");
   await shot(page, "375-1-tree-1");
 
-  const shown: { score: number; cuts: number }[] = [];
-  const beside: { none: number; rules: number }[] = [];
+  const shown: Played[] = [];
+  const beside: string[][] = [];
   for (let tree = 1; tree <= 10; tree++) {
     await expect(progress(page)).toHaveText(`Tree ${tree} of 10`);
     await expect(next(page)).toHaveText("See next summer");
@@ -79,8 +80,8 @@ test("all ten trees on a phone: the code holds the scores that were shown, and n
     await summer(page);
     await expect(page.locator("#rules-row")).toBeVisible();
     if (tree === 1 || tree === 10) await shot(page, `375-3-summer-${tree}`);
-    shown.push({ score: await row(page, "#lit"), cuts });
-    beside.push({ none: await row(page, "#lit-uncut"), rules: await row(page, "#lit-rules") });
+    shown.push({ score: await row(page, "#lit"), spots: await row(page, "#spots"), cut: await row(page, "#cut"), cuts });
+    beside.push(await Promise.all(["#lit-uncut", "#spots-uncut", "#lit-rules", "#spots-rules"].map((id) => page.locator(id).innerText())));
     await expect(next(page)).toHaveText(tree < 10 ? "Next tree" : "Get my code");
     await next(page).click();
   }
@@ -91,7 +92,7 @@ test("all ten trees on a phone: the code holds the scores that were shown, and n
   expect(decode(code)).toEqual({ version: expect.any(Number), trees: shown });
   console.log("sample code:", code);
   for (let i = 0; i < 10; i++) {
-    await expect(page.locator("#ten tbody tr").nth(i).locator("td")).toHaveText([`${shown[i]!.score}%`, `${beside[i]!.none}%`, `${beside[i]!.rules}%`]);
+    await expect(page.locator("#ten tbody tr").nth(i).locator("td")).toHaveText([`${shown[i]!.score}%`, `${shown[i]!.spots}`, ...beside[i]!, `${shown[i]!.cut}%`]);
   }
   await page.locator("#copy").click();
   await expect(page.locator("#copy")).toHaveText("Copied");
@@ -203,13 +204,13 @@ test("the code can be copied where the new way to copy is refused", async ({ pag
   await open(page);
   await page.evaluate(() => {
     const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
-    s.done = Array.from({ length: 10 }, () => ({ score: 60, cuts: 2, none: 50, rules: 80 }));
+    s.done = Array.from({ length: 10 }, () => ({ score: 60, spots: 300, cut: 9, cuts: 2, none: { score: 50, spots: 310 }, rules: { score: 80, spots: 305 } }));
     sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
   });
   await page.reload();
   await page.locator("#copy").click();
   await expect(page.locator("#copy")).toHaveText("Copied");
-  expect(decode(await page.evaluate(() => navigator.clipboard.readText())).trees[0]).toEqual({ score: 60, cuts: 2 });
+  expect(decode(await page.evaluate(() => navigator.clipboard.readText())).trees[0]).toEqual({ score: 60, spots: 300, cut: 9, cuts: 2 });
 });
 
 for (const [width, height] of [[320, 568], [375, 667], [375, 812], [812, 375], [1440, 900]] as const) {
@@ -248,7 +249,7 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [812, 375], [
     // Straight to the end.
     await page.evaluate(() => {
       const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
-      s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, cuts: i, none: 50, rules: 80 }));
+      s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, spots: 300 + i, cut: 25, cuts: i, none: { score: 50, spots: 480 }, rules: { score: 80, spots: 305 } }));
       sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
     });
     await page.reload();
