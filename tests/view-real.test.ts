@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkTreeFile } from "../src/check.ts";
 import { branches } from "../src/view/branches.ts";
-import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, plainCut, start } from "../src/view/game.ts";
+import { grow } from "../src/engine/index.ts";
+import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, open, plainCut, start } from "../src/view/game.ts";
 import { engine } from "../src/view/engine-port.ts";
 import { GOOD_ONES } from "../src/view/seeds.ts";
 import { MOST } from "../src/view/simple-rules.ts";
@@ -51,6 +52,42 @@ describe("the page on the real engine", () => {
       const plain = plainCut(engine, first.tree, MOST)!;
       expect(plain.lit - nextSummer(engine, first).score.lit, String(seed)).toBeGreaterThan(0.05);
     }
+  });
+
+  it("calls a cut helpful only by the rule, on cuts where each part of the rule decides", { timeout: 30_000 }, () => {
+    const first = open(engine, grow(2034726, "open-center", 9)); // tree 2 of /test
+    const cut = (node: number) => {
+      const m = makeCut(engine, first, { node, kind: "thin" });
+      const s = nextSummer(engine, m);
+      return { cut: m.score.cut, you: s.score, none: s.uncutScore, plain: plainCut(engine, first.tree, m.score.cut)!, text: s.story!.text };
+    };
+    const TOO_BIG = "That was over 25%, more than Purdue's guide allows in one winter. ";
+
+    // More lit spots than the plain cut but fewer than with no cuts: it helped, and all three counts are said.
+    const good = cut(67);
+    expect(good.you.spots).toBeGreaterThan(good.plain.spots);
+    expect(good.you.spots).toBeLessThan(good.none.spots);
+    expect(good.text).toContain(`That helped: a bigger share of what is left gets good light than with no cuts. You kept ${good.you.spots} lit spots. A plain cut this size keeps ${good.plain.spots}, and no cuts at all keeps ${good.none.spots}.`);
+    expect(good.text).not.toContain(TOO_BIG);
+
+    // The share rose by 5 points, but the plain cut keeps more lit spots.
+    const traded = cut(41);
+    expect(traded.you.lit - traded.none.lit).toBeGreaterThan(0.04);
+    expect(traded.text).toContain(`but a plain cut this size would keep ${traded.plain.spots - traded.you.spots} more lit spots.`);
+    expect(traded.text).not.toContain("That helped");
+
+    // Over a quarter: the warning comes first, and it is never called a help.
+    for (const node of [15, 16]) {
+      const big = cut(node);
+      expect(big.cut).toBeGreaterThan(0.25);
+      expect(big.text.startsWith(TOO_BIG)).toBe(true);
+      expect(big.text).not.toContain("That helped");
+    }
+  });
+
+  it("holds a cut against no cuts when the simple rules find nothing that small", () => {
+    const first = start(engine, GOOD_ONES[1]);
+    expect(plainCut(engine, first.tree, 1e-6)).toBeNull();
   });
 
   it("the same seed and the same cut give the same summer", () => {

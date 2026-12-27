@@ -78,12 +78,13 @@ export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
 
 /**
  * The plain cut a person's cut is held against: about the same amount of wood, picked by the simple rules, one summer on.
- * null when no live wood was cut.
+ * null when no live wood was cut, or when the cut was too small for the rules to match.
  */
 export function plainCut(engine: ViewEngine, before: Tree, cut: number): Score | null {
   if (cut <= 0) return null;
   const tree = engine.cut(before, simpleRules(engine, before, engine.light(before), cut));
-  return look(engine, engine.grow(tree, 1), removedShare(before, tree)).score;
+  const took = removedShare(before, tree);
+  return took > 0 ? look(engine, engine.grow(tree, 1), took).score : null;
 }
 
 export function nextSummer(engine: ViewEngine, m: Moment): Moment {

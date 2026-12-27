@@ -167,12 +167,14 @@ export function verdict(f: Pick<Facts, "cut" | "lit" | "spots" | "aloneLit" | "a
   const bar = f.plainSpots ?? f.aloneSpots;
   const plain = f.plainSpots === null ? alone : "a plain cut this size";
   const kept = f.spots - bar;
-  // From the second winter on the page shows a tree that was never cut, so say which tree this is held against.
-  const than = f.later ? ` than ${alone}` : "";
   if (change >= CLEAR_SHARE) {
-    if (kept < 0) return `More of what is left gets good light${than}, but ${f.plainSpots === null ? `${alone} it would keep` : `${plain} would keep`} ${spotCount(-kept, "more lit ")}.`;
-    if (f.cut > TOO_MUCH) return `More of what is left gets good light${than}, but it cost a lot of wood.`;
-    return `That helped: more of the tree gets good light${than}, and you kept ${spotCount(f.spots, "lit ")}. ${f.plainSpots === null ? `${capital(alone)} it has` : `${capital(plain)} keeps`} ${bar}.`;
+    // The share on the page can be lower than it was last winter, so always name the tree this is held against.
+    const more = `A bigger share of what is left gets good light than ${alone}`;
+    if (kept < 0) return `${more}, but ${f.plainSpots === null ? `${alone} it would keep` : `${plain} would keep`} ${spotCount(-kept, "more lit ")}.`;
+    if (f.cut > TOO_MUCH) return `${more}, but it cost a lot of wood.`;
+    // A plain cut can keep fewer lit spots than no cut at all. Then say that too.
+    const held = f.plainSpots === null ? `${capital(alone)} it has ${bar}` : `${capital(plain)} keeps ${bar}${f.spots < f.aloneSpots ? `, and no cuts at all keeps ${f.aloneSpots}` : ""}`;
+    return `That helped: ${more[0]!.toLowerCase()}${more.slice(1)}. You kept ${spotCount(f.spots, "lit ")}. ${held}.`;
   }
   const lost = f.aloneSpots - f.spots;
   const spots = lost > 0 ? `and you have ${spotCount(lost, "fewer lit ")}` : lost < 0 ? `but you have ${spotCount(-lost, "more lit ")}` : "and just as many lit spots";

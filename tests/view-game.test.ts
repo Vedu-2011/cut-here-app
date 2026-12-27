@@ -186,7 +186,7 @@ describe("when a cut is called helpful", () => {
   const facts = { cut: 0.1, lit: 0.6, aloneLit: 0.5, spots: 300, aloneSpots: 310, plainSpots: 295, later: false };
 
   test("only when the share rose, the lit spots kept up with a plain cut, and no more than a quarter came off", () => {
-    expect(verdict(facts)).toBe("That helped: more of the tree gets good light, and you kept 300 lit spots. A plain cut this size keeps 295.");
+    expect(verdict(facts)).toBe("That helped: a bigger share of what is left gets good light than with no cuts. You kept 300 lit spots. A plain cut this size keeps 295, and no cuts at all keeps 310.");
     expect(verdict({ ...facts, spots: 295 })).toContain("That helped");
     expect(verdict({ ...facts, cut: 0.25 })).toContain("That helped");
     for (const worse of [{ spots: 294 }, { cut: 0.26 }, { lit: 0.505 }, { lit: 0.5 }, { lit: 0.4 }]) {
@@ -195,7 +195,7 @@ describe("when a cut is called helpful", () => {
   });
 
   test("otherwise it says what was traded, in numbers", () => {
-    expect(verdict({ ...facts, spots: 268 })).toBe("More of what is left gets good light, but a plain cut this size would keep 27 more lit spots.");
+    expect(verdict({ ...facts, spots: 268 })).toBe("A bigger share of what is left gets good light than with no cuts, but a plain cut this size would keep 27 more lit spots.");
     expect(verdict({ ...facts, spots: 294 })).toContain("1 more lit spot.");
     expect(verdict({ ...facts, lit: 0.502 })).toBe("About the same share gets good light as with no cuts, and you have 10 fewer lit spots.");
     expect(verdict({ ...facts, lit: 0.4 })).toBe("That didn't help: a smaller share gets good light than with no cuts, and you have 10 fewer lit spots.");
