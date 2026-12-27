@@ -44,7 +44,7 @@ export interface Score {
   cut: number;
 }
 
-function look(engine: ViewEngine, tree: Tree, cut: number) {
+export function look(engine: ViewEngine, tree: Tree, cut: number) {
   const light = engine.light(tree);
   const fruit = engine.fruit(tree, light);
   const young = tree.nodes.filter((n) => isYoungWood(tree, n));
@@ -52,8 +52,10 @@ function look(engine: ViewEngine, tree: Tree, cut: number) {
   return { light, fruit, score: { lit, fruit: fruit.length, cut } };
 }
 
-export function start(engine: ViewEngine, seed: number): Moment {
-  const tree = engine.makeTree(seed);
+export const start = (engine: ViewEngine, seed: number): Moment => open(engine, engine.makeTree(seed));
+
+/** A tree in winter, before anybody cut it. */
+export function open(engine: ViewEngine, tree: Tree): Moment {
   const seen = look(engine, tree, 0);
   return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, wounds: [], fallen: [], summers: 0, story: null };
 }

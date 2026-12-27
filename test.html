@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#B9C3CC" />
+    <meta name="description" content="Ten practice trees to prune. Cut branches, see next summer, and get a code to send back." />
+    <meta name="robots" content="noindex" />
+    <title>Cut Here: ten trees</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/view/page.css" />
+  </head>
+  <body class="ten" data-air="winter">
+    <canvas id="tree" role="img" aria-label="A fruit tree in winter"></canvas>
+    <div id="marks" aria-hidden="true"></div>
+    <main>
+      <header>
+        <div class="name">
+          <h1>Cut Here</h1>
+          <p id="progress">Tree 1 of 10</p>
+        </div>
+        <button id="undo" type="button" class="quiet" disabled>Undo</button>
+        <button id="about-open" type="button" class="quiet">About</button>
+      </header>
+      <p id="line">Tap a branch to cut it.</p>
+
+      <div id="stage">
+        <ul id="key-summer" class="key" hidden>
+          <li><i style="background: var(--shoot)"></i>New growth</li>
+          <li><i style="background: var(--shade)"></i>Too shady</li>
+          <li><i style="background: var(--fruit)"></i>Fruit</li>
+        </ul>
+        <div id="key-light" class="key" hidden>
+          <span>Dark</span><i class="ramp"><b>fruit needs 30%</b></i><span>Full sun</span><span class="old"><i></i>Old wood</span>
+        </div>
+        <button id="turn-left" type="button" class="round" aria-label="Turn the tree left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11.500 3 15l4 4M3.500 15.200c2 1 5 1.600 8.500 1.600 5.200 0 9.300-2 9.300-4.800S17.200 7.200 12 7.200c-2 0-3.800.3-5.300.8" /></svg>
+        </button>
+        <button id="zoom-out" type="button" class="round wide" hidden>Whole tree</button>
+        <button id="turn-right" type="button" class="round" aria-label="Turn the tree right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 11.500 4 3.500-4 4M20.500 15.200c-2 1-5 1.600-8.500 1.600-5.200 0-9.300-2-9.300-4.800S6.800 7.200 12 7.200c2 0 3.800.3 5.300.8" /></svg>
+        </button>
+      </div>
+
+      <section id="panel" aria-label="Your tree">
+        <p id="say"></p>
+        <table id="score" aria-label="Score">
+          <thead>
+            <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Fruit</th><th scope="col">You cut off</th></tr>
+          </thead>
+          <tbody>
+            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="fruit"></td><td id="cut"></td></tr>
+            <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="fruit-uncut"></td><td>0%</td></tr>
+            <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td id="lit-rules"></td><td id="fruit-rules"></td><td id="cut-rules"></td></tr>
+          </tbody>
+        </table>
+        <div class="stack">
+          <div id="do-tree">
+            <button id="next" type="button" class="main">See next summer</button>
+            <button id="light" type="button" aria-pressed="false">Light view</button>
+            <button id="list-open" type="button">Branch list</button>
+            <button id="rules-open" type="button">Simple rules <small></small></button>
+          </div>
+          <div id="do-branch" inert>
+            <button id="remove" type="button" class="cut"><span>Remove whole branch</span><small></small></button>
+            <button id="shorten" type="button" class="cut dashed"><span>Shorten it</span><small></small></button>
+            <button id="bigger" type="button">Bigger branch</button>
+            <button id="cancel" type="button">Cancel</button>
+          </div>
+        </div>
+        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree.</p>
+      </section>
+
+      <section id="end" aria-labelledby="end-title" hidden>
+        <h2 id="end-title" tabindex="-1">Your result code</h2>
+        <output id="code"></output>
+        <button id="copy" type="button" class="main">Copy the code</button>
+        <p class="ask">Paste this code in your reply, and tell me one thing that confused you.</p>
+        <table id="ten" aria-label="Good light on each tree, next summer">
+          <thead><tr><th scope="col">Good light</th><th scope="col">You</th><th scope="col">No cuts</th><th scope="col">Simple rules</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th scope="row">Average</th><td></td><td></td><td></td></tr></tfoot>
+        </table>
+        <p class="small-print">The code holds your ten scores, how many cuts you made on each tree, and a version number. Nothing else. The app's own pruning plan isn't ready yet, so it isn't in this table.</p>
+        <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
+      </section>
+    </main>
+
+    <dialog id="list" aria-labelledby="list-title">
+      <div class="top"><h2 id="list-title">Branches, biggest first</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <ul></ul>
+    </dialog>
+    <dialog id="rules" aria-labelledby="rules-title">
+      <div class="top"><h2 id="rules-title">The simple rules</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <p>The computer followed this list on the same tree. You can compare your cuts with it.</p>
+      <ol>
+        <li>Take off dead branches.</li>
+        <li>Take off branches that grow almost straight up.</li>
+        <li>Where two branches rub, take off the thinner one.</li>
+        <li>Take off the most shaded branches.</li>
+        <li>Leave the main limbs for last, and never cut more than 25% of the tree.</li>
+      </ol>
+      <p>The app's own pruning plan isn't ready yet. For now you can compare with no cuts and with these rules.</p>
+    </dialog>
+    <dialog id="about" aria-labelledby="about-title">
+      <div class="top"><h2 id="about-title">About these ten trees</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <p>Everybody gets the same ten practice trees. Each one grows for one summer after your cuts. At the end you get a code to send back.</p>
+      <p>Drag to turn the tree. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets.</p>
+      <p>Good light means at least 30% of full sun. That comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>. The score counts wood that is 1 to 3 years old, where most of the leaves and fruit grow.</p>
+      <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree.</p>
+      <p>This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
+      <p>Everything runs on your device, and nothing is sent. Your progress stays in this tab, so a reload won't lose it. Close the tab and it's gone.</p>
+    </dialog>
+    <p id="live" role="status" class="hidden"></p>
+    <script type="module" src="/src/test.ts"></script>
+  </body>
+</html>

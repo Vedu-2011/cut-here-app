@@ -151,6 +151,36 @@ h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
 #about p { max-width: 60ch; padding: 4px 0 8px; }
 #about a { font-weight: 600; text-underline-offset: 3px; }
 
+/* /test: ten trees, then the code. */
+body.ten h1 { font-size: 14px; }
+#progress { font: 700 18px/1.15 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+#rules-open small { display: block; font-size: 12px; font-weight: 500; }
+#rules-open small:empty { display: none; }
+#rules p { max-width: 60ch; padding: 4px 0 8px; }
+#rules ol { padding: 0 0 8px 22px; display: grid; gap: 6px; }
+.small-print { font-size: 12px; line-height: 16px; color: var(--soft); text-wrap: pretty; }
+#end {
+  pointer-events: auto; overflow: auto; overscroll-behavior: contain; background: var(--paper);
+  border-radius: 16px 16px 0 0; box-shadow: var(--sheet); display: grid; grid-auto-rows: max-content; gap: 10px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+}
+#end h2:focus { outline: 0; }
+#code {
+  display: block; padding: 12px; border-radius: 8px; background: var(--ink); color: var(--paper); text-align: center;
+  font: 700 21px/1.4 "Familjen Grotesk", sans-serif; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+  user-select: all; -webkit-user-select: all;
+}
+#end .main { min-height: 54px; }
+#end .ask { font-weight: 600; font-size: 16px; }
+#ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+#ten th, #ten td { padding: 4px 0; text-align: left; font-weight: 500; }
+#ten thead th, #ten tbody th { font-size: 13px; color: var(--soft); }
+#ten thead th { vertical-align: bottom; line-height: 16px; }
+#ten td:nth-child(2) { font-weight: 700; }
+#ten tfoot th, #ten tfoot td { font: 700 18px/1.6 "Familjen Grotesk", sans-serif; padding-top: 8px; }
+body.over main { grid-template-rows: auto auto minmax(120px, 1fr) minmax(0, auto); }
+body.over #panel, body.over .round, body.over .key, body.over #undo { display: none; }
+
 @media (max-height: 640px) {
   #panel { gap: 6px; padding-top: 10px; }
   #say { min-height: 42px; font-size: 14px; }
@@ -180,6 +210,10 @@ h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
   #say { font-size: 17px; line-height: 24px; min-height: 96px; }
   #score .yours td { font-size: 32px; line-height: 38px; }
   .tag { font-size: 15px; }
+  body.ten h1 { font-size: 18px; }
+  #progress { font-size: 26px; }
+  #end { grid-area: 4 / 1; max-height: calc(100dvh - 190px); border-radius: 16px; padding: 22px; box-shadow: 0 18px 50px rgb(60 30 50 / 0.2); }
+  body.over main { grid-template-rows: auto auto 1fr minmax(0, auto); }
   dialog[open] { margin: auto auto 28px 36px; width: 412px; border-radius: 16px; max-height: 62dvh; padding: 0 22px 22px; }
   dialog::backdrop { background: transparent; }
 }
