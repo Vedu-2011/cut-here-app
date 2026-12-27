@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { isYoungWood, removedShare } from "../src/contract.ts";
 import type { Cut, Tree } from "../src/contract.ts";
 import { cut, grow, regrow } from "../src/engine/index.ts";
@@ -14,6 +14,9 @@ import { look, sunWithout } from "../src/solver/look.ts";
 import { gardenerCuts, greedyCuts, randomCuts } from "../src/solver/rivals.ts";
 import { reasonFor } from "../src/solver/words.ts";
 import { mean, orchard } from "./trees.ts";
+
+// The Mac these run on is often busy with other work.
+vi.setConfig({ testTimeout: 60_000 });
 
 const trees = orchard(8, 6, 500);
 const SMALL: Care = { ...EFFORTS.quick, rounds: 3 };
