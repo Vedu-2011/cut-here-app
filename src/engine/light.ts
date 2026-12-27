@@ -1,6 +1,6 @@
 import { isYoungWood } from "../contract.ts";
 import type { Tree, Vec3 } from "../contract.ts";
-import { along, cos, cross, dot, exp, minus, PI, sin, size, unit } from "./math.ts";
+import { along, cos, cross, exp, minus, PI, sin, size, unit } from "./math.ts";
 import { hitsWall } from "./shade.ts";
 
 /**
@@ -89,6 +89,17 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
   const foot: Vec3[] = wood.map((n) => at.get(n.parent!)!);
   const run: Vec3[] = wood.map((n, i) => minus(n.position, foot[i]!));
   const radius = Float64Array.from(wood, (n) => n.radius);
+  // The same numbers side by side, and a box around each bar: six numbers, low then high. Only for speed.
+  const footAt = Float64Array.from(foot.flat());
+  const runAt = Float64Array.from(run.flat());
+  const box = new Float64Array(bars * 6);
+  for (let j = 0; j < bars; j++) {
+    for (let k = 0; k < 3; k++) {
+      const a = footAt[j * 3 + k]!, b = a + runAt[j * 3 + k]!, r = radius[j]! + BARK;
+      box[j * 6 + k] = Math.min(a, b) - r;
+      box[j * 6 + 3 + k] = Math.max(a, b) + r;
+    }
+  }
 
   // Balls of leaves, and whose they are.
   const balls: Vec3[] = [];
@@ -122,7 +133,9 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
   function outOfWood(p: Vec3, me: number): Vec3 {
     let limb = -1;
     let off: Vec3 = [0, 0, 0];
-    for (let j = 0; j < bars; j++) {
+    const [px, py, pz] = p;
+    for (let j = 0, b = 0; j < bars; j++, b += 6) {
+      if (px < box[b]! || px > box[b + 3]! || pz < box[b + 2]! || pz > box[b + 5]! || py < box[b + 1]! || py > box[b + 4]!) continue;
       const r = radius[j]!;
       if (j === me || (limb >= 0 && r <= radius[limb]!)) continue;
       const a = foot[j]!, d = run[j]!;
@@ -149,19 +162,28 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
   const bar = new Float64Array(bars * 6);
   const barLong = new Float64Array(bars); // squared, on the picture
   const barEdges = new Float64Array(bars * 4);
+  const ballAt = Float64Array.from(balls.flat());
+  const spotFlat = Float64Array.from(spotAt.flat());
+  const ownerOf = Int32Array.from(owner);
+  const fades = Float64Array.from(thick);
   const ball = new Float64Array(balls.length * 3);
   const ballEdges = new Float64Array(balls.length * 4);
   const sum = new Float64Array(spots.length);
+  const walled = tree.walls.length > 0;
   const r2 = leaf.leafReach * leaf.leafReach;
 
   for (const way of skyWays(rays)) {
     const side = unit(cross(way, way[1] < 0.9 ? [0, 1, 0] : [1, 0, 0]));
     const up = cross(way, side);
+    const [wx, wy, wz] = way, [sx, sy, sz] = side, [ux, uy, uz] = up;
     for (let j = 0; j < bars; j++) {
-      const a = foot[j]!, d = run[j]!, r = radius[j]!;
-      const x = dot(a, side), y = dot(a, up), dx = dot(d, side), dy = dot(d, up);
-      bar[j * 6] = x; bar[j * 6 + 1] = y; bar[j * 6 + 2] = dot(a, way);
-      bar[j * 6 + 3] = dx; bar[j * 6 + 4] = dy; bar[j * 6 + 5] = dot(d, way);
+      const r = radius[j]!;
+      const ax = footAt[j * 3]!, ay = footAt[j * 3 + 1]!, az = footAt[j * 3 + 2]!;
+      const ex = runAt[j * 3]!, ey = runAt[j * 3 + 1]!, ez = runAt[j * 3 + 2]!;
+      const x = ax * sx + ay * sy + az * sz, y = ax * ux + ay * uy + az * uz;
+      const dx = ex * sx + ey * sy + ez * sz, dy = ex * ux + ey * uy + ez * uz;
+      bar[j * 6] = x; bar[j * 6 + 1] = y; bar[j * 6 + 2] = ax * wx + ay * wy + az * wz;
+      bar[j * 6 + 3] = dx; bar[j * 6 + 4] = dy; bar[j * 6 + 5] = ex * wx + ey * wy + ez * wz;
       barLong[j] = dx * dx + dy * dy;
       barEdges[j * 4] = (Math.min(x, x + dx) - r + reach) / SQUARE;
       barEdges[j * 4 + 1] = (Math.max(x, x + dx) + r + reach) / SQUARE;
@@ -170,8 +192,9 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
     }
     woodOver.fill(barEdges);
     for (let j = 0; j < balls.length; j++) {
-      const x = dot(balls[j]!, side), y = dot(balls[j]!, up);
-      ball[j * 3] = x; ball[j * 3 + 1] = y; ball[j * 3 + 2] = dot(balls[j]!, way);
+      const ax = ballAt[j * 3]!, ay = ballAt[j * 3 + 1]!, az = ballAt[j * 3 + 2]!;
+      const x = ax * sx + ay * sy + az * sz, y = ax * ux + ay * uy + az * uz;
+      ball[j * 3] = x; ball[j * 3 + 1] = y; ball[j * 3 + 2] = ax * wx + ay * wy + az * wz;
       ballEdges[j * 4] = (x - leaf.leafReach + reach) / SQUARE;
       ballEdges[j * 4 + 1] = (x + leaf.leafReach + reach) / SQUARE;
       ballEdges[j * 4 + 2] = (y - leaf.leafReach + reach) / SQUARE;
@@ -179,22 +202,22 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
     }
     leavesOver.fill(ballEdges);
 
+    const { start, items } = leavesOver;
     for (let s = 0; s < spots.length; s++) {
-      const p = spotAt[s]!, me = spots[s]!;
-      const x = dot(p, side), y = dot(p, up), z = dot(p, way);
-      const sx = (x + reach) / SQUARE, sy = (y + reach) / SQUARE;
-      if (tree.walls.some((w) => hitsWall(p, way, w)) || behindWood(x, y, z, me, woodOver.square(sx, sy))) continue;
+      const me = spots[s]!;
+      const ax = spotFlat[s * 3]!, ay = spotFlat[s * 3 + 1]!, az = spotFlat[s * 3 + 2]!;
+      const x = ax * sx + ay * sy + az * sz, y = ax * ux + ay * uy + az * uz, z = ax * wx + ay * wy + az * wz;
+      const square = woodOver.square((x + reach) / SQUARE, (y + reach) / SQUARE); // both pictures have the same squares
+      if ((walled && tree.walls.some((w) => hitsWall(spotAt[s]!, way, w))) || behindWood(x, y, z, me, square)) continue;
       let fade = 0;
-      const { start, items } = leavesOver;
-      const square = leavesOver.square(sx, sy);
       for (let k = start[square]!; k < start[square + 1]!; k++) {
         const j = items[k]!;
-        if (owner[j] === me) continue;
+        if (ownerOf[j] === me) continue;
         const dx = ball[j * 3]! - x, dy = ball[j * 3 + 1]! - y;
         const h2 = r2 - dx * dx - dy * dy;
         if (h2 <= 0) continue;
         const h = Math.sqrt(h2), mid = ball[j * 3 + 2]! - z;
-        if (mid + h > 0) fade += thick[j]! * (mid + h - Math.max(0, mid - h));
+        if (mid + h > 0) fade += fades[j]! * (mid + h - Math.max(0, mid - h));
       }
       sum[s]! += fade > 0 ? exp(-fade) : 1;
     }
