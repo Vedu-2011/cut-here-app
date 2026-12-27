@@ -1,9 +1,9 @@
 /**
  * Writes the cuts of the solver and its rivals, one file per tree, ready for the harness.
  *
- *   node cli/solve.ts tune|practice|split OUTDIR METHOD...
+ *   node cli/solve.ts tune|practice|dense|split OUTDIR METHOD...
  *
- * tune and practice are the lists in docs/solver/trees.json. split is the 80 practice trees of bench/split.json; the test trees in
+ * tune and practice are the lists in docs/solver/trees.json, dense is the crowded third of practice. split is the 80 practice trees of bench/split.json; the test trees in
  * that file are never touched. OUTDIR/METHOD/<shape>-<seed>.json holds the cuts, OUTDIR/METHOD.jsonl what each took.
  * Stop it any time and run it again: it goes on. JOBS sets how many trees at once, 3 if not set.
  */
@@ -36,10 +36,16 @@ const METHODS: Record<string, (tree: Tree) => Cut[]> = {
 };
 
 const [name, out, ...methods] = process.argv.slice(2);
-if (!name || !out || !methods.length || methods.some((m) => !METHODS[m])) throw new Error(`node cli/solve.ts tune|practice|split OUTDIR ${Object.keys(METHODS).join("|")}`);
+if (!name || !out || !methods.length || methods.some((m) => !METHODS[m])) throw new Error(`node cli/solve.ts tune|practice|dense|split OUTDIR ${Object.keys(METHODS).join("|")}`);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Record<string, PracticeTree[]>;
-if (!["tune", "practice", "split"].includes(name)) throw new Error("the first word is tune, practice or split");
-const trees = name === "split" ? read("../bench/split.json").practice! : read("../docs/solver/trees.json")[name]!;
+const lists: Record<string, () => PracticeTree[]> = {
+  tune: () => read("../docs/solver/trees.json").tune!,
+  practice: () => read("../docs/solver/trees.json").practice!,
+  dense: () => read("../docs/solver/trees.json").practice!.filter((t) => t.group === "dense"),
+  split: () => read("../bench/split.json").practice!,
+};
+if (!lists[name]) throw new Error("the first word is tune, practice, dense or split");
+const trees = lists[name]!();
 const jobs = methods.flatMap((m) => trees.map((t) => ({ m, t, file: `${out}/${m}/${t.shape}-${t.seed}.json` })));
 for (const m of methods) mkdirSync(`${out}/${m}`, { recursive: true });
 

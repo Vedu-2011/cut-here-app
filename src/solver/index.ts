@@ -26,7 +26,7 @@ export const BUDGET: Budget = { least: 0.23, most: 0.25, cuts: 12 };
 
 export const EFFORTS = {
   /** For a laptop, and what the reports use. */
-  full: { summers: 2, rays: 16, stages: 12, wide: 2, ways: 4, rounds: 30, drop: 0.4, blur: 0.1, floor: 0.01, shown: 3 },
+  full: { summers: 2, rays: 16, stages: 12, wide: 2, ways: 4, rounds: 90, drop: 0.6, blur: 0.1, floor: 0.01, shown: 3 },
   /** For a phone. */
   quick: { summers: 2, rays: 16, stages: 4, wide: 1, ways: 1, rounds: 10, drop: 0.4, blur: 0.1, floor: 0.01, shown: 1 },
 } satisfies Record<string, Care>;

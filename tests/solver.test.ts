@@ -145,6 +145,6 @@ test("the solver uses no clock, no Math.random and nothing from the harness", ()
   for (const file of readdirSync(folder)) {
     const text = readFileSync(new URL(file, folder), "utf8");
     expect(text, file).not.toMatch(/Math\.random|Date\.|from "[^"]*bench|Math\.(sin|cos|exp|pow|hypot|log)\b/);
-    if (file !== "worker.ts") expect(text, file).not.toContain("performance.now");
+    if (file !== "run.ts") expect(text, file).not.toContain("performance.now");
   }
 });
