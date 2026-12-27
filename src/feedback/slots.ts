@@ -16,12 +16,13 @@ const TRIES = 10;
 
 /**
  * Saves one answer as the next number of its day: 2026-12-27/0001, 0002 and so on. A number past the cap doesn't exist,
- * so the cap holds even when many answers arrive at once. false when the day is full, or too busy.
+ * so the cap holds even when many answers arrive at once. "busy" when too many others took the next numbers just now.
  */
-export async function save(slots: Slots, day: string, what: Saved): Promise<boolean> {
+export async function save(slots: Slots, day: string, what: Saved): Promise<"saved" | "full" | "busy"> {
   const taken = (await slots.names(`${day}/`)).length;
+  if (taken >= DAY_MOST) return "full";
   for (let n = taken + 1; n <= Math.min(DAY_MOST, taken + TRIES); n++) {
-    if (await slots.put(`${day}/${String(n).padStart(4, "0")}`, JSON.stringify(what))) return true;
+    if (await slots.put(`${day}/${String(n).padStart(4, "0")}`, JSON.stringify(what))) return "saved";
   }
-  return false;
+  return "busy";
 }

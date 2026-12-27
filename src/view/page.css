@@ -181,7 +181,7 @@ h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
 #ask-rule { padding-top: 8px; }
 #ask label { display: block; font-size: 14px; font-weight: 600; padding-bottom: 4px; }
 #ask textarea { display: block; width: 100%; resize: none; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--sand); color: inherit; font: 400 16px/1.35 "Figtree", sans-serif; }
-#ask .small-print a, #reply a { font-weight: 600; text-underline-offset: 2px; }
+.small-print a { font-weight: 600; text-underline-offset: 2px; }
 #reply { display: grid; gap: 4px; }
 #reply p:first-child { display: flex; align-items: center; gap: 12px; }
 #reply-code { font: 700 22px/1.2 "Familjen Grotesk", sans-serif; letter-spacing: 0.04em; user-select: all; -webkit-user-select: all; }
@@ -193,6 +193,10 @@ body.ten h1 { font-size: 14px; }
 #rules-open small:empty { display: none; }
 #rules p { max-width: 60ch; padding: 4px 0 8px; }
 #rules ol { padding: 0 0 8px 22px; display: grid; gap: 6px; }
+.foot { margin: -4px 0; }
+.small-print a { position: relative; }
+/* A finger needs more room than the word takes. */
+.small-print a::after { content: ""; position: absolute; inset: -4px -12px; }
 .small-print { font-size: 12px; line-height: 16px; color: var(--soft); text-wrap: pretty; }
 #end {
   pointer-events: auto; overflow: auto; overscroll-behavior: contain; background: var(--paper);
