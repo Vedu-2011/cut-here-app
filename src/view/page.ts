@@ -8,7 +8,7 @@ import { onScreen, pick } from "./lens.ts";
 import type { Lens } from "./lens.ts";
 import type { TreeScene } from "./scene.ts";
 import { nextSeed, seedFrom } from "./seeds.ts";
-import { amount, capital, percent, sunShare } from "./story.ts";
+import { TOO_MUCH, amount, capital, percent, sunShare } from "./story.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id);
@@ -25,7 +25,7 @@ interface Picked {
 /** A thing on the tree with a tag beside it. */
 interface Pin { at: Vec3; element: HTMLElement; tag: HTMLElement; along: Vec3 | null; width: number }
 
-const WELCOME = "Let light into more of the tree, and keep as much fruit as you can.";
+const WELCOME = "Let light into more of the tree, and keep as many lit spots as you can.";
 const NO_PICTURE = "Your browser can't draw the tree (WebGL is off). You can still pick a branch from the branch list.";
 const LIGHT_NOW = "Warm colors get more sun. This is the light with the leaves out right now. The score waits for next summer.";
 
@@ -53,7 +53,6 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   let shown = now.score;
 
   const marks = $("marks");
-  if (!round) $("practice").hidden = !engine.standIn;
 
   // ---- What the page says ----
 
@@ -65,26 +64,26 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   function writeScore(from: Moment["score"], k: number) {
     const to = now.score;
     $("lit").textContent = percent(from.lit + (to.lit - from.lit) * k);
-    $("fruit").textContent = String(Math.round(from.fruit + (to.fruit - from.fruit) * k));
+    $("spots").textContent = String(Math.round(from.spots + (to.spots - from.spots) * k));
     $("cut").textContent = to.cut > 0 && to.cut < 0.01 ? "<1%" : percent(to.cut);
-    $("cut").classList.toggle("much", to.cut > 0.25);
+    $("cut").classList.toggle("much", to.cut > TOO_MUCH);
     if (k === 1) shown = to;
   }
 
   function winterWords(m: Moment): string {
     if (round) {
       const limit = percent(round.limit);
-      const goal = `Cut what you think should go, up to ${limit} of the tree. Your score is how much of it gets good light next summer.`;
+      const goal = `Cut what you think should go, up to ${limit} of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.`;
       if (m.wounds.length === 0) return scene ? goal : `${NO_PICTURE} ${goal}`;
       if (m.score.cut <= round.limit) return `You cut off ${amount(m.score.cut)} of the tree. You can go up to ${limit}. When you're done, see next summer.`;
-      return `You cut off ${percent(m.score.cut) === limit ? "a bit more than " : ""}${amount(m.score.cut)} of the tree. The limit is ${limit}, so undo a cut.`;
+      return `You cut off ${percent(m.score.cut) === limit ? "a bit more than " : ""}${amount(m.score.cut)} of the tree. The limit is ${limit}, from Purdue's guide, so undo a cut.`;
     }
     if (m.score.cut <= 0) {
       if (m.tree.pastCuts.some((c) => c.year === m.tree.year)) return "You took off dead wood. Cut more, or see next summer.";
       if (m.summers) return "It's winter again. Cut more, or see what another summer does.";
       return scene ? WELCOME : NO_PICTURE;
     }
-    if (m.score.cut > 0.25) return `You cut off ${amount(m.score.cut)} of the tree. ${percent(m.score.cut) === "25%" ? "A bit more" : "More"} than 25% is a lot for one winter. Undo a cut, or see next summer.`;
+    if (m.score.cut > TOO_MUCH) return `You cut off ${percent(m.score.cut) === "25%" ? "a bit more than " : ""}${amount(m.score.cut)} of the tree. Purdue's guide says to stop at 25% in one winter. Undo a cut, or see next summer.`;
     return `You cut off ${amount(m.score.cut)} of the tree. Cut more, or see next summer.`;
   }
 
@@ -169,7 +168,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     button("undo").disabled = past.length === 0 || (summer && round !== null);
     button("list-open").disabled = summer;
     $("lit-uncut").textContent = percent(now.uncutScore.lit);
-    $("fruit-uncut").textContent = String(now.uncutScore.fruit);
+    $("spots-uncut").textContent = String(now.uncutScore.spots);
     writeScore(shown, grow && scene?.growing ? 0 : 1);
     if (now.story) {
       say(now.story.text);
@@ -177,7 +176,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
       pinsWait = grow;
     } else say(winterWords(now));
     $("tree").setAttribute("aria-label", summer
-      ? `The tree next summer: ${now.score.fruit} fruit, and good light on ${percent(now.score.lit)} of its fruit wood`
+      ? `The tree next summer: ${now.score.spots} lit spots, which is ${percent(now.score.lit)} of its young wood, and ${now.score.fruit} fruit`
       : `A fruit tree in winter with ${branches(now.tree).length} branches. Use the branch list to pick one.`);
     showButtons();
     scene?.setSize([now.tree, now.winterStart, now.uncut]);

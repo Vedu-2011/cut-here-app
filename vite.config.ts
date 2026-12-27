@@ -6,7 +6,7 @@ const port = Number(process.env.PORT ?? 3410);
 export default defineConfig({
   server: { port, strictPort: true },
   preview: { port, strictPort: true },
-  // Two pages: / and /test.
-  build: { rolldownOptions: { input: ["index.html", "test.html"] } },
+  // Three pages: /, /test and /method.
+  build: { rolldownOptions: { input: ["index.html", "test.html", "method.html"] } },
   test: { include: ["tests/**/*.test.ts"] },
 });

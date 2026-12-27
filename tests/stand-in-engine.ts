@@ -1,10 +1,10 @@
-import type { Cut, GrowParams, Tree, TreeNode, Vec3 } from "../../contract.ts";
-import { isYoungWood, removedShare, woodAge } from "../../contract.ts";
-import { cut as makeCuts } from "../../engine/index.ts";
-import type { ViewEngine } from "../engine-port.ts";
+import type { Cut, GrowParams, Tree, TreeNode, Vec3 } from "../src/contract.ts";
+import { isYoungWood, removedShare, woodAge } from "../src/contract.ts";
+import { cut as makeCuts } from "../src/engine/index.ts";
+import type { ViewEngine } from "../src/view/engine-port.ts";
 
 /**
- * NOT THE REAL ENGINE. A quick stand-in so the page can be built while ckn1 writes the real one.
+ * NOT THE REAL ENGINE, AND ONLY FOR TESTS. A small quick tree for checking the page's own logic.
  * It looks like a fruit tree and it answers cuts in the right direction. Its numbers mean nothing, so never score it.
  */
 
@@ -162,7 +162,6 @@ function season(before: Tree): Tree {
 }
 
 export const standIn: ViewEngine = {
-  standIn: true,
   makeTree(seed) {
     let tree: Tree = {
       engine: "stand-in", seed, shape: "one-trunk", year: 0, params: PARAMS, walls: [], rootEnergy: 0, nextId: 1, pastCuts: [],

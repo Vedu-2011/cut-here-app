@@ -47,12 +47,12 @@
         <p id="say"></p>
         <table id="score" aria-label="Score">
           <thead>
-            <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Fruit</th><th scope="col">You cut off</th></tr>
+            <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Lit spots</th><th scope="col">Cut off</th></tr>
           </thead>
           <tbody>
-            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="fruit"></td><td id="cut"></td></tr>
-            <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="fruit-uncut"></td><td>0%</td></tr>
-            <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td id="lit-rules"></td><td id="fruit-rules"></td><td id="cut-rules"></td></tr>
+            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
+            <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
+            <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td id="lit-rules"></td><td id="spots-rules"></td><td id="cut-rules"></td></tr>
           </tbody>
         </table>
         <div class="stack">
@@ -77,12 +77,16 @@
         <output id="code"></output>
         <button id="copy" type="button" class="main">Copy the code</button>
         <p class="ask">Paste this code in your reply, and tell me one thing that confused you.</p>
-        <table id="ten" aria-label="Good light on each tree, next summer">
-          <thead><tr><th scope="col">Good light</th><th scope="col">You</th><th scope="col">No cuts</th><th scope="col">Simple rules</th></tr></thead>
+        <table id="ten" aria-label="Good light and lit spots on each tree, next summer">
+          <colgroup><col class="n" /></colgroup>
+          <thead>
+            <tr><th scope="col">Tree</th><th scope="colgroup" colspan="2">You</th><th scope="colgroup" colspan="2">No cuts</th><th scope="colgroup" colspan="2">Simple rules</th><th scope="col">You cut</th></tr>
+          </thead>
           <tbody></tbody>
-          <tfoot><tr><th scope="row">Average</th><td></td><td></td><td></td></tr></tfoot>
+          <tfoot><tr><th scope="row" aria-label="Average">All</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tfoot>
         </table>
-        <p class="small-print">The code holds your ten scores, how many cuts you made on each tree, and a version number. Nothing else. The app's own pruning plan isn't ready yet, so it isn't in this table.</p>
+        <p class="small-print">Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The bottom row is the average.</p>
+        <p class="small-print">The code holds your two numbers for each tree, how much you cut off, how many cuts you made, and a version number. Nothing else. The app's own pruning plan isn't ready yet, so it isn't in this table.</p>
         <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
       </section>
     </main>
@@ -96,8 +100,9 @@
       <p>The computer followed this list on the same tree. You can compare your cuts with it.</p>
       <ol>
         <li>Take off dead branches.</li>
-        <li>Take off branches that grow almost straight up.</li>
         <li>Where two branches rub, take off the thinner one.</li>
+        <li>Take off branches that grow back into the middle of the tree.</li>
+        <li>Take off branches that grow almost straight up.</li>
         <li>Then take off the branches with the least light, until about a quarter of the tree is gone.</li>
         <li>Leave main limbs and tiny twigs for last, and never cut more than 25%.</li>
       </ol>
@@ -107,9 +112,11 @@
       <div class="top"><h2 id="about-title">About these ten trees</h2><button type="button" class="quiet" data-close>Close</button></div>
       <p>Everybody gets the same ten practice trees. Each one grows for one summer after your cuts. At the end you get a code to send back.</p>
       <p>Drag to turn the tree. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets.</p>
-      <p>Good light means at least 30% of full sun. That comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>. The score counts wood that is 1 to 3 years old, where most of the leaves and fruit grow.</p>
+      <p><b>Good light</b> is the share of the young wood that gets at least 30% of full sun. That mark comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there.</p>
+      <p><b>Lit spots</b> counts the pieces of young wood that get that light. Each piece is about 5 cm long.</p>
+      <p>Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. So a cut only helped if you also kept your lit spots. To check that, the computer makes a <b>plain cut</b> on the same tree: the same amount of wood, picked with a simple list.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree.</p>
-      <p>This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
+      <p>This is a teaching model of one kind of tree. It is not advice for a real tree. <a href="/method" target="_blank">What this score can't show</a></p>
       <p>Everything runs on your device, and nothing is sent. <span id="saved">Your progress stays in this tab, so a reload won't lose it. Close the tab and it's gone.</span></p>
     </dialog>
     <p id="live" role="status" class="hidden"></p>

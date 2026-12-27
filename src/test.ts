@@ -37,14 +37,18 @@ function showEnd() {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
-    name.textContent = `Tree ${i + 1}`;
-    row.append(name, ...[d.score, d.none, d.rules].map((n) => Object.assign(document.createElement("td"), { textContent: `${n}%` })));
+    name.textContent = String(i + 1);
+    name.setAttribute("aria-label", `Tree ${i + 1}`);
+    const cells = [...[d, d.none, d.rules].flatMap((x) => [`${x.score}%`, String(x.spots)]), `${d.cut}%`];
+    row.append(name, ...cells.map((textContent) => Object.assign(document.createElement("td"), { textContent })));
     return row;
   }));
-  document.querySelectorAll("#ten tfoot td").forEach((cell, i) => {
-    const key = (["score", "none", "rules"] as const)[i]!;
-    cell.textContent = percent(done.reduce((sum, d) => sum + d[key], 0) / done.length / 100);
-  });
+  const mean = (of: (d: (typeof done)[number]) => number) => Math.round(done.reduce((sum, d) => sum + of(d), 0) / done.length);
+  const means = [
+    `${mean((d) => d.score)}%`, mean((d) => d.spots), `${mean((d) => d.none.score)}%`, mean((d) => d.none.spots),
+    `${mean((d) => d.rules.score)}%`, mean((d) => d.rules.spots), `${mean((d) => d.cut)}%`,
+  ];
+  document.querySelectorAll("#ten tfoot td").forEach((cell, i) => { cell.textContent = String(means[i]); });
   $("end-title").focus({ preventScroll: true });
 }
 
@@ -78,7 +82,7 @@ openPage(openScene(), {
     if (summer) {
       rules = game.rules();
       $("lit-rules").textContent = percent(rules.lit);
-      $("fruit-rules").textContent = String(rules.fruit);
+      $("spots-rules").textContent = String(rules.spots);
       $("cut-rules").textContent = percent(rules.cut);
     }
     game.keep(now);

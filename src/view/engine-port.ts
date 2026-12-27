@@ -3,8 +3,6 @@ import { real } from "./real-engine.ts";
 
 /** Everything the page needs from an engine. The page talks to trees only through this. */
 export interface ViewEngine {
-  /** true = the made-up engine in ./mock. The page then shows a "practice model" label. */
-  standIn: boolean;
   makeTree(seed: number): Tree;
   cut(tree: Tree, cuts: readonly Cut[]): Tree;
   grow(tree: Tree, seasons: number): Tree;

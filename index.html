@@ -17,7 +17,6 @@
       <header>
         <div class="name">
           <h1>Cut Here</h1>
-          <p id="practice" hidden>practice model</p>
         </div>
         <button id="undo" type="button" class="quiet" disabled>Undo</button>
         <button id="new-tree" type="button" class="quiet">New tree</button>
@@ -44,14 +43,14 @@
       </div>
 
       <section id="panel" aria-label="Your tree">
-        <p id="say">Let light into more of the tree, and keep as much fruit as you can.</p>
+        <p id="say">Let light into more of the tree, and keep as many lit spots as you can.</p>
         <table id="score" aria-label="Score">
           <thead>
-            <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Fruit</th><th scope="col">You cut off</th></tr>
+            <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Lit spots</th><th scope="col">Cut off</th></tr>
           </thead>
           <tbody>
-            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="fruit"></td><td id="cut"></td></tr>
-            <tr class="uncut"><th scope="row">Never cut</th><td id="lit-uncut"></td><td id="fruit-uncut"></td><td>0%</td></tr>
+            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
+            <tr class="uncut"><th scope="row">Never cut</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
           </tbody>
         </table>
         <div class="stack">
@@ -79,8 +78,11 @@
       <div class="top"><h2 id="about-title">About this tree</h2><button type="button" class="quiet" data-close>Close</button></div>
       <p>This is a practice tree grown by a computer. A real tree will not do exactly the same.</p>
       <p>Drag to turn it. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets.</p>
-      <p>Fruit here needs 30% of full sun. That comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>.</p>
+      <p><b>Good light</b> is the share of the young wood that gets at least 30% of full sun. That mark comes from <a href="https://pubs.ext.vt.edu/422/422-021/422-021.html" rel="noreferrer" target="_blank">Virginia Tech's guide to pruning apple trees</a>. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there.</p>
+      <p><b>Lit spots</b> counts the pieces of young wood that get that light. Each piece is about 5 cm long.</p>
+      <p>Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. So a cut only helped if you also kept your lit spots. To check that, the computer makes a <b>plain cut</b> on the same tree: the same amount of wood, picked with a simple list.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season.</p>
+      <p><a href="/method">What this score can't show</a></p>
       <p>Everything runs on your device. Nothing you do here is saved or sent.</p>
     </dialog>
     <p id="live" role="status" class="hidden"></p>

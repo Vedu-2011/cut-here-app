@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { chain, firstPiece, mapOf, shortenPoint, withAllBeyond } from "../src/view/branches.ts";
 import { BACK, fit, onScreen, pick, sizeOf } from "../src/view/lens.ts";
-import { standIn } from "../src/view/mock/stand-in-engine.ts";
+import { standIn } from "./stand-in-engine.ts";
 
 const tree = standIn.makeTree(6);
 const size = sizeOf([tree]);

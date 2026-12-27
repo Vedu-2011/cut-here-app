@@ -21,7 +21,8 @@ interface Facts {
   tree: Tree;
   light: Map<number, number>;
   lit: number;
-  fruit: number;
+  /** How many spots get good light. */
+  spots: number;
   /** Share cut off this winter. */
   cut: number;
   /** The tree before this winter's cuts. */
@@ -30,7 +31,9 @@ interface Facts {
   alone: Tree;
   aloneLight: Map<number, number>;
   aloneLit: number;
-  aloneFruit: number;
+  aloneSpots: number;
+  /** Lit spots after a plain cut of about the same size, by the simple rules. null when no live wood was cut. */
+  plainSpots: number | null;
   /** true from the second winter on. Then "with no cuts" has to say which winter. */
   later: boolean;
 }
@@ -109,27 +112,72 @@ function oneCut(f: Facts, c: PastCut): string {
   const around = lightAround(f, at.position);
   const change = around ? around.now - around.alone : 0;
   // Beside the tree left alone, not beside last summer: wood can get darker with a cut and darker still without one.
-  const numbers = around ? `gets ${sunShare(around.now)} of full sun, instead of ${sunShare(around.alone)} with no cuts` : "";
-  const same = around ? " The light around it is about the same as with no cuts." : "";
+  const numbers = around ? `the wood around it gets ${sunShare(around.now)} of full sun, not ${sunShare(around.alone)}` : "";
+  const spots = turnedWords(f);
   if (c.kind === "head") {
     const what = firstPiece(f.tree, c.at) === null ? "the trunk" : "this branch";
     const grew = shootsBelow(f.tree, c.at).length;
-    const start = grew > 0 ? `You shortened ${what}, so ${shoots(grew)} grew just below the cut` : `You shortened ${what}, and nothing new grew below the cut`;
-    if (change <= -CLEAR) return grew > 0 ? `${start} and shaded the wood around ${grew === 1 ? "it" : "them"}. That wood ${numbers}.` : `${start}. The wood around it ${numbers}.`;
-    if (change >= CLEAR) return `${start}. Even so, the wood around it ${numbers}.`;
-    return `${start}.${same}`;
+    const start = grew > 0 ? `You shortened ${what}, so ${shoots(grew)} grew below the cut.` : `You shortened ${what}, and nothing new grew below the cut.`;
+    if (change <= -CLEAR) return `${start} It got darker there: ${numbers}.`;
+    if (change >= CLEAR) return `${start} Even so, ${numbers}.`;
+    return spots ? `${start} ${capital(spots)}.` : start;
   }
-  if (change >= CLEAR) return `You took the whole branch off, which lets light in. The wood around that spot ${numbers}.`;
-  if (change <= -CLEAR) return `You took the whole branch off, but new growth filled the gap. The wood around that spot ${numbers}.`;
-  return `You took the whole branch off.${same}`;
+  if (change >= CLEAR) return `Taking that branch off let light in: ${numbers}.`;
+  if (change <= -CLEAR) return `You took that branch off, but new growth filled the gap: ${numbers}.`;
+  return `With that branch gone, ${spots || (around ? "the light around it is about the same" : "there is less tree to fill")}.`;
 }
 
-/** Fruit beside the same tree with no cuts last winter. */
-function fruitWords(f: Facts): string {
-  const change = f.fruit - f.aloneFruit;
-  const than = f.later ? "with no cuts last winter" : "with no cuts";
-  if (change === 0) return `it grew as much fruit as ${than}`;
-  return `it grew ${Math.abs(change)} ${change > 0 ? "more" : "fewer"} fruit than ${than}`;
+/** Old spots that get good light because of the cuts, and old spots that lost it. Beside the tree left alone. */
+export function turned(f: Pick<Facts, "tree" | "light" | "start" | "alone" | "aloneLight">): { lit: number; dark: number } {
+  const old = mapOf(f.alone).byId;
+  const starting = mapOf(f.start).byId;
+  let lit = 0;
+  let dark = 0;
+  for (const p of f.tree.nodes) {
+    if (!starting.has(p.id) || !isYoungWood(f.tree, p) || !old.get(p.id)?.alive) continue;
+    const now = (f.light.get(p.id) ?? 0) >= GOOD_LIGHT;
+    const before = (f.aloneLight.get(p.id) ?? 0) >= GOOD_LIGHT;
+    if (now && !before) lit++;
+    if (before && !now) dark++;
+  }
+  return { lit, dark };
+}
+
+const spotCount = (n: number, kind = "") => `${n} ${kind}spot${n === 1 ? "" : "s"}`;
+/** The same in words. Empty when no old spot crossed the line. */
+function turnedWords(f: Facts): string {
+  const { lit, dark } = turned(f);
+  return [lit > 0 && `${spotCount(lit, "shady ")} got good light`, dark > 0 && `${spotCount(dark, "lit ")} went dark`].filter(Boolean).join(" and ");
+}
+
+/** "Too much" in one winter, by Purdue's guide. */
+export const TOO_MUCH = 0.25;
+/** A smaller change in the share than this, one point, is "about the same". */
+const CLEAR_SHARE = 0.01;
+
+/**
+ * Was it a good cut? A higher share alone never makes it one, because the share also rises when shaded wood is simply gone.
+ * It helped only when the share rose, the tree kept at least as many lit spots as a plain cut of the same size would,
+ * and no more than a quarter came off. Otherwise this says what was traded.
+ */
+export function verdict(f: Pick<Facts, "cut" | "lit" | "spots" | "aloneLit" | "aloneSpots" | "plainSpots" | "later">): string {
+  const alone = f.later ? "with no cuts last winter" : "with no cuts";
+  const change = f.lit - f.aloneLit;
+  // With nothing live cut, the plain cut is no cut at all.
+  const bar = f.plainSpots ?? f.aloneSpots;
+  const plain = f.plainSpots === null ? alone : "a plain cut this size";
+  const kept = f.spots - bar;
+  // From the second winter on the page shows a tree that was never cut, so say which tree this is held against.
+  const than = f.later ? ` than ${alone}` : "";
+  if (change >= CLEAR_SHARE) {
+    if (kept < 0) return `More of what is left gets good light${than}, but ${f.plainSpots === null ? `${alone} it would keep` : `${plain} would keep`} ${spotCount(-kept, "more lit ")}.`;
+    if (f.cut > TOO_MUCH) return `More of what is left gets good light${than}, but it cost a lot of wood.`;
+    return `That helped: more of the tree gets good light${than}, and you kept ${spotCount(f.spots, "lit ")}. ${f.plainSpots === null ? `${capital(alone)} it has` : `${capital(plain)} keeps`} ${bar}.`;
+  }
+  const lost = f.aloneSpots - f.spots;
+  const spots = lost > 0 ? `and you have ${spotCount(lost, "fewer lit ")}` : lost < 0 ? `but you have ${spotCount(-lost, "more lit ")}` : "and just as many lit spots";
+  if (change > -CLEAR_SHARE) return `About the same share gets good light as ${alone}, ${spots}.`;
+  return `That didn't help: a smaller share gets good light than ${alone}, ${spots}.`;
 }
 
 export function tellStory(f: Facts): Story {
@@ -159,15 +207,13 @@ export function tellStory(f: Facts): Story {
       : `You left it alone. It put out ${shoots(grew)}, and light reaches all of its fruit wood.`;
     return { text, labels };
   }
-  const lot = f.cut > 0.25 ? "That was a lot to cut in one winter. " : "";
-  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${capital(fruitWords(f))}.`, labels };
+  const lot = f.cut > TOO_MUCH ? "That was over 25%, more than Purdue's guide allows in one winter. " : "";
+  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${verdict(f)}`, labels };
 
-  const [lit, litAlone] = [percent(f.lit), percent(f.aloneLit)];
-  const joined = (f.lit - f.aloneLit) * (f.fruit - f.aloneFruit) < 0 && lit !== litAlone ? "but" : "and";
-  const reach = lit === litAlone ? `good light reaches ${lit} of its fruit wood, the same as with no cuts` : `good light reaches ${lit} of its fruit wood instead of ${litAlone}`;
+  const changed = turnedWords(f) || "no old spot went light or dark";
   // One shoot can sit below two cuts on the same branch, so count each shoot once.
   const heads = onTree.filter((x) => x.c.kind === "head");
   const grew = new Set(heads.flatMap((x) => shootsBelow(f.tree, x.c.at).map((n) => n.id))).size;
-  const more = grew > 0 ? ` ${capital(shoots(grew))} grew just below where you shortened.` : "";
-  return { text: `${lot}After your ${count(cuts.length)} cuts, ${reach}, ${joined} ${fruitWords(f)}.${more}`, labels };
+  const more = grew > 0 ? ` ${capital(shoots(grew))} grew where you shortened.` : "";
+  return { text: `${lot}After your ${count(cuts.length)} cuts, ${changed}.${more} ${verdict(f)}`, labels };
 }

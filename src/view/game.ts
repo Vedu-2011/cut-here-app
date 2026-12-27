@@ -3,6 +3,7 @@ import { isYoungWood, removedShare } from "../contract.ts";
 import { GOOD_LIGHT } from "./engine-port.ts";
 import type { ViewEngine } from "./engine-port.ts";
 import { mapOf } from "./branches.ts";
+import { simpleRules } from "./simple-rules.ts";
 import { tellStory } from "./story.ts";
 import type { Story } from "./story.ts";
 
@@ -39,6 +40,8 @@ export const MOST_SUMMERS = 5;
 export interface Score {
   /** Share of 1 to 3 year old wood that gets good light, 0 to 1. */
   lit: number;
+  /** How many pieces of that wood get good light. Cutting can raise the share and still lower this. */
+  spots: number;
   fruit: number;
   /** Share of the tree cut off this winter, 0 to 1. */
   cut: number;
@@ -48,8 +51,8 @@ export function look(engine: ViewEngine, tree: Tree, cut: number) {
   const light = engine.light(tree);
   const fruit = engine.fruit(tree, light);
   const young = tree.nodes.filter((n) => isYoungWood(tree, n));
-  const lit = young.filter((n) => (light.get(n.id) ?? 0) >= GOOD_LIGHT).length / (young.length || 1);
-  return { light, fruit, score: { lit, fruit: fruit.length, cut } };
+  const spots = young.filter((n) => (light.get(n.id) ?? 0) >= GOOD_LIGHT).length;
+  return { light, fruit, score: { lit: spots / (young.length || 1), spots, fruit: fruit.length, cut } };
 }
 
 export const start = (engine: ViewEngine, seed: number): Moment => open(engine, engine.makeTree(seed));
@@ -73,6 +76,16 @@ export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
   };
 }
 
+/**
+ * The plain cut a person's cut is held against: about the same amount of wood, picked by the simple rules, one summer on.
+ * null when no live wood was cut.
+ */
+export function plainCut(engine: ViewEngine, before: Tree, cut: number): Score | null {
+  if (cut <= 0) return null;
+  const tree = engine.cut(before, simpleRules(engine, before, engine.light(before), cut));
+  return look(engine, engine.grow(tree, 1), removedShare(before, tree)).score;
+}
+
 export function nextSummer(engine: ViewEngine, m: Moment): Moment {
   const tree = engine.grow(m.tree, 1);
   const uncut = m.tree === m.uncut ? tree : engine.grow(m.uncut, 1);
@@ -82,8 +95,9 @@ export function nextSummer(engine: ViewEngine, m: Moment): Moment {
   const alone = m.tree === m.winterStart ? tree : m.winterStart === m.uncut ? uncut : engine.grow(m.winterStart, 1);
   const aloneSeen = alone === tree ? seen : alone === uncut ? uncutSeen : look(engine, alone, 0);
   const story = tellStory({
-    tree, light: seen.light, lit: seen.score.lit, fruit: seen.score.fruit, cut: m.score.cut, start: m.winterStart, later: m.summers > 0,
-    alone, aloneLight: aloneSeen.light, aloneLit: aloneSeen.score.lit, aloneFruit: aloneSeen.score.fruit,
+    tree, light: seen.light, lit: seen.score.lit, spots: seen.score.spots, cut: m.score.cut, start: m.winterStart, later: m.summers > 0,
+    alone, aloneLight: aloneSeen.light, aloneLit: aloneSeen.score.lit, aloneSpots: aloneSeen.score.spots,
+    plainSpots: plainCut(engine, m.winterStart, m.score.cut)?.spots ?? null,
   });
   return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], summers: m.summers + 1, story };
 }

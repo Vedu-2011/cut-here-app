@@ -10,29 +10,31 @@ import { MOST, simpleRules } from "./simple-rules.ts";
 
 /** The ten trees of /test, the same for everybody, least crowded first. Made by tools/pick-test-trees.ts, not picked by hand. */
 export const TEN: readonly { seed: number; shape: Shape; years: number; group: "sparse" | "medium" | "dense" }[] = [
-  { seed: 344699466, shape: "one-trunk", years: 7, group: "sparse" },
-  { seed: 578294134, shape: "one-trunk", years: 8, group: "sparse" },
-  { seed: 934386138, shape: "one-trunk", years: 8, group: "sparse" },
-  { seed: 624919778, shape: "open-center", years: 8, group: "medium" },
-  { seed: 9376394, shape: "open-center", years: 8, group: "medium" },
-  { seed: 8351946, shape: "open-center", years: 8, group: "medium" },
-  { seed: 552386684, shape: "open-center", years: 8, group: "medium" },
-  { seed: 96958468, shape: "neglected", years: 7, group: "dense" },
-  { seed: 738761880, shape: "neglected", years: 8, group: "dense" },
-  { seed: 183154711, shape: "neglected", years: 8, group: "dense" },
+  { seed: 254445169, shape: "one-trunk", years: 8, group: "sparse" },
+  { seed: 2034726, shape: "open-center", years: 9, group: "sparse" },
+  { seed: 440402242, shape: "open-center", years: 9, group: "sparse" },
+  { seed: 371936215, shape: "open-center", years: 8, group: "medium" },
+  { seed: 180619794, shape: "neglected", years: 8, group: "medium" },
+  { seed: 96958468, shape: "neglected", years: 7, group: "medium" },
+  { seed: 849399503, shape: "neglected", years: 8, group: "medium" },
+  { seed: 182441331, shape: "neglected", years: 8, group: "dense" },
+  { seed: 464214268, shape: "neglected", years: 7, group: "dense" },
+  { seed: 729005598, shape: "neglected", years: 7, group: "dense" },
 ];
 
 /**
  * The first character of every result code. Raise it by one whenever a tree, the leaf size or the growth changes:
  * scores from before and after can't be compared. tests/test-mode.test.ts fails until you do.
  */
-export const VERSION = 1;
+export const VERSION = 2;
 
 /** The most a tester may cut from one tree. The simple rules stop at the same line, so the scores can be compared. */
 export const LIMIT = MOST;
 
-/** One finished tree. All scores are whole percent, just as the page shows them. */
-export interface Finished extends Played { none: number; rules: number }
+/** The two numbers of one tree, as the page shows them: good light in whole percent, and lit spots. */
+export interface Pair { score: number; spots: number }
+/** One finished tree: the player's numbers, beside the same tree with no cuts and with the simple rules. */
+export interface Finished extends Played { none: Pair; rules: Pair }
 
 interface Saved { version: number; done: Finished[]; cuts: Cut[]; seen: boolean }
 
@@ -40,6 +42,7 @@ interface Saved { version: number; done: Finished[]; cuts: Cut[]; seen: boolean 
 export interface Store { read(): string | null; write(text: string): void }
 
 const whole = (x: number) => Math.round(x * 100);
+const pair = (s: Score): Pair => ({ score: whole(s.lit), spots: s.spots });
 const isWhole = (x: unknown, most: number) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= most;
 
 export class TenTrees {
@@ -91,7 +94,7 @@ export class TenTrees {
 
   /** Closes this tree. Gives the next one, or null after the tenth. */
   next(summer: Moment, rules: Score): Moment | null {
-    this.done.push({ score: whole(summer.score.lit), cuts: summer.wounds.length, none: whole(summer.uncutScore.lit), rules: whole(rules.lit) });
+    this.done.push({ ...pair(summer.score), cut: whole(summer.score.cut), cuts: summer.wounds.length, none: pair(summer.uncutScore), rules: pair(rules) });
     if (this.finished) {
       this.keep(summer);
       return null;
@@ -109,7 +112,7 @@ export class TenTrees {
     try {
       const s = JSON.parse(this.store.read() ?? "null") as Saved | null;
       const good = s?.version === VERSION && Array.isArray(s.cuts) && Array.isArray(s.done) && s.done.length <= TEN.length
-        && s.done.every((d) => [d.score, d.none, d.rules].every((x) => isWhole(x, 100)) && isWhole(d.cuts, 9999));
+        && s.done.every((d) => [d, d.none, d.rules].every((x) => isWhole(x.score, 100) && isWhole(x.spots, 9999)) && isWhole(d.cut, whole(LIMIT)) && isWhole(d.cuts, 9999));
       return good ? s : null;
     } catch {
       return null;
