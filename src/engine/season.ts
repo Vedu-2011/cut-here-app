@@ -14,10 +14,10 @@ import { shadeOf } from "./shade.ts";
 export const RULES = {
   /** An unbroken upright tip holds back the side buds under it by this share. A flat one holds back half as much. */
   tipHold: 0.6,
-  /** Side buds further below the end of the shoot ask for less: this much per piece. */
+  /** Side buds further below the end of the shoot ask for less: this much per piece. A heading cut then gives 3 to 4 strong shoots (UMass). */
   lessPerPiece: 0.8,
-  /** A tip that points straight up asks for this much more than a flat one. */
-  upright: 0.8,
+  /** A tip that points straight up asks for this much more than a flat one. Tromp 1968: 160.5 cm against 84.7 cm, so 1.9 times. */
+  upright: 0.9,
   /** How hard a sleeping bud on older wood asks, next to 1 for a fresh one. */
   sleeping: 0.02,
   /** Taking off more than this share of the live wood in one winter wakes sleeping buds: water sprouts. */
@@ -27,7 +27,7 @@ export const RULES = {
   sproutPull: 2.5,
   /** Energy lost past an open wound 1 cm across. It goes with the wound's area. */
   woundLoss: 0.01,
-  /** Wood grows over a wound from its rim, this many meters a year. */
+  /** Wood grows over a wound from its rim, this many meters a year. Neely 1979: 1 inch wide takes two seasons. */
   woundCloses: 0.006,
   /** Share of its energy a rubbed branch loses. */
   rubLoss: 0.3,

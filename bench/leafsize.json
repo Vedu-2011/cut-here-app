@@ -1,5 +1,5 @@
 {
-  "status": "provisional",
-  "leafAreaPerMeter": 0.1,
+  "status": "frozen",
+  "leafAreaPerMeter": 0.27,
   "leafReach": 0.08
 }

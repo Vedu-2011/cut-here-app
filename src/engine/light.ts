@@ -1,4 +1,4 @@
-import { isYoungWood } from "../contract.ts";
+import { isYoungWood, woodAge } from "../contract.ts";
 import type { Tree, Vec3 } from "../contract.ts";
 import { along, cos, cross, exp, minus, PI, sin, size, unit } from "./math.ts";
 import { hitsWall } from "./shade.ts";
@@ -15,8 +15,9 @@ import { hitsWall } from "./shade.ts";
  */
 
 /** Square meters of leaf on a meter of young wood, and how far leaves reach out from it. Same as bench/leafsize.json (a test checks). */
-export const LEAF = { leafAreaPerMeter: 0.1, leafReach: 0.08 };
-export type Leaf = typeof LEAF;
+export const LEAF = { leafAreaPerMeter: 0.27, leafReach: 0.08 };
+/** `byAge` gives wood 1, 2 and 3 years old more or less than that, for checks (cli/calibrate.ts). The page and the judge use one number for all three. */
+export type Leaf = typeof LEAF & { byAge?: readonly [number, number, number] };
 
 /** Rays per spot. The judge uses 256. */
 export const RAYS = 64;
@@ -112,10 +113,11 @@ export function light(tree: Tree, leaf: Leaf = LEAF, rays = RAYS): Map<number, n
     spots.push(i);
     const long = size(run[i]!);
     const parts = Math.max(1, Math.ceil(long / PUFF_EVERY - 1e-9));
+    const perMeter = leaf.leafAreaPerMeter * (leaf.byAge?.[woodAge(tree, n) - 1] ?? 1);
     for (let k = 0; k < parts; k++) {
       balls.push(along(foot[i]!, run[i]!, (k + 0.5) / parts));
       owner.push(i);
-      thick.push((LEAF_FACING * leaf.leafAreaPerMeter * long) / parts / room);
+      thick.push((LEAF_FACING * perMeter * long) / parts / room);
     }
   });
   const spotAt = spots.map((i) => {

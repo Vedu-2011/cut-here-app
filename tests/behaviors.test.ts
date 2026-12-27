@@ -163,7 +163,8 @@ describe("4. upright wood grows, flat wood fruits", () => {
   test("flat wood carries fruit more often than upright wood in the same light", () => {
     const rate = (flat: boolean) => {
       let all = 0, some = 0;
-      for (const t of trees) {
+      // Ten draws of luck per tree: the gap in the source is small (30.4% against 24.3%), so it takes many pieces to see it.
+      for (const t of trees.flatMap((t) => Array.from({ length: 10 }, (_, k) => ({ ...t, seed: t.seed + 1000 * k })))) {
         const has = new Set(fruit(t, new Map(t.nodes.map((n) => [n.id, 0.6]))));
         for (const n of t.nodes) {
           if (!isYoungWood(t, n) || woodAge(t, n) < 2 || (flat ? n.direction[1] > 0.3 : n.direction[1] < 0.8)) continue;
@@ -171,11 +172,11 @@ describe("4. upright wood grows, flat wood fruits", () => {
           if (has.has(n.id)) some++;
         }
       }
-      expect(all).toBeGreaterThan(100);
+      expect(all).toBeGreaterThan(1000);
       return some / all;
     };
-    expect(rate(true)).toBeGreaterThan(1.5 * rate(false));
-    expect(withChanged(FRUIT, { onUpright: FRUIT.onFlat }, () => rate(true) / rate(false))).toBeLessThan(1.25);
+    expect(rate(true)).toBeGreaterThan(1.12 * rate(false));
+    expect(withChanged(FRUIT, { onUpright: FRUIT.onFlat }, () => rate(true) / rate(false))).toBeLessThan(1.08);
   });
 });
 

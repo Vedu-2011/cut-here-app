@@ -29,8 +29,11 @@ export function score(tree: Tree, sun: ReadonlyMap<number, number> = light(tree)
   return { share30: spots ? lit30 / spots : 0, share20: spots ? lit20 / spots : 0, lit30, lit20, spots };
 }
 
-/** Chance that a well lit piece carries fruit: on flat wood, and on wood that points straight up. */
-export const FRUIT = { onFlat: 0.4, onUpright: 0.1 };
+/**
+ * Chance that a well lit piece carries fruit: on flat wood, and on wood that points straight up.
+ * Tromp 1968, table 2, trees that carried fruit in 1967: 30.4% flower clusters on flat trees, 24.3% on upright ones.
+ */
+export const FRUIT = { onFlat: 0.3, onUpright: 0.24 };
 
 /**
  * Pieces that carry fruit: 2 or 3 years old, at least 30% of full sun, and more often on flat wood than on upright wood.
