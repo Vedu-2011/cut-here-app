@@ -2,12 +2,12 @@
 
 Every rule here has a published source, opened on Sun Dec 27, 2026. "Built in" means the rule is written straight into the code. "Comes out by itself" means nobody wrote it in: the tree does it because of the other rules.
 
-The sources say what happens. They rarely say how much. So the size of each number is my own choice unless a line says it was read from a source. All the numbers sit in one place each: `RULES` in `src/engine/season.ts`, `FRUIT` and the two light marks in `src/engine/score.ts`, and the growth numbers in `src/engine/shapes.ts`.
+The sources say what happens. They rarely say how much. So the size of each number is my own guess unless a line says it was read from a source. [docs/CALIBRATION.md](docs/CALIBRATION.md) lists every number that has a source, every one that is a guess, and what changes if I move them. All the numbers sit in one place each: `RULES` in `src/engine/season.ts`, `FRUIT` and the two light marks in `src/engine/score.ts`, and the growth numbers in `src/engine/shapes.ts`.
 
 ## The behaviors
 
 ### 1. A heading cut wakes the buds just below it
-Built in (`tipHold`, `lessPerPiece`). In a cut made in the middle of last summer's shoot, the buds right below grow hard. A cut into older wood wakes much less (`sleeping`).
+Built in (`tipHold`, `lessPerPiece`). In a cut made in the middle of last summer's shoot, the buds right below grow hard. A cut into older wood wakes much less (`sleeping`). `lessPerPiece` is set so 3 to 4 strong shoots grow, like the first source says.
 - UMass, [Apple tree training and pruning](https://www.umass.edu/agriculture-food-environment/fruit/fact-sheets/fr-h-2-2020-apple-tree-training-pruning): "Cutting into juvenile (1 year old) wood on a leader or one year growth on side branch will cause the 3-4 buds below the cut to break and grow vigorously." Cuts into mature wood "will not spark the vegetative regrowth that a heading cut will."
 - Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "Heading cuts stimulate shoot development below the cut."
 
@@ -27,6 +27,9 @@ Built in (`tipHold`, `upright`, `FRUIT`).
 - Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "Most of the shoot growth on a vertically oriented branch develops from the terminal shoot bud."
 - UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "The steeper the angle of a branch, the more vigorously it will grow, provided all the other conditions are identical." and "Flat limbs or limbs that form a wide angle with the trunk in general are productive limbs."
 
+- How much more upright wood grows is read from J. Tromp, [Flower-bud formation and shoot growth in apple as affected by shoot orientation](https://natuurtijdschriften.nl/pub/539507/ABN1968017003007.pdf), 1968. Page 214, table 1: 160.5 cm of growth on upright trees, 84.7 cm on flat ones. That is 1.9 times, so `upright` is 0.9.
+- So is how often wood carries fruit buds. Page 215, table 2, 1967, trees with fruit: 30.4% on flat wood, 24.3% on upright wood. The gap was bigger in other years and on trees without fruit. These were one-year-old Golden Delicious trees in pots.
+
 ### 5. Fruit needs light
 Built in. The two marks are read from the sources: 30% of full sun (`GOOD_LIGHT`) and 20% (`FAIR_LIGHT`). A branch in deep shade that can't feed itself dies (`shedBelow`).
 - Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "In general, at least 30% full sun is required to produce large well-colored fruit with high sugar levels and for flower bud development."
@@ -41,17 +44,29 @@ Rubbing is built in: the thinner branch loses part of its energy, once, however 
 Built in (`woundLoss`, `woundCloses`). The loss goes with the wound's area. A wound closes from its rim, so a small one is gone in a year or two and a big one stays open for years. A thinning cut's wound counts where the branch joined. A heading cut's wound counts three pieces down from the cut, so it costs the new shoots there; the three is my own number.
 - UNH, [Pruning deciduous trees](https://extension.unh.edu/resource/pruning-deciduous-trees-fact-sheet): "Woundwood is able to overgrow small cuts quickly during the active growing season, but large cuts may never develop a layer of woundwood over the entire wound."
 - Mississippi State, [Understanding pruning and injury wounds](https://extension.msstate.edu/publications/understanding-pruning-and-injury-wounds-fruit-trees): "size of the wound is important. Therefore, try to minimize wound size when pruning."
+- How fast a wound closes is read from D. Neely, [Tree wounds and wound closure](https://auf.isa-arbor.com/content/5/6/135), 1979: "Wounds 1 inch wide usually required two seasons to close." That is 6 mm a year from each side. In an older trial in the same paper wider wounds closed about twice as fast. These were shade trees, not apples.
 - That a wound takes energy from the wood past it is my own simple way to give it a price. The sources warn about slow healing and rot, not about energy.
 
 ### 8. Harder pruning gives a smaller tree
 Comes out by itself. Energy kept in the roots feeds fewer buds, so each one that is left grows more. The tree still ends up smaller.
 - UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "The more severely a tree is pruned, the smaller that tree will be."
 
+## Leaves and light
+- University of Vermont, [Light interception by apple tree canopies](https://www.uvm.edu/d10-files/documents/2024-06/Lightinterceptionbyappletreecanopies.pdf), page 5: "29-0% FS 29% of total leaf area" (FS is full sun). The leaf number, 0.27 m² on a meter of young wood, is set so uncut practice trees match this.
+- Virginia Tech, [422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html): "The interior portion of the tree receives less than 30% full sun." Figure 1: "about one third of the tree volume receives inadequate light (0-29% full sun)".
+- M. Penzel and others, [2020](https://doi.org/10.31545/intagr/12754), page 413: "The canopy's light extinction coefficient (k)" is "assumed to be 0.5". This tree uses 0.5 too. Page 416, table 2: 2.5 to 7.6 m² of leaf on one tree.
+- C. Poblete-Echeverría and others, [2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4367337/), section 3.1: that coefficient went "from a minimum of 0.25 to a maximum of 0.95". The mean was 0.68.
+- S. Middleton and others, [2002](https://era.dpi.qld.gov.au/id/eprint/8115/1/page43.pdf), tables 3 to 5: leaf area over ground 0.48 to 3.78, and 3.0 to 57.1 m² of leaf on one tree.
+- A. N. Atay and E. Atay, [2022](http://doi.org/10.16882/HortiS.1067242), page 1: "These primary spur leaves can usually make up 30 to 60 percent of the total leaf area on an apple tree". They quote Van den Ende 2018.
+- Stephan and others, [2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/), table 5: long shoots were 14.97 to 21.11 cm on average, by variety and training.
+
 ## How the tree grows at all
 - W. Palubicki and others, [Self-organizing tree models for image synthesis](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf), SIGGRAPH 2009, sections 4.1 to 4.5: shade in cubes under each leaf, energy down to the trunk and back up to the buds, shedding, and wood that thickens with what it carries. I wrote my own code from the paper. `alpha` and `lambda` start from its values. I added the energy kept in the roots, the pruning rules above and the shapes.
 
 ## What did not match
-- UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "Branches closer to the central leader grow more vigorously than those further from it." This tree does **not** do this. In a quick look at 40 trees, tips further out grew slightly more. I left it that way instead of forcing it.
+- UMass, [Rules of shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth): "Branches closer to the central leader grow more vigorously than those further from it." This tree does **not** do this. On 200 trees, tips further out grew slightly more, and the rule held in only 17. I left it that way instead of forcing it.
+
+- Our trees are smaller than the ones in the sources, and get dark faster at the rim. The table is in [docs/CALIBRATION.md](docs/CALIBRATION.md).
 
 ## Not modelled, because I found no source with a number, or left it out
 - Water sprouts crowding around big wounds and along the top of limbs. UMass, [Pruning neglected apple trees](https://www.umass.edu/agriculture-food-environment/landscape/fact-sheets/pruning-neglected-apple-trees), says they do. Here they come up anywhere on old wood.

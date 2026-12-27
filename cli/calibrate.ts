@@ -235,8 +235,8 @@ export const CHANGES: Change[] = [
   { name: "water sprouts from 20% off", rules: { tooMuch: 0.2 } },
   { name: "a heading cut gives about 3 strong shoots, not 4 (lessPerPiece 0.7)", rules: { lessPerPiece: 0.7 } },
   ...(["tipHold", "sleeping", "sproutChance", "sproutPull", "woundLoss", "rubLoss", "deadFalls"] as const).flatMap((key) => [0.5, 2].map((times) => {
-    const value = Math.min(1, RULES[key] * times);
-    return { name: `guess ${key}: ${value}`, rules: { [key]: key === "sproutPull" ? RULES[key] * times : value } };
+    const value = key === "sproutPull" ? RULES[key] * times : Math.min(1, RULES[key] * times); // the others are shares
+    return { name: `guess ${key}: ${value}`, rules: { [key]: value } };
   })),
 ];
 export const PLANS = ["none", "random", "simple", "headAll"] as const;
