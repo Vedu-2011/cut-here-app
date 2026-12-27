@@ -5,6 +5,9 @@ import type { Answer, Budget, Care, Progress } from "./index.ts";
 /** Tell how it goes, and let new messages in, at least this often. */
 const EVERY = 80;
 
+/** Aim to be done at this share of the time limit. The time the reasons take is a guess, and a busy phone can be slower than that. */
+const AIM = 0.85;
+
 export interface Task {
   tree: Tree;
   budget: Budget;
@@ -27,6 +30,6 @@ export async function run({ tree, budget, effort, limitMs = Infinity }: Task, te
       await new Promise((go) => setTimeout(go, 0));
     }
     // Keep enough time to work out the reasons. A clock is fine here: it only decides when to wrap up.
-    hurry = stopped() || now - start + (left * (now - start)) / Math.max(1, tries) >= limitMs;
+    hurry = stopped() || now - start + (left * (now - start)) / Math.max(1, tries) >= AIM * limitMs;
   }
 }

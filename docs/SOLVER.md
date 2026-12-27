@@ -211,13 +211,15 @@ On a phone browser slowed down 4 times, with the quick setting and a limit of 5 
 <!-- phone: written by cli/solver_report.py -->
 | Tree | Pieces | First plan | Answer with reasons | Finished? | Points it expects, and without the limit | Longest frame, with the worker busy |
 | --- | --- | --- | --- | --- | --- | --- |
-| open-center, year 6 | 81 | 0.2 s | 1.1 s | yes | 84.1 and 84.1 | 106 ms |
-| one-trunk, year 7 | 288 | 0.5 s | 4.1 s | yes | 83.7 and 83.7 | 123 ms |
-| neglected, year 7 | 299 | 0.6 s | 4.5 s | wrapped up early | 79.0 and 79.0 | 145 ms |
-| leaning, year 8 | 300 | 0.6 s | 3.9 s | yes | 76.6 and 76.6 | 144 ms |
-| neglected, year 9 | 866 | 1.2 s | 3.6 s | wrapped up early | 56.2 and 56.6 | 146 ms |
-| leaning, year 10 | 777 | 0.7 s | 4.4 s | wrapped up early | 66.5 and 68.3 | 343 ms |
+| open-center, year 6 | 81 | 0.2 s | 0.6 s | yes | 84.1 and 84.1 | 78 ms |
+| one-trunk, year 7 | 288 | 0.3 s | 2.0 s | yes | 83.7 and 83.7 | 108 ms |
+| neglected, year 7 | 299 | 0.2 s | 1.9 s | yes | 79.0 and 79.0 | 138 ms |
+| leaning, year 8 | 300 | 0.3 s | 2.3 s | yes | 76.6 and 76.6 | 109 ms |
+| neglected, year 9 | 866 | 0.9 s | 4.3 s | wrapped up early | 56.5 and 56.6 | 124 ms |
+| leaning, year 10 | 777 | 0.9 s | 3.4 s | wrapped up early | 66.5 and 68.3 | 148 ms |
 <!-- end phone -->
+
+The solver aims to be done at 85% of the time limit. Before that change, one run took 5.03 seconds on the last tree. A real phone that is very busy could still go over.
 
 A browser can slow down a page but not a worker. So these times come from the worker's own loop on a slowed page. The last column is the real worker, not slowed. **Nobody has timed it on a real phone yet.**
 
