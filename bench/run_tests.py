@@ -28,7 +28,7 @@ if __name__ == "__main__":
     names = [t.id() for t in flat(unittest.defaultTestLoader.discover(HERE))]
     if not names:
         sys.exit("no tests found")
-    names.sort(key=lambda n: "Rays" not in n)  # the slow ones first
+    names.sort(key=lambda n: not any(slow in n for slow in ("Rays", "EveryPractice", "slow_way")))  # the slow ones first
     began, bad = time.time(), 0
     with Pool(AT_ONCE) as pool:
         for name, ok, took, out in pool.imap_unordered(run, names):

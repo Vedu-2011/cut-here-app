@@ -149,8 +149,8 @@ def slow_light(t, leaf, rays):
 
 
 class Trust(unittest.TestCase):
-    def test_the_fast_way_and_the_slow_way_agree(self):
-        for seed in range(3):
+    def slow_way(self, seeds):
+        for seed in seeds:
             t = bushy(seed, 90, step=0.17, year=4)  # few years, so most of it is young
             t["walls"] = [{"from": [-1, 0.4], "to": [0.6, 0.9], "height": 1.2}]
             t["nodes"][3]["radius"] = 0.12  # thick enough to swallow a twig
@@ -159,6 +159,15 @@ class Trust(unittest.TestCase):
             self.assertEqual(list(ids), list(slow_ids))
             self.assertGreater(np.ptp(slow), 0.2)  # some twigs dark, some bright
             np.testing.assert_allclose(fast, slow, atol=1e-9)
+
+    def test_the_fast_way_and_the_slow_way_agree_0(self):
+        self.slow_way([0])
+
+    def test_the_fast_way_and_the_slow_way_agree_1(self):
+        self.slow_way([1])
+
+    def test_the_fast_way_and_the_slow_way_agree_2(self):
+        self.slow_way([2])
 
     def test_the_search_grid_never_changes_the_answer(self):
         t = bushy(5, 600)
@@ -269,7 +278,8 @@ class Separate(unittest.TestCase):
                     used.add(node.module.split(".")[0])
             self.assertLessEqual(used, allowed, file.name)
             if not file.name.startswith("test_"):
-                self.assertNotIn("src/engine", text, file.name)
+                # engine.py names the folder once, to hash it.
+                self.assertEqual(text.count("src/engine"), int(file.name == "engine.py"), file.name)
                 if file.name != "engine.py":
                     self.assertNotIn("subprocess", used, file.name)
 

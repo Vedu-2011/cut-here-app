@@ -1,4 +1,5 @@
 """The only door to the engine: its three commands, run as a program. Nothing else in bench/ may start one."""
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -41,3 +42,14 @@ def cut(tree, file):
 def regrow(tree, seed, years=1, params=None):
     more = {"params": params} if params else {}
     return run("regrow", "--seed", str(seed), "--years", str(years), tree=tree, **more)
+
+
+def fingerprint():
+    """A hash of the engine's files, so results made with different growth can't be mixed. Only hashed, never read into the score."""
+    files = [ROOT / "cli/engine.ts", ROOT / "src/contract.ts", ROOT / "src/check.ts", *sorted((ROOT / "src/engine").rglob("*.ts"))]
+    return hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in files)).hexdigest()
+
+
+def growth_is_frozen():
+    done = subprocess.run(["git", "rev-parse", "-q", "--verify", "refs/tags/calibrated-v1"], cwd=ROOT, capture_output=True)
+    return done.returncode == 0
