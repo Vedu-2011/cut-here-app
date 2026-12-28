@@ -31,7 +31,7 @@ Then open http://localhost:3410. No account, no key, no server.
 
 ## The result
 
-**On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** I ran the test once. Good light means at least 30% of full sun. Both took off about a quarter of the wood.
+**On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** The test ran once. Good light means at least 30% of full sun. Both took off about a quarter of the wood.
 
 | One summer later | Young wood in good light |
 |---|---|
@@ -48,7 +48,7 @@ What that doesn't show:
 - **Phones get a weaker plan.** With time to finish, the phone search reached 72.8%. It is set to stop after five seconds, and nobody has timed it on a real phone yet.
 - **Cutting doesn't add lit spots.** Trees nobody cut had 364 pieces of young wood in good light. The app's trees had 351, and the rule's had 331.
 
-A separate light judge scored every plan, with the same growth model the app uses. So this is a test inside my model. It says nothing yet about real trees. The full tables, with every rival and the trees where the app lost, are in [`docs/RESULT.md`](docs/RESULT.md).
+A separate light judge scored every plan, with the same growth model the app uses. So this is a test inside the app's own model. It says nothing yet about real trees. The full tables, with every rival and the trees where the app lost, are in [`docs/RESULT.md`](docs/RESULT.md).
 
 ## Where to look
 
@@ -63,7 +63,7 @@ A separate light judge scored every plan, with the same growth model the app use
 | The test numbers on this page | [`bench/FINAL.json`](bench/FINAL.json) |
 | The tree against published pruning rules | [`docs/CALIBRATION.md`](docs/CALIBRATION.md), [`tests/rules.test.ts`](tests/rules.test.ts) |
 
-### How I kept the test honest
+### How the test was kept honest
 
 The git tags mark each step. All times are Sunday, December 27, 2026, Pacific.
 
@@ -108,14 +108,14 @@ The app has a page for testers at `/test`, with ten trees in a row. Jeff Johnson
 - The tree is bigger, and the zoom keeps its place.
 - The goal is on the tree screen.
 
-One tester is not many. Before I built the search I set a mark: at least 3 of 5 people should cut a branch without being told how. With one tester I can't say that yet. I also don't know if practice here makes anyone better at pruning.
+One tester is not many. Before the search was built, a mark was set: at least 3 of 5 people should cut a branch without being told how. One tester can't show that yet. It is also not known if practice here makes anyone better at pruning.
 
 ## Where the tree is wrong
 
-- I checked 7 pruning rules from university guides. 6 match, 2 of them only because the code does it directly. The miss: branches near the trunk should grow harder than branches far out, and mine don't.
-- I held 12 facts about the whole tree against published ranges, like its height. 5 were outside.
+- The tree was checked against 7 pruning rules from university guides. 6 match, 2 of them only because the code does it directly. The miss: branches near the trunk should grow harder than branches far out, and in this tree they don't.
+- 12 facts about the whole tree, like its height, were held against published ranges. 5 were outside.
 - There is no weather, disease, water or soil, and only one kind of tree.
-- Many growth numbers are my guesses. I moved the 14 main ones up and down by a quarter, one at a time, with the cuts kept the same. The app stayed ahead of the rule each time, by 4.4 points at least. I did not do that for the amount of leaf, the weakest spot, or for my other guesses, like how far a leaf reaches. For those I only checked simple ways to prune, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
+- Many growth numbers are guesses. The 14 main ones were moved up and down by a quarter, one at a time, with the cuts kept the same. The app stayed ahead of the rule each time, by 4.4 points at least. That was not done for the amount of leaf, the weakest spot, or for the other guesses, like how far a leaf reaches. For those, only simple ways to prune were checked, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
 
 [`docs/MODEL.md`](docs/MODEL.md) has the full list.
 
@@ -123,7 +123,7 @@ One tester is not many. Before I built the search I set a mark: at least 3 of 5 
 
 - [EduAPPLE](https://gemma.feri.um.si/eduapple/) is a free download that teaches apple pruning.
 - [Strnad and others, 2020](https://cs.purdue.edu/homes/bbenes/papers/Strnad20ESA.pdf) search for good cuts on a virtual tree.
-- The way my tree grows comes from [Palubicki and others, 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf). I used the paper, not anyone's code.
+- The way the tree grows comes from [Palubicki and others, 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf). Only the paper was used, not anyone's code.
 
 I wanted one that opens from a link on a phone and shows how it did on trees it had never seen.
 
@@ -139,7 +139,7 @@ TypeScript, three.js, Vite and Web Workers for the app. Python for the judge. Vi
 
 Every growth rule has its source in [`SOURCES.md`](SOURCES.md). The 30% line comes from [Virginia Tech 422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html).
 
-My code is under the [MIT licence](LICENSE). Things I did not make:
+The code is under the [MIT licence](LICENSE). Parts made by other people:
 
 | What | Where | Licence |
 |---|---|---|
