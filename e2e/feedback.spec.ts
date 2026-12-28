@@ -167,7 +167,9 @@ for (const size of SIZES) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
         const text = await page.locator("main").innerText();
         expect(text.includes("Did this help?")).toBe(on);
-        expect(text.includes("this version saves none")).toBe(!on);
+        // Only the page of a build with the question on tells how a sent answer is kept.
+        expect(text.includes("Each answer gets a running number for its day")).toBe(on);
+        expect(text.includes("One thing can be sent")).toBe(on);
         expect(errors).toEqual([]);
         await shot(page, `privacy-${on ? "on" : "off"}`);
       }
@@ -216,6 +218,7 @@ test("flag off: there is no route that answers", async ({ request, baseURL }) =>
 test("every page has a way to the privacy page", async ({ page, baseURL }) => {
   for (const path of ["/", "/test", "/method"]) {
     await page.goto(`${baseURL}${path}`);
-    await expect(page.locator('a[href="/privacy"]')).not.toHaveCount(0);
+    // On /test it is a button: the page opens over the tree.
+    await expect(page.locator('a[href="/privacy"], button[data-page=privacy]')).not.toHaveCount(0);
   }
 });

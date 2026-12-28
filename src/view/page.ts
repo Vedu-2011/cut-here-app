@@ -159,6 +159,9 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
     if (k === 1) shown = to;
   }
 
+  /** Never "25%, and the limit is 25%". */
+  const overLimit = (m: Moment) => `${percent(m.score.cut) === percent(round!.limit) ? "a bit more than " : ""}${amount(m.score.cut)}`;
+
   function winterWords(m: Moment): string {
     if (round) {
       // Two lines at most on a small phone: the panel keeps one height while somebody picks branches.
@@ -166,7 +169,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       const goal = `Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to ${limit}.`;
       if (m.wounds.length === 0) return scene ? goal : `${NO_PICTURE} ${goal}`;
       if (m.score.cut <= round.limit) return `You cut off ${amount(m.score.cut)} of the tree. You can go up to ${limit}. When you're done, see next summer.`;
-      return `You cut off ${percent(m.score.cut) === limit ? "a bit more than " : ""}${amount(m.score.cut)}. The limit is ${limit}, from Purdue's guide. Press Undo.`;
+      return `You cut off ${overLimit(m)}. The limit is ${limit}, from Purdue's guide. Press Undo.`;
     }
     if (m.score.cut <= 0) {
       if (m.tree.pastCuts.some((c) => c.year === m.tree.year)) return "You took off dead wood. Cut more, or see next summer.";
@@ -204,6 +207,15 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       tag.classList.add("press");
       // Numbers stand close together, and their tap areas overlap. A tap goes to the nearest one.
       tag.onclick = number ? (e) => nearestNumber(e).press!() : press;
+      if (round && !number) {
+        // A browser gives a wide finger the nearest thing it can press. On /test a finger beside the word means the branch there.
+        let beside: { x: number; y: number } | null = null;
+        tag.onpointerdown = ({ clientX: x, clientY: y }) => {
+          const b = tag.getBoundingClientRect();
+          beside = x < b.left || x > b.right || y < b.top || y > b.bottom ? { x, y } : null;
+        };
+        tag.onclick = () => (beside ? tap(beside.x, beside.y) : press());
+      }
     }
     marks.append(tag);
     if (number) for (const part of [tag, element]) part.classList.add("number", `n${Number(text) - 1}`);
@@ -309,8 +321,11 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
 
   const resultLine = () => (now.wounds.length === 0 ? "Next summer, with no cuts." : now.story!.helped ? "Next summer: that helped." : "Next summer: not a win yet.");
   const hints = new WeakMap<Moment, Hint>();
+  /** Somebody tapped a spot in summer and is reading about it. A hint that comes in now waits. */
+  let reading = false;
 
   function sayStory(aloud = true) {
+    reading = false;
     const { text, labels } = now.story!;
     if (!round) {
       say(text, aloud);
@@ -321,7 +336,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
     say(`${resultWords(now)}\n${hint?.text ?? "Looking for one thing to try next…"}`, aloud);
     // Two words on the tree at most: a phone has no room for more.
     if (hint?.pin) addPin(hint.pin.at, "note", hint.pin.text, "plain");
-    for (const l of labels.filter((l) => l.kind !== "shade").slice(0, 1)) addPin(l.at, "note", l.text, l.kind);
+    for (const l of labels.filter((l) => l.kind !== "shade").slice(0, 1)) addPin(l.at, "note", l.kind === "shoots" ? l.text : "More light here", l.kind);
     scene?.mark(hint?.pin?.branch ?? null, null);
   }
 
@@ -336,6 +351,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       const step = work.next();
       if (!step.done) return void setTimeout(go);
       hints.set(summer, step.value);
+      if (reading) return;
       clearPins();
       sayStory();
       scene?.draw();
@@ -500,6 +516,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       if (id === null) {
         sayStory(false);
       } else {
+        reading = true;
         const n = mapOf(now.tree).byId.get(id)!;
         const sun = now.light.get(id);
         if (!isYoungWood(now.tree, n) || sun === undefined) {
@@ -555,7 +572,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
   function mayGrow(): boolean {
     if (!round) return true;
     if (now.score.cut > round.limit) {
-      say(`Not yet. You cut off ${amount(now.score.cut)}, and the limit is ${percent(round.limit)}. Press Undo to put a branch back.`);
+      say(`Not yet. You cut off ${overLimit(now)}, and the limit is ${percent(round.limit)}. Press Undo to put a branch back.`);
       button("undo").focus({ preventScroll: true });
       return false;
     }
@@ -638,7 +655,11 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
   button("light").onclick = () => {
     setLight(!lightView);
     draw();
-    if (now.phase === "winter") say(lightView ? (round ? LIGHT_SOON : LIGHT_NOW) : winterWords(now));
+    if (round && picked) {
+      // The branch stays picked, with its red marks and its name.
+      select(picked);
+      tell(lightView ? "Light view on. Warm colors get more sun." : "Light view off.");
+    } else if (now.phase === "winter") say(lightView ? (round ? LIGHT_SOON : LIGHT_NOW) : winterWords(now));
     else $("live").textContent = lightView ? "Light view on. Warm colors get more sun." : "Light view off.";
   };
 
@@ -713,7 +734,11 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
 
   button("turn-left").onclick = () => scene?.turnStep(-1);
   button("turn-right").onclick = () => scene?.turnStep(1);
-  button("zoom-out").onclick = () => scene?.resetZoom();
+  button("zoom-out").onclick = () => {
+    scene?.resetZoom();
+    // This button goes away with the zoom.
+    if (round) button("nearer").focus({ preventScroll: true });
+  };
   if (round) {
     const zoom = (by: number) => {
       const s = $("stage").getBoundingClientRect();

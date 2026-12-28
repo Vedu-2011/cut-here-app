@@ -191,6 +191,8 @@ td.much.counting::after { color: var(--paint); }
 .tag.press { pointer-events: auto; cursor: pointer; background: var(--paint); color: #fff; }
 .tag.press.soft { background: var(--paint-soft); color: #8d1024; }
 .tag.press::after { content: ""; position: absolute; inset: -9px -6px; }
+/* On /test a finger beside the word means the branch there, and the big buttons below are always in reach. */
+body.ten .tag.press:not(.number)::after { content: none; }
 /* The numbered cuts of the good answer. */
 .tag.number { width: 22px; height: 22px; padding: 0; border-radius: 11px; text-align: center; font-size: 13px; line-height: 22px; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1.5px var(--paper); }
 .tag.number.on { z-index: 2; background: var(--ink); box-shadow: 0 0 0 3px var(--paper); }
@@ -306,6 +308,7 @@ body.ten #say { white-space: pre-line; }
 #so-far { font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 #so-far:empty { display: none; }
 #won { font-weight: 600; font-size: 17px; text-wrap: pretty; }
+body.ten.near #so-far { visibility: hidden; }
 body.ten.near #line { opacity: 1; }
 body.ten.near #line span:first-child { background: var(--paper); color: var(--ink); padding: 0 0.16em 0.06em; margin-left: -0.16em; }
 .ask-first[open] { display: grid; gap: 10px; padding-top: 18px; }
@@ -329,13 +332,14 @@ body.ten h1::after { left: 1.5px; width: 10px; height: 2.5px; margin-top: -1.25p
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
 }
 /* The last lines fade out while there is more to scroll to. */
-#end::after { content: ""; position: sticky; bottom: -16px; height: 32px; margin-top: -26px; pointer-events: none; background: linear-gradient(rgb(255 255 255 / 0), var(--paper) 75%); }
+#end::after { content: ""; position: sticky; bottom: -16px; height: 32px; margin-top: -10px; pointer-events: none; background: linear-gradient(rgb(255 255 255 / 0), var(--paper) 75%); }
 #end h2:focus { outline: 0; }
 #code {
   display: block; padding: 12px; background: var(--ink); color: var(--paper); text-align: center;
   font: 800 18px/1.4 "Bricolage Grotesque", sans-serif; letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
   user-select: all; -webkit-user-select: all; text-wrap: balance;
 }
+#code::selection { background: var(--fruit); color: var(--ink); }
 #end .main { min-height: 54px; }
 #end .ask { font-weight: 600; font-size: 16px; }
 #ten { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }

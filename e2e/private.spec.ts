@@ -86,7 +86,9 @@ for (const size of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { 
     // On /test it opens over the tree, so nobody is taken away from their trees.
     await page.goto(`${baseURL}/test`);
     await page.waitForSelector("body[data-ready=yes]");
-    const here = page.getByRole("button", { name: "Privacy" }).last();
+    // On a phone the tree has the room of the small print, so the way there is "How it works".
+    await page.locator("#about-open").click();
+    const here = page.locator("#about").getByRole("button", { name: "Privacy" });
     await here.scrollIntoViewIfNeeded();
     await here.click();
     await expect(page.locator("#page-privacy").getByRole("heading", { name: "Privacy" })).toBeVisible();

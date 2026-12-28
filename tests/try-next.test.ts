@@ -35,13 +35,13 @@ describe("the words after each tree on /test", () => {
       }
       const light = Math.round(summer.score.lit * 100) - Math.round(summer.uncutScore.lit * 100);
       const spots = summer.score.spots - summer.uncutScore.spots;
-      const said = /^Next to no cuts, good light is (the same|up less than a point|up \d+ points?|down \d+ points?) and lit spots are (the same|up \d+|down \d+)\./.exec(text);
+      const said = /^Compared with no cuts, good light is (the same|up less than a point|up \d+ points?|down \d+ points?) and lit spots are (the same|up \d+|down \d+)\./.exec(text);
       expect(said, `${name}: ${text}`).not.toBeNull();
       const number = (words: string) => (words === "the same" ? 0 : Number(/\d+/.exec(words)![0]) * (words.startsWith("up") ? 1 : -1));
       if (said![1] !== "up less than a point") expect(number(said![1]!), name).toBe(light);
       expect(number(said![2]!), name).toBe(spots);
       // A tree that doesn't count always says why, and one that counts never says it doesn't.
-      expect(/To count,|doesn't count yet/.test(text), `${name}: ${text}`).toBe(!summer.story!.helped);
+      expect(/To count,|so not yet/.test(text), `${name}: ${text}`).toBe(!summer.story!.helped);
     }
   });
 
@@ -57,15 +57,60 @@ describe("the words after each tree on /test", () => {
       const hint = run(winter, summer);
       expect(hint.text.length, name).toBeGreaterThan(20);
       expect(hint.text.length, name).toBeLessThan(190);
-      if (!hint.pin) continue;
+      if (!hint.pin?.branch) continue;
       pointed++;
-      const first = [...hint.pin.branch].find((id) => !hint.pin!.branch.has(winter.tree.nodes.find((n) => n.id === id)!.parent!))!;
+      const first = [...hint.pin.branch].find((id) => !hint.pin!.branch!.has(winter.tree.nodes.find((n) => n.id === id)!.parent!))!;
       const after = nextSummer(engine, thin(winter, first));
       expect(after.story!.helped, `${name}: ${hint.text}`).toBe(true);
       expect(after.score.cut, name).toBeLessThanOrEqual(0.25);
       expect(hint.text, name).toContain(`${Math.round(after.score.lit * 100)}%, not ${Math.round(summer.score.lit * 100)}%`);
     }
     expect(pointed).toBeGreaterThan(5);
+  });
+
+  it("only says Remove instead of Shorten when that passes the page's own test, and never counts none or one as many", { timeout: 120_000 }, () => {
+    let instead = 0, none = 0, less = 0;
+    TEN.forEach(({ seed, shape, years }, i) => {
+      const fresh = open(engine, grow(seed, shape, years));
+      const tries = branches(fresh.tree).filter((b) => i > 7 && b.share > 0.012 && b.share < 0.25);
+      for (const b of tries) {
+        const at = shortenPoint(fresh.tree, b.first, -1);
+        if (at === null) continue;
+        const winter = makeCut(engine, fresh, { node: at, kind: "head" });
+        if (winter.score.cut > 0.25) continue;
+        const name = `tree ${i + 1}, branch ${b.first}`;
+        const { text } = run(winter, nextSummer(engine, winter));
+        if (!text.startsWith("Try next: Remove instead")) continue;
+        instead++;
+        const removed = nextSummer(engine, thin(fresh, b.first));
+        expect(removed.story!.helped, `${name}: ${text}`).toBe(true);
+        expect(text, name).toContain(`would be ${Math.round(removed.score.lit * 100)}%`);
+      }
+      // As much as goes under the limit: there is nothing left to try.
+      let full = fresh;
+      for (const b of branches(fresh.tree)) {
+        if (!full.tree.nodes.some((n) => n.id === b.first)) continue;
+        const next = thin(full, b.first);
+        if (next.score.cut <= 0.25) full = next;
+      }
+      const summer = nextSummer(engine, full);
+      const { text } = run(full, summer);
+      if (text.startsWith("Try next: one cut less.")) {
+        less++;
+        // Play it again without each cut in turn: one of them gives these very numbers, and passes.
+        const [, lit, spots] = /: (\d+)% in good light and (\d+) lit spots\.$/.exec(text)!;
+        const cuts = full.tree.pastCuts;
+        expect(cuts.some((c) => {
+          const m = cuts.filter((o) => o !== c).reduce((w, { node }) => (w.tree.nodes.some((n) => n.id === node) ? thin(w, node) : w), fresh);
+          const s = nextSummer(engine, m);
+          return s.story!.helped && Math.round(s.score.lit * 100) === Number(lit) && s.score.spots === Number(spots);
+        }), `tree ${i + 1}: ${text}`).toBe(true);
+      }
+      expect(text, `tree ${i + 1}`).not.toMatch(/tried (no|0|one) more cuts/);
+      if (text.includes("would go over the 25% limit")) none++;
+    });
+    expect(instead).toBeGreaterThan(0);
+    expect(none + less).toBeGreaterThan(0);
   });
 
   it("says the same for the same tree and cuts", () => {

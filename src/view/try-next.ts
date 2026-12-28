@@ -15,7 +15,7 @@ import { TOO_MUCH, count, helped, lightAround, percent, shootsBelow } from "./st
 export interface Hint {
   text: string;
   /** The branch the hint is about, with a tag. null when it is about no single branch. */
-  pin: { at: Vec3; text: string; branch: Set<number> } | null;
+  pin: { at: Vec3; text: string; branch: Set<number> | null } | null;
 }
 
 /** Numbers as the table shows them, so the difference adds up for somebody who checks. */
@@ -29,11 +29,12 @@ export function resultWords(summer: Moment): string {
   const light = points(score.lit) - points(none.lit);
   const spots = score.spots - none.spots;
   const clear = score.lit - none.lit >= 0.01;
-  const numbers = `Next to no cuts, good light is ${!clear && light > 0 ? "up less than a point" : step(light, "point")} and lit spots are ${step(spots)}.`;
-  if (story.helped) return spots < 0 ? `${numbers} A plain cut this size ${plainSpots === score.spots ? "loses just as many" : "loses more"}, so yours counts.` : numbers;
+  const numbers = `Compared with no cuts, good light is ${!clear && light > 0 ? "up less than a point" : step(light, "point")} and lit spots are ${step(spots)}.`;
+  // The rule is held against a plain cut, so name its number: nobody can see it anywhere else.
+  const plain = `A plain cut this size keeps ${plainSpots}`;
+  if (story.helped) return spots < 0 ? `${numbers} ${plain}${plainSpots === score.spots ? " too, so yours counts" : `, yours ${score.spots}, so it counts`}.` : numbers;
   if (!clear) return `${numbers} To count, good light has to go up a point or more.`;
-  const kept = plainSpots === null || plainSpots === undefined ? null : plainSpots - score.spots;
-  return kept === null ? `${numbers} To count, no lit spots may go.` : `${numbers} A plain cut this size keeps ${kept} more, so it doesn't count yet.`;
+  return plainSpots === null || plainSpots === undefined ? `${numbers} To count, no lit spots may go.` : `${numbers} ${plain}, yours ${score.spots}, so not yet.`;
 }
 
 /** A branch has to be this much of the tree to be worth a hint. */
@@ -104,13 +105,23 @@ export function* tryNext(engine: ViewEngine, winter: Moment, summer: Moment, tur
       pin: { at: middle(tree, found.first).position, text: "Try one like this", branch: found.branch },
     };
   }
-  if (won) return { text: `Try next: the same again. I tried ${count(tried)} more cuts on this tree, and none of them helped more.`, pin: null };
-  const lost = litOn(engine, winter);
-  if (lost > 9) return { text: `Try next: keep the branches that get sun. What you cut off had ${lost} lit spots on it. Light view shows which ones are dark.`, pin: null };
+  if (won) {
+    const why = tried === 0 ? "Any other branch of some size would go over the 25% limit on this tree."
+      : tried === 1 ? "I tried one more cut on this tree, and it didn't help more."
+      : `I tried ${count(tried)} more cuts on this tree, and none of them helped more.`;
+    return { text: `Try next: the same again. ${why}`, pin: null };
+  }
+  const less = yield* oneLess(engine, winter, summer, turn);
+  if (less) return less;
+  const { lost, most, on } = litOn(engine, winter);
+  if (lost > 9) {
+    const where = on !== null && most < lost ? `, ${most} of them on the ${nameOf(winter.winterStart, on, turn).toLowerCase()}` : "";
+    return { text: `Try next: keep the branches that get sun. You cut off ${lost} lit spots${where}. Light view shows the dark ones.`, pin: null };
+  }
   return { text: "Try next: open Light view before you cut, and take off a branch with dark colors.", pin: null };
 }
 
-/** The same winter with every shortened branch taken off instead. null when nothing grew there, or when that is no better. */
+/** The same winter with every shortened branch taken off instead. null when nothing grew there, or when that doesn't pass the page's own test. */
 function removeInstead(engine: ViewEngine, winter: Moment, summer: Moment): { shoots: number; lit: string } | null {
   const heads = summer.tree.pastCuts.filter((c) => c.year === summer.tree.year - 1 && c.kind === "head");
   const shoots = new Set(heads.flatMap((c) => shootsBelow(summer.tree, c.at).map((n) => n.id))).size;
@@ -123,13 +134,52 @@ function removeInstead(engine: ViewEngine, winter: Moment, summer: Moment): { sh
   }
   const cut = removedShare(winter.winterStart, after);
   if (after === winter.tree || cut > TOO_MUCH) return null;
-  const { lit } = look(engine, engine.grow(after, 1), cut).score;
-  return lit >= summer.score.lit + CLEAR ? { shoots, lit: percent(lit) } : null;
+  const { lit, spots } = look(engine, engine.grow(after, 1), cut).score;
+  if (lit < summer.score.lit + CLEAR) return null;
+  const { lit: aloneLit, spots: aloneSpots } = summer.uncutScore;
+  return helped({ cut, lit, spots, aloneLit, aloneSpots, plainSpots: plainCut(engine, winter.winterStart, cut)?.spots ?? null }) ? { shoots, lit: percent(lit) } : null;
 }
 
-/** Lit spots on the wood that came off this winter, in the light before any cut. */
-function litOn(engine: ViewEngine, { tree, winterStart }: Moment): number {
+/** The cuts of this winter, in order. */
+const cutsOf = ({ tree }: Moment) => tree.pastCuts.filter((c) => c.year === tree.year);
+
+/** The same winter without one of its cuts: the one that would have made it count, with the most lit spots. null when there is none. */
+function* oneLess(engine: ViewEngine, winter: Moment, summer: Moment, turn: number): Generator<undefined, Hint | null> {
+  const cuts = cutsOf(winter);
+  if (cuts.length < 2) return null;
+  const { winterStart: start } = winter;
+  const { lit: aloneLit, spots: aloneSpots } = summer.uncutScore;
+  let best: { node: number; score: Moment["score"] } | null = null;
+  for (const { node } of cuts.slice(-TRIES)) {
+    yield;
+    const others = cuts.filter((c) => c.node !== node);
+    // One after the other, as they were made: a later cut can take the place of an earlier one.
+    const after = others.reduce((t, c) => (mapOf(t).byId.has(c.node) ? engine.cut(t, [{ node: c.node, kind: c.kind }]) : t), start);
+    const cut = removedShare(start, after);
+    const { score } = look(engine, engine.grow(after, 1), cut);
+    if (best && score.spots <= best.score.spots) continue;
+    if (helped({ cut, lit: score.lit, spots: score.spots, aloneLit, aloneSpots, plainSpots: plainCut(engine, start, cut)?.spots ?? null })) best = { node, score };
+  }
+  if (!best) return null;
+  const name = nameOf(start, firstPiece(start, best.node), turn).toLowerCase();
+  const { parent } = mapOf(start).byId.get(best.node)!;
+  const at = mapOf(summer.tree).byId.get(best.node) ?? mapOf(summer.tree).byId.get(parent!);
+  return {
+    text: `Try next: one cut less. Without the cut on the ${name}, this would have helped: ${percent(best.score.lit)} in good light and ${best.score.spots} lit spots.`,
+    pin: at ? { at: at.position, text: "One cut too many", branch: null } : null,
+  };
+}
+
+/** Lit spots on the wood that came off this winter, in the light before any cut, and the one cut that took the most of them. */
+function litOn(engine: ViewEngine, winter: Moment): { lost: number; most: number; on: number | null } {
+  const { tree, winterStart } = winter;
   const left = mapOf(tree).byId;
   const light = engine.light(winterStart);
-  return winterStart.nodes.filter((n) => !left.has(n.id) && isYoungWood(winterStart, n) && (light.get(n.id) ?? 0) >= GOOD_LIGHT).length;
+  const gone = new Set(winterStart.nodes.filter((n) => !left.has(n.id) && isYoungWood(winterStart, n) && (light.get(n.id) ?? 0) >= GOOD_LIGHT).map((n) => n.id));
+  let most = 0, on: number | null = null;
+  for (const { node } of cutsOf(winter)) {
+    const mine = [...withAllBeyond(winterStart, node)].filter((id) => gone.has(id)).length;
+    if (mine > most) [most, on] = [mine, firstPiece(winterStart, node)];
+  }
+  return { lost: gone.size, most, on };
 }

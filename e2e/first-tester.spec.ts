@@ -95,18 +95,60 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     await page.locator("#start-over").tap();
     await expect(page.locator("#start-over")).toHaveText("Press again to erase your 1 tree");
     expect((await saved(page)).done).toHaveLength(1);
+    // The second half of a double tap is not a second answer.
+    await page.evaluate(() => { document.getElementById("start-over")!.blur(); document.getElementById("start-over")!.click(); document.getElementById("start-over")!.click(); });
+    await expect(page.locator("#start-over")).toHaveText("Press again to erase your 1 tree");
+    expect((await saved(page)).done).toHaveLength(1);
+    await page.waitForTimeout(750);
     await page.locator("#start-over").tap();
     await expect(progress(page)).toHaveText("Tree 1 of 10");
+    await expect(page.locator("#next")).toBeFocused();
     expect(await saved(page)).toMatchObject({ done: [], cuts: [], seen: false });
   });
 
+  test("two windows side by side: the one that waits follows the one that plays", async ({ page, context }) => {
+    await open(page);
+    const other = await context.newPage();
+    await open(other);
+    await playTree(other);
+    await expect(progress(other)).toHaveText("Tree 2 of 10");
+    await expect(progress(page)).toHaveText("Tree 2 of 10");
+    await page.waitForSelector("body[data-ready=yes]");
+    // And back, without the two of them reloading each other for ever.
+    await playTree(page);
+    await expect(progress(other)).toHaveText("Tree 3 of 10");
+    await other.waitForSelector("body[data-ready=yes]");
+    let loads = 0;
+    for (const p of [page, other]) p.on("load", () => loads++);
+    await page.waitForTimeout(1500);
+    expect(loads).toBe(0);
+    expect((await saved(page)).done).toHaveLength(2);
+  });
+
+  test("a browser that stops saving half way never reloads the trees away", async ({ page }) => {
+    await open(page);
+    await playTree(page);
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("full"); }; });
+    await page.waitForTimeout(350);
+    await playTree(page);
+    await expect(progress(page)).toHaveText("Tree 3 of 10");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForTimeout(500);
+    await expect(progress(page)).toHaveText("Tree 3 of 10");
+    await page.goBack();
+    await expect(page.locator("#leave-says")).toContainText("This browser won't save your trees");
+  });
+
   test("a second tab that played on is not overwritten by the first", async ({ page, context }) => {
+    // A tab in the background may sleep and hear nothing from the other one.
+    await page.addInitScript(() => addEventListener("storage", (e) => e.stopImmediatePropagation(), true));
     await open(page);
     const other = await context.newPage();
     await open(other);
     await playTree(other);
     await expect(progress(other)).toHaveText("Tree 2 of 10");
     await other.close();
+    await expect(progress(page)).toHaveText("Tree 1 of 10");
     await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
     await expect(progress(page)).toHaveText("Tree 2 of 10");
   });
@@ -253,6 +295,14 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     await expect(page.locator("#cut")).toHaveText("0%");
     await page.waitForTimeout(700);
     await expect(page.locator(".tag.press").first()).toBeVisible();
+    // A finger just beside the word means the tree there. It picks, and never cuts.
+    const word = (await page.locator(".tag.press").first().boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const beside = { x: word.x + word.width / 2, y: word.y - 9, radiusX: 14, radiusY: 14 };
+    await touch(cdp, [[beside]]);
+    await page.waitForTimeout(300);
+    await expect(page.locator("#cut")).toHaveText("0%");
+    await page.waitForTimeout(700);
     await page.locator(".tag.press").first().tap();
     await expect(page.locator("#cut")).not.toHaveText("0%");
   });
@@ -358,6 +408,45 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     await expect(page.getByText("About", { exact: true })).toHaveCount(0);
   });
 
+  test("Light view keeps the picked branch, and a hint that comes late leaves a tapped spot alone", async ({ page, context }) => {
+    await open(page);
+    await page.locator("#list-open").tap();
+    await page.locator("#list li button").nth(10).tap();
+    await expect(page.locator("#marks .tag")).not.toHaveCount(0);
+    const name = await page.locator("#line").innerText();
+    const words = await page.locator("#say").innerText();
+    const pins = await page.locator("#marks .tag").count();
+    for (const on of ["true", "false"]) {
+      await page.locator("#light").tap();
+      await expect(page.locator("#light")).toHaveAttribute("aria-pressed", on);
+      await expect(page.locator("#line")).toHaveText(name);
+      await expect(page.locator("#say")).toHaveText(words);
+      await expect(page.locator("#marks .tag")).toHaveCount(pins);
+      await expect(page.locator("#remove")).toBeEnabled();
+    }
+    await page.locator("#remove").tap();
+    await page.waitForTimeout(550);
+    // As slow as an old phone, so the tap comes before the hint.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await page.locator("#next").tap();
+    await expect(page.locator("#say")).toContainText("Looking for one thing");
+    const s = (await page.locator("#stage").boundingBox())!;
+    const about = /This spot gets|old wood|wood is dead/;
+    for (const [x, y] of [[0.5, 0.5], [0.45, 0.4], [0.55, 0.45], [0.5, 0.6]] as const) {
+      await page.touchscreen.tap(s.x + s.width * x, s.y + s.height * y);
+      if (about.test(await page.locator("#say").innerText())) break;
+    }
+    const told = await page.locator("#say").innerText();
+    expect(told).toMatch(about);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await page.waitForTimeout(2500);
+    await expect(page.locator("#say")).toHaveText(told);
+    // A tap beside the tree brings the result back, now with the hint.
+    await page.touchscreen.tap(s.x + 6, s.y + s.height - 125);
+    await expect(page.locator("#say")).toContainText(/Try (next|one like it)/);
+  });
+
   test("each summer says if it helped, both numbers, one thing to try, and how many helped so far", async ({ page }) => {
     await open(page);
     let helped = 0;
@@ -434,6 +523,7 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
   test("ten trees and no win: it says so, shows one tree done well, and the code is still there after", async ({ page }) => {
     await open(page);
     await playTree(page);
+    await expect(progress(page)).toHaveText("Tree 2 of 10");
     await finish(page, 2);
     await page.reload();
     await expect(page.locator("#won")).toHaveText("Your cuts helped on 2 of 10 trees.");
@@ -463,5 +553,16 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     await expect(page.locator("#end")).toBeVisible();
     await expect(progress(page)).toHaveText("All 10 trees done");
     await expect(page.locator("#code")).toHaveText(code);
+
+    // The back gesture here asks too, with words for somebody who is done.
+    await page.goBack();
+    await expect(page.locator("#leave-says")).toHaveText("All ten trees are done. Your code is saved on this device, so you can come back to it.");
+    await page.locator("#leave .main").tap();
+    await expect(page.locator("#code")).toHaveText(code);
+    await page.locator("#round-again").tap();
+    await page.waitForTimeout(750);
+    await page.locator("#round-again").tap();
+    await expect(progress(page)).toHaveText("Tree 1 of 10");
+    await expect(page.locator("#next")).toBeFocused();
   });
 });

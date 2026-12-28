@@ -27,21 +27,30 @@ const read = () => {
 };
 /** What this tab read or saved last. If something else is there later, another tab has played on. */
 let mine = read();
+/** The browser refused the last save, so what is stored is behind what is on the screen. */
+let refused = false;
 const store: Store = {
   read,
   write(text) {
-    mine = text;
-    try { localStorage.setItem(KEY, text); } catch {
+    try {
+      localStorage.setItem(KEY, text);
+      mine = text;
+      refused = false;
+    } catch {
+      refused = true;
       // A reload will start over, so don't promise anything else.
       $("saved").textContent = "This browser won't save your progress, so don't close or reload the page before you have your code.";
     }
   },
 };
-const saves = () => mine !== null && read() === mine;
-document.addEventListener("visibilitychange", () => {
+const saves = () => !refused && mine !== null && read() === mine;
+/** Another tab or window played on: show that, before this one saves over it. */
+function catchUp() {
   const there = read();
-  if (!document.hidden && there !== null && there !== mine) location.reload();
-});
+  if (!refused && there !== null && there !== mine) location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
+addEventListener("storage", catchUp);
 
 const game = new TenTrees(engine, store);
 let rules: ReturnType<TenTrees["rules"]> | null = null;
@@ -142,26 +151,29 @@ const page = openPage(openScene(), {
 // ---- Coming back, starting over, and not leaving by accident ----
 
 const treesDone = () => (game.done.length === 1 ? "1 tree" : `${game.done.length} trees`);
-/** Starting over throws work away, so it takes two presses of the same button. */
+/** Starting over throws work away, so it takes two presses of the same button. A double tap is only the first one. */
 function startOver(id: string, then: () => void) {
   const b = $(id);
   const words = b.textContent;
-  let sure = false;
+  let sure = false, since = 0;
   const calm = () => {
     sure = false;
     b.textContent = words;
   };
-  b.onclick = () => {
+  b.onclick = (e) => {
     if (!sure) {
       sure = true;
+      since = e.timeStamp + 700;
       b.textContent = `Press again to erase ${game.done.length ? `your ${treesDone()}` : "your cuts"}`;
       return;
     }
+    if (e.timeStamp < since) return;
     calm();
     then();
     game.restart();
     over(false);
     page.show(game.moments);
+    $("next").focus({ preventScroll: true });
   };
   b.onblur = calm;
 }
@@ -187,5 +199,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-page]"
   over.scrollTop = at ? at.offsetTop - 60 : 0;
 };
 
-stay(page.closeTop, () => (saves() ? `You are on tree ${game.number} of ${TEN.length}. Your trees are saved on this device, so you can carry on later.` : `You are on tree ${game.number} of ${TEN.length}. This browser won't save your trees, so leaving starts over.`));
+stay(page.closeTop, () => (game.finished ? `All ten trees are done. ${saves() ? "Your code is saved on this device, so you can come back to it." : "This browser won't save your code, so copy it before you leave."}`
+  : saves() ? `You are on tree ${game.number} of ${TEN.length}. Your trees are saved on this device, so you can carry on later.` : `You are on tree ${game.number} of ${TEN.length}. This browser won't save your trees, so leaving starts over.`));
 dress();
