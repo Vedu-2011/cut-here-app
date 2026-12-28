@@ -7,7 +7,8 @@ function reached(from: string, seen = new Set<string>()): Set<string> {
   if (seen.has(from)) return seen;
   seen.add(from);
   const text = readFileSync(from, "utf8");
-  for (const [, path] of text.matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)) reached(resolve(dirname(from), path!), seen);
+  // "worker.ts?worker&url" is worker.ts, built as a worker. It counts like any other file.
+  for (const [, path] of text.matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)) reached(resolve(dirname(from), path!.replace(/\?.*$/, "")), seen);
   return seen;
 }
 
@@ -18,6 +19,7 @@ test("no page reaches the stand-in engine, or anything else made for tests", () 
     const files = [...reached(resolve(scripts[0]!))].map((f) => relative(".", f));
     // The real engine is in there, so the walk went all the way.
     expect(files).toContain("src/engine/index.ts");
+    expect(files).toContain("src/solver/worker.ts");
     expect(files.filter((f) => !f.startsWith("src/") || /stand-?in|mock|stub/i.test(f)), page).toEqual([]);
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/stand-?in engine|practice model/i);
   }

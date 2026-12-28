@@ -11,11 +11,13 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { Readable } from "node:stream";
-import { parseArgs } from "node:util";
+import { parseArgs, promisify } from "node:util";
+import { gzip as pack } from "node:zlib";
 import { handle } from "../src/feedback/handle.ts";
 import { Limit } from "../src/feedback/limit.ts";
 import { fileSlots } from "./file-slots.ts";
 
+const gzip = promisify(pack);
 const { values } = parseArgs({ options: { dir: { type: "string", default: "dist" }, feedback: { type: "string" } } });
 const root = resolve(values.dir);
 const port = Number(process.env.PORT ?? 3410);
@@ -24,9 +26,14 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json",
 };
 
-/** public/_headers has one block, for every page. */
-const headers = Object.fromEntries((await readFile(resolve(root, "_headers"), "utf8")).split("\n")
-  .filter((l) => /^\s+[\w-]+:/.test(l)).map((l) => [l.slice(0, l.indexOf(":")).trim(), l.slice(l.indexOf(":") + 1).trim()]));
+/** public/_headers: a line with a path, then the headers for it. A path can end in a star. Every block that fits counts. */
+const blocks: { path: string; headers: Record<string, string> }[] = [];
+for (const l of (await readFile(resolve(root, "_headers"), "utf8")).split("\n")) {
+  if (l.startsWith("/")) blocks.push({ path: l.trim(), headers: {} });
+  else if (/^\s+[\w-]+:/.test(l)) blocks.at(-1)!.headers[l.slice(0, l.indexOf(":")).trim()] = l.slice(l.indexOf(":") + 1).trim();
+}
+const headersFor = (path: string): Record<string, string> =>
+  Object.assign({}, ...blocks.filter((b) => (b.path.endsWith("*") ? path.startsWith(b.path.slice(0, -1)) : path === b.path)).map((b) => b.headers));
 
 const limit = new Limit();
 const store = values.feedback ? fileSlots(resolve(values.feedback)) : null;
@@ -42,6 +49,7 @@ createServer(async (req, res) => {
       return;
     }
     const path = decodeURIComponent(url.pathname);
+    const headers = headersFor(path);
     const file = resolve(root, `.${path.endsWith("/") ? `${path}index` : path}`);
     const inside = file.startsWith(root + sep) && !file.endsWith("_headers");
     const found = inside && (await readFile(file).then((data) => ({ data, kind: extname(file) }), () => readFile(`${file}.html`).then((data) => ({ data, kind: ".html" }), () => null)));
@@ -49,7 +57,10 @@ createServer(async (req, res) => {
       res.writeHead(404, { ...headers, "content-type": "text/plain" }).end("Not found");
       return;
     }
-    res.writeHead(200, { ...headers, "content-type": TYPES[found.kind] ?? "application/octet-stream" }).end(found.data);
+    // The host sends its text files packed, so the loading times measured here mean something.
+    const packed = found.kind !== ".woff2" && /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));
+    res.writeHead(200, { ...headers, "content-type": TYPES[found.kind] ?? "application/octet-stream", ...(packed ? { "content-encoding": "gzip", vary: "accept-encoding" } : {}) })
+      .end(packed ? await gzip(found.data) : found.data);
   } catch {
     if (!res.headersSent) res.writeHead(400);
     res.end();

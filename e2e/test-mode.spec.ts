@@ -89,7 +89,7 @@ test("all ten trees on a phone: the code holds the scores that were shown, and n
   await expect(page.locator("#end")).toBeVisible();
   await expect(page.locator("#panel")).toBeHidden();
   const code = await page.locator("#code").innerText();
-  expect(decode(code)).toEqual({ version: expect.any(Number), trees: shown });
+  expect(decode(code)).toEqual({ version: expect.any(Number), trees: shown, opened: Array(10).fill(false) });
   console.log("sample code:", code);
   for (let i = 0; i < 10; i++) {
     await expect(page.locator("#ten tbody tr").nth(i).locator("td")).toHaveText([`${shown[i]!.score}%`, `${shown[i]!.spots}`, ...beside[i]!, `${shown[i]!.cut}%`]);
