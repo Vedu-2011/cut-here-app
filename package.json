@@ -18,7 +18,7 @@
     "feedback-count": "node tools/feedback-count.ts",
     "e2e": "playwright test --workers=1",
     "engine": "node cli/engine.ts",
-    "bench:test": "python3 bench/run_tests.py",
+    "bench:test": "python3 bench/run_tests.py && python3 cli/test_plain_ai.py",
     "speed": "node cli/speed.ts",
     "sanity": "node cli/sanity.ts",
     "decode": "node tools/decode-result.ts"

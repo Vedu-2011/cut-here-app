@@ -1,0 +1,1 @@
+{"format": "cut-here/cuts", "version": 1, "for": {"engine": "cut-here-1", "seed": 2112344215, "shape": "neglected", "year": 6, "nextId": 172}, "cuts": [{"node": 19, "kind": "thin"}, {"node": 115, "kind": "thin"}, {"node": 102, "kind": "thin"}, {"node": 152, "kind": "thin"}]}

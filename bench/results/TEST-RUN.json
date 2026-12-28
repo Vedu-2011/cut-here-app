@@ -1,0 +1,15 @@
+{
+  "out": "bench/results/frozen/main.jsonl",
+  "files": "fa1ec669bb86f573",
+  "methods": {
+    "greedy": "d795cf939beb6890",
+    "greedy-any": "dca804a4b87774a0",
+    "none": null,
+    "plain-ai": "c5b2a9ec2d2c180d",
+    "quick": "3d196b8c89ffc20b",
+    "random": null,
+    "rule": null,
+    "solver": "b867345d0afca34f"
+  },
+  "started": "2026-12-27 19:19 -0800"
+}

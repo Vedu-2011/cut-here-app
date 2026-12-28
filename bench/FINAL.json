@@ -1,0 +1,2560 @@
+{
+  "set": "test",
+  "trees": 240,
+  "code": "fa1ec669bb86f573",
+  "holds": true,
+  "sentence": "On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.",
+  "beside": "Lit spots per tree: 351 with the app's plan, 331 with the rule, 364 on the uncut tree. At 20% of full sun the shares are 92.4% and 89.2%.",
+  "bars": [
+    {
+      "bar": "at least 3 points more young wood in good light",
+      "pass": true
+    },
+    {
+      "bar": "the whole 95% interval is above 0",
+      "pass": true
+    },
+    {
+      "bar": "at least as many lit spots per tree",
+      "pass": true
+    },
+    {
+      "bar": "gain above 0 in the worst shaken setting",
+      "pass": true
+    }
+  ],
+  "shaken": {
+    "settings": 28,
+    "worst": "shadeFalloff -25%",
+    "gain": 4.4219
+  },
+  "methods": {
+    "none": {
+      "share30": {
+        "mean": 62.8937,
+        "low": 61.566,
+        "high": 64.1995
+      },
+      "share20": {
+        "mean": 86.6581,
+        "low": 85.8354,
+        "high": 87.475
+      },
+      "lit30": {
+        "mean": 363.8292,
+        "low": 340.6481,
+        "high": 386.8219
+      },
+      "lit20": {
+        "mean": 535.7775,
+        "low": 495.1146,
+        "high": 575.5926
+      },
+      "spots": {
+        "mean": 649.7292,
+        "low": 595.257,
+        "high": 703.363
+      },
+      "woodRemoved": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "cuts": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 67.3948,
+            "low": 64.9209,
+            "high": 69.9014
+          },
+          "share20": {
+            "mean": 88.6591,
+            "low": 87.342,
+            "high": 89.9858
+          },
+          "lit30": {
+            "mean": 339.97,
+            "low": 295.3357,
+            "high": 384.2636
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 68.3344,
+            "low": 65.2498,
+            "high": 71.3452
+          },
+          "share20": {
+            "mean": 90.4361,
+            "low": 88.943,
+            "high": 91.8889
+          },
+          "lit30": {
+            "mean": 499.7,
+            "low": 436.7267,
+            "high": 561.6735
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 50.3744,
+            "low": 47.6646,
+            "high": 53.1963
+          },
+          "share20": {
+            "mean": 77.4789,
+            "low": 75.1523,
+            "high": 79.8105
+          },
+          "lit30": {
+            "mean": 340.96,
+            "low": 306.2529,
+            "high": 375.4667
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 65.4712,
+            "low": 63.4299,
+            "high": 67.585
+          },
+          "share20": {
+            "mean": 90.0582,
+            "low": 88.9711,
+            "high": 91.156
+          },
+          "lit30": {
+            "mean": 274.6867,
+            "low": 237.3762,
+            "high": 313.0012
+          }
+        }
+      }
+    },
+    "random": {
+      "share30": {
+        "mean": 66.736,
+        "low": 65.7801,
+        "high": 67.7128
+      },
+      "share20": {
+        "mean": 88.1968,
+        "low": 87.5926,
+        "high": 88.8145
+      },
+      "lit30": {
+        "mean": 318.3317,
+        "low": 295.4922,
+        "high": 340.9356
+      },
+      "lit20": {
+        "mean": 440.7308,
+        "low": 405.6217,
+        "high": 475.5664
+      },
+      "spots": {
+        "mean": 512.6983,
+        "low": 469.4757,
+        "high": 555.625
+      },
+      "woodRemoved": {
+        "mean": 24.5007,
+        "low": 24.4592,
+        "high": 24.5415
+      },
+      "cuts": {
+        "mean": 9.0333,
+        "low": 8.7167,
+        "high": 9.3625
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 69.8916,
+            "low": 68.2501,
+            "high": 71.5383
+          },
+          "share20": {
+            "mean": 90.2872,
+            "low": 89.3058,
+            "high": 91.2614
+          },
+          "lit30": {
+            "mean": 290.3833,
+            "low": 247.909,
+            "high": 332.7167
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 72.8833,
+            "low": 71.0808,
+            "high": 74.6317
+          },
+          "share20": {
+            "mean": 92.6175,
+            "low": 91.8004,
+            "high": 93.4468
+          },
+          "lit30": {
+            "mean": 437.5633,
+            "low": 375.0515,
+            "high": 500.9968
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 56.392,
+            "low": 53.728,
+            "high": 59.1014
+          },
+          "share20": {
+            "mean": 81.5197,
+            "low": 79.7234,
+            "high": 83.3309
+          },
+          "lit30": {
+            "mean": 315.5,
+            "low": 281.2553,
+            "high": 349.6314
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 67.7771,
+            "low": 66.455,
+            "high": 69.0786
+          },
+          "share20": {
+            "mean": 88.3628,
+            "low": 87.3084,
+            "high": 89.3552
+          },
+          "lit30": {
+            "mean": 229.88,
+            "low": 194.673,
+            "high": 266.0147
+          }
+        }
+      }
+    },
+    "rule": {
+      "share30": {
+        "mean": 68.3686,
+        "low": 67.4603,
+        "high": 69.2841
+      },
+      "share20": {
+        "mean": 89.2467,
+        "low": 88.672,
+        "high": 89.8197
+      },
+      "lit30": {
+        "mean": 331.4458,
+        "low": 307.6335,
+        "high": 355.1011
+      },
+      "lit20": {
+        "mean": 452.4325,
+        "low": 416.0307,
+        "high": 488.0063
+      },
+      "spots": {
+        "mean": 519.4408,
+        "low": 475.4713,
+        "high": 563.0834
+      },
+      "woodRemoved": {
+        "mean": 24.5303,
+        "low": 24.4894,
+        "high": 24.5705
+      },
+      "cuts": {
+        "mean": 8.2833,
+        "low": 7.9833,
+        "high": 8.5833
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 71.7082,
+            "low": 70.1997,
+            "high": 73.2073
+          },
+          "share20": {
+            "mean": 90.8821,
+            "low": 89.9234,
+            "high": 91.8328
+          },
+          "lit30": {
+            "mean": 302.78,
+            "low": 258.1099,
+            "high": 347.1383
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 73.8292,
+            "low": 72.0186,
+            "high": 75.5967
+          },
+          "share20": {
+            "mean": 93.2002,
+            "low": 92.4032,
+            "high": 93.9811
+          },
+          "lit30": {
+            "mean": 445.8133,
+            "low": 381.4265,
+            "high": 509.9502
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 58.741,
+            "low": 56.1644,
+            "high": 61.2973
+          },
+          "share20": {
+            "mean": 83.4905,
+            "low": 81.8059,
+            "high": 85.1454
+          },
+          "lit30": {
+            "mean": 338.9367,
+            "low": 300.5793,
+            "high": 377.1633
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 69.196,
+            "low": 68.065,
+            "high": 70.3318
+          },
+          "share20": {
+            "mean": 89.414,
+            "low": 88.3782,
+            "high": 90.4088
+          },
+          "lit30": {
+            "mean": 238.2533,
+            "low": 201.5365,
+            "high": 275.8838
+          }
+        }
+      }
+    },
+    "plain-ai": {
+      "share30": {
+        "mean": 68.9134,
+        "low": 67.9467,
+        "high": 69.8762
+      },
+      "share20": {
+        "mean": 90.5348,
+        "low": 89.9262,
+        "high": 91.1257
+      },
+      "lit30": {
+        "mean": 329.5817,
+        "low": 306.6015,
+        "high": 352.4217
+      },
+      "lit20": {
+        "mean": 452.4525,
+        "low": 417.2705,
+        "high": 486.7395
+      },
+      "spots": {
+        "mean": 515.3458,
+        "low": 472.7442,
+        "high": 557.6686
+      },
+      "woodRemoved": {
+        "mean": 24.1042,
+        "low": 24.0735,
+        "high": 24.1342
+      },
+      "cuts": {
+        "mean": 6.5625,
+        "low": 6.2083,
+        "high": 6.9375
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 72.3214,
+            "low": 70.7167,
+            "high": 73.9146
+          },
+          "share20": {
+            "mean": 92.3357,
+            "low": 91.3951,
+            "high": 93.2265
+          },
+          "lit30": {
+            "mean": 306.5933,
+            "low": 262.5999,
+            "high": 350.3905
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 75.2629,
+            "low": 73.3158,
+            "high": 77.1498
+          },
+          "share20": {
+            "mean": 94.2669,
+            "low": 93.3694,
+            "high": 95.1391
+          },
+          "lit30": {
+            "mean": 446.6633,
+            "low": 384.6547,
+            "high": 509.0768
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 57.2974,
+            "low": 54.6736,
+            "high": 59.9904
+          },
+          "share20": {
+            "mean": 83.1678,
+            "low": 81.2803,
+            "high": 85.0026
+          },
+          "lit30": {
+            "mean": 324.8533,
+            "low": 289.1327,
+            "high": 360.9137
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 70.772,
+            "low": 69.4374,
+            "high": 72.0836
+          },
+          "share20": {
+            "mean": 92.3691,
+            "low": 91.5362,
+            "high": 93.1565
+          },
+          "lit30": {
+            "mean": 240.2167,
+            "low": 204.6062,
+            "high": 276.2108
+          }
+        }
+      }
+    },
+    "greedy": {
+      "share30": {
+        "mean": 70.8315,
+        "low": 69.7132,
+        "high": 71.936
+      },
+      "share20": {
+        "mean": 90.4902,
+        "low": 89.8537,
+        "high": 91.1195
+      },
+      "lit30": {
+        "mean": 338.2717,
+        "low": 314.6241,
+        "high": 361.7104
+      },
+      "lit20": {
+        "mean": 455.5858,
+        "low": 419.7289,
+        "high": 491.1738
+      },
+      "spots": {
+        "mean": 522.1392,
+        "low": 477.5761,
+        "high": 566.1623
+      },
+      "woodRemoved": {
+        "mean": 23.6612,
+        "low": 23.596,
+        "high": 23.729
+      },
+      "cuts": {
+        "mean": 10.1417,
+        "low": 9.825,
+        "high": 10.4625
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 75.2321,
+            "low": 73.3049,
+            "high": 77.1986
+          },
+          "share20": {
+            "mean": 93.0543,
+            "low": 92.1522,
+            "high": 93.9636
+          },
+          "lit30": {
+            "mean": 312.1033,
+            "low": 267.3996,
+            "high": 357.0936
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 74.5266,
+            "low": 72.2449,
+            "high": 76.7481
+          },
+          "share20": {
+            "mean": 92.8981,
+            "low": 91.8427,
+            "high": 93.9216
+          },
+          "lit30": {
+            "mean": 449.2767,
+            "low": 385.8018,
+            "high": 512.3205
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 60.9299,
+            "low": 58.0231,
+            "high": 63.8753
+          },
+          "share20": {
+            "mean": 84.1767,
+            "low": 82.1609,
+            "high": 86.1904
+          },
+          "lit30": {
+            "mean": 345.2767,
+            "low": 308.0163,
+            "high": 382.2608
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 72.6374,
+            "low": 71.192,
+            "high": 74.1168
+          },
+          "share20": {
+            "mean": 91.8317,
+            "low": 91.1539,
+            "high": 92.5079
+          },
+          "lit30": {
+            "mean": 246.43,
+            "low": 209.2584,
+            "high": 284.284
+          }
+        }
+      }
+    },
+    "greedy-any": {
+      "share30": {
+        "mean": 74.2238,
+        "low": 73.1087,
+        "high": 75.3358
+      },
+      "share20": {
+        "mean": 91.9113,
+        "low": 91.3112,
+        "high": 92.5002
+      },
+      "lit30": {
+        "mean": 353.3825,
+        "low": 328.9758,
+        "high": 377.6314
+      },
+      "lit20": {
+        "mean": 460.245,
+        "low": 424.2666,
+        "high": 495.7051
+      },
+      "spots": {
+        "mean": 517.34,
+        "low": 474.1088,
+        "high": 560.1303
+      },
+      "woodRemoved": {
+        "mean": 23.6261,
+        "low": 23.5722,
+        "high": 23.6818
+      },
+      "cuts": {
+        "mean": 18.0958,
+        "low": 17.4792,
+        "high": 18.7042
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 78.0057,
+            "low": 76.2804,
+            "high": 79.7318
+          },
+          "share20": {
+            "mean": 94.0986,
+            "low": 93.2735,
+            "high": 94.9314
+          },
+          "lit30": {
+            "mean": 324.5433,
+            "low": 277.7064,
+            "high": 371.1735
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 77.7781,
+            "low": 75.5201,
+            "high": 80.0415
+          },
+          "share20": {
+            "mean": 93.9201,
+            "low": 93.0023,
+            "high": 94.846
+          },
+          "lit30": {
+            "mean": 467.35,
+            "low": 401.5357,
+            "high": 533.4881
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 64.7196,
+            "low": 61.7421,
+            "high": 67.7474
+          },
+          "share20": {
+            "mean": 86.7298,
+            "low": 84.8976,
+            "high": 88.5746
+          },
+          "lit30": {
+            "mean": 364.89,
+            "low": 326.2999,
+            "high": 403.5679
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 76.3917,
+            "low": 74.8162,
+            "high": 77.9908
+          },
+          "share20": {
+            "mean": 92.8966,
+            "low": 92.0884,
+            "high": 93.727
+          },
+          "lit30": {
+            "mean": 256.7467,
+            "low": 219.5724,
+            "high": 295.2514
+          }
+        }
+      }
+    },
+    "quick": {
+      "share30": {
+        "mean": 72.7816,
+        "low": 71.6095,
+        "high": 73.9584
+      },
+      "share20": {
+        "mean": 91.4936,
+        "low": 90.8704,
+        "high": 92.1205
+      },
+      "lit30": {
+        "mean": 345.785,
+        "low": 321.6835,
+        "high": 369.7306
+      },
+      "lit20": {
+        "mean": 459.2483,
+        "low": 423.0972,
+        "high": 494.9534
+      },
+      "spots": {
+        "mean": 520.6542,
+        "low": 476.4056,
+        "high": 564.6111
+      },
+      "woodRemoved": {
+        "mean": 23.8817,
+        "low": 23.8158,
+        "high": 23.9497
+      },
+      "cuts": {
+        "mean": 11.05,
+        "low": 10.7417,
+        "high": 11.3667
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 77.3258,
+            "low": 75.3233,
+            "high": 79.3432
+          },
+          "share20": {
+            "mean": 94.2831,
+            "low": 93.4037,
+            "high": 95.1703
+          },
+          "lit30": {
+            "mean": 320.42,
+            "low": 274.7464,
+            "high": 366.0875
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 76.4537,
+            "low": 74.1204,
+            "high": 78.778
+          },
+          "share20": {
+            "mean": 93.8438,
+            "low": 92.8002,
+            "high": 94.8778
+          },
+          "lit30": {
+            "mean": 459.4767,
+            "low": 394.8297,
+            "high": 524.5435
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 62.4437,
+            "low": 59.4288,
+            "high": 65.5446
+          },
+          "share20": {
+            "mean": 84.9966,
+            "low": 82.9976,
+            "high": 86.9928
+          },
+          "lit30": {
+            "mean": 351.7033,
+            "low": 314.1929,
+            "high": 388.7068
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 74.9031,
+            "low": 73.2526,
+            "high": 76.5741
+          },
+          "share20": {
+            "mean": 92.8508,
+            "low": 92.1813,
+            "high": 93.5326
+          },
+          "lit30": {
+            "mean": 251.54,
+            "low": 214.4103,
+            "high": 289.7968
+          }
+        }
+      }
+    },
+    "solver": {
+      "share30": {
+        "mean": 74.6674,
+        "low": 73.4793,
+        "high": 75.8388
+      },
+      "share20": {
+        "mean": 92.4093,
+        "low": 91.8129,
+        "high": 93.0045
+      },
+      "lit30": {
+        "mean": 351.1425,
+        "low": 326.7196,
+        "high": 375.3751
+      },
+      "lit20": {
+        "mean": 459.4317,
+        "low": 423.0701,
+        "high": 495.1886
+      },
+      "spots": {
+        "mean": 514.2733,
+        "low": 470.9491,
+        "high": 557.1569
+      },
+      "woodRemoved": {
+        "mean": 24.1685,
+        "low": 24.0988,
+        "high": 24.2384
+      },
+      "cuts": {
+        "mean": 11.5417,
+        "low": 11.2792,
+        "high": 11.8125
+      },
+      "byShape": {
+        "open-center": {
+          "share30": {
+            "mean": 78.7986,
+            "low": 76.793,
+            "high": 80.8375
+          },
+          "share20": {
+            "mean": 94.7941,
+            "low": 93.9535,
+            "high": 95.6441
+          },
+          "lit30": {
+            "mean": 324.0567,
+            "low": 277.8924,
+            "high": 369.9404
+          }
+        },
+        "one-trunk": {
+          "share30": {
+            "mean": 78.5785,
+            "low": 76.3759,
+            "high": 80.7774
+          },
+          "share20": {
+            "mean": 94.8888,
+            "low": 94.0354,
+            "high": 95.7502
+          },
+          "lit30": {
+            "mean": 467.0,
+            "low": 401.1207,
+            "high": 533.2123
+          }
+        },
+        "neglected": {
+          "share30": {
+            "mean": 64.0324,
+            "low": 60.8794,
+            "high": 67.2299
+          },
+          "share20": {
+            "mean": 86.0186,
+            "low": 84.0891,
+            "high": 87.9589
+          },
+          "lit30": {
+            "mean": 356.5,
+            "low": 319.2465,
+            "high": 393.5602
+          }
+        },
+        "leaning": {
+          "share30": {
+            "mean": 77.2602,
+            "low": 75.5758,
+            "high": 78.9742
+          },
+          "share20": {
+            "mean": 93.9355,
+            "low": 93.2918,
+            "high": 94.5792
+          },
+          "lit30": {
+            "mean": 257.0133,
+            "low": 219.4897,
+            "high": 295.3485
+          }
+        }
+      }
+    }
+  },
+  "solverMinus": {
+    "none": {
+      "share30": {
+        "gain": 11.7737,
+        "low": 11.3461,
+        "high": 12.2008
+      },
+      "share20": {
+        "gain": 5.7512,
+        "low": 5.3921,
+        "high": 6.1043
+      },
+      "lit30": {
+        "gain": -12.6867,
+        "low": -15.3675,
+        "high": -9.9525
+      },
+      "lit20": {
+        "gain": -76.3458,
+        "low": -81.746,
+        "high": -71.1988
+      },
+      "woodRemoved": {
+        "gain": 24.1685,
+        "low": 24.0994,
+        "high": 24.2382
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 11.4038,
+          "low": 10.5757,
+          "high": 12.218
+        },
+        "one-trunk": {
+          "gain": 10.2441,
+          "low": 9.2126,
+          "high": 11.3196
+        },
+        "neglected": {
+          "gain": 13.658,
+          "low": 12.8619,
+          "high": 14.4538
+        },
+        "leaning": {
+          "gain": 11.789,
+          "low": 11.0634,
+          "high": 12.4928
+        }
+      },
+      "treesWon": 240,
+      "treesTied": 0,
+      "treesLost": 0
+    },
+    "random": {
+      "share30": {
+        "gain": 7.9314,
+        "low": 7.3987,
+        "high": 8.4722
+      },
+      "share20": {
+        "gain": 4.2125,
+        "low": 3.8146,
+        "high": 4.6184
+      },
+      "lit30": {
+        "gain": 32.8108,
+        "low": 30.0923,
+        "high": 35.6818
+      },
+      "lit20": {
+        "gain": 18.7008,
+        "low": 16.13,
+        "high": 21.5558
+      },
+      "woodRemoved": {
+        "gain": -0.3322,
+        "low": -0.4139,
+        "high": -0.2494
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 8.907,
+          "low": 7.7879,
+          "high": 10.081
+        },
+        "one-trunk": {
+          "gain": 5.6952,
+          "low": 4.7234,
+          "high": 6.7383
+        },
+        "neglected": {
+          "gain": 7.6403,
+          "low": 6.7595,
+          "high": 8.5444
+        },
+        "leaning": {
+          "gain": 9.483,
+          "low": 8.271,
+          "high": 10.8236
+        }
+      },
+      "treesWon": 239,
+      "treesTied": 0,
+      "treesLost": 1
+    },
+    "rule": {
+      "share30": {
+        "gain": 6.2988,
+        "low": 5.7552,
+        "high": 6.8468
+      },
+      "share20": {
+        "gain": 3.1626,
+        "low": 2.7572,
+        "high": 3.5786
+      },
+      "lit30": {
+        "gain": 19.6967,
+        "low": 17.6866,
+        "high": 21.7534
+      },
+      "lit20": {
+        "gain": 6.9992,
+        "low": 5.0408,
+        "high": 8.9825
+      },
+      "woodRemoved": {
+        "gain": -0.3618,
+        "low": -0.4399,
+        "high": -0.2838
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 7.0903,
+          "low": 5.8923,
+          "high": 8.3508
+        },
+        "one-trunk": {
+          "gain": 4.7492,
+          "low": 3.8339,
+          "high": 5.7462
+        },
+        "neglected": {
+          "gain": 5.2914,
+          "low": 4.3819,
+          "high": 6.2336
+        },
+        "leaning": {
+          "gain": 8.0642,
+          "low": 6.7789,
+          "high": 9.4484
+        }
+      },
+      "treesWon": 235,
+      "treesTied": 0,
+      "treesLost": 5
+    },
+    "plain-ai": {
+      "share30": {
+        "gain": 5.754,
+        "low": 5.2531,
+        "high": 6.2597
+      },
+      "share20": {
+        "gain": 1.8744,
+        "low": 1.5665,
+        "high": 2.1977
+      },
+      "lit30": {
+        "gain": 21.5608,
+        "low": 18.94,
+        "high": 24.3234
+      },
+      "lit20": {
+        "gain": 6.9792,
+        "low": 4.1725,
+        "high": 10.0119
+      },
+      "woodRemoved": {
+        "gain": 0.0643,
+        "low": -0.0102,
+        "high": 0.1404
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 6.4772,
+          "low": 5.3547,
+          "high": 7.6907
+        },
+        "one-trunk": {
+          "gain": 3.3155,
+          "low": 2.5743,
+          "high": 4.1115
+        },
+        "neglected": {
+          "gain": 6.735,
+          "low": 5.807,
+          "high": 7.6606
+        },
+        "leaning": {
+          "gain": 6.4882,
+          "low": 5.4067,
+          "high": 7.6741
+        }
+      },
+      "treesWon": 231,
+      "treesTied": 0,
+      "treesLost": 9
+    },
+    "greedy": {
+      "share30": {
+        "gain": 3.8359,
+        "low": 3.578,
+        "high": 4.0964
+      },
+      "share20": {
+        "gain": 1.9191,
+        "low": 1.7098,
+        "high": 2.1434
+      },
+      "lit30": {
+        "gain": 12.8708,
+        "low": 11.0958,
+        "high": 14.7709
+      },
+      "lit20": {
+        "gain": 3.8458,
+        "low": 2.0916,
+        "high": 5.7067
+      },
+      "woodRemoved": {
+        "gain": 0.5073,
+        "low": 0.4158,
+        "high": 0.5985
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 3.5665,
+          "low": 3.188,
+          "high": 3.9567
+        },
+        "one-trunk": {
+          "gain": 4.0518,
+          "low": 3.4964,
+          "high": 4.6135
+        },
+        "neglected": {
+          "gain": 3.1025,
+          "low": 2.6245,
+          "high": 3.5952
+        },
+        "leaning": {
+          "gain": 4.6228,
+          "low": 4.0026,
+          "high": 5.2643
+        }
+      },
+      "treesWon": 233,
+      "treesTied": 0,
+      "treesLost": 7
+    },
+    "greedy-any": {
+      "share30": {
+        "gain": 0.4436,
+        "low": 0.1748,
+        "high": 0.7116
+      },
+      "share20": {
+        "gain": 0.498,
+        "low": 0.3046,
+        "high": 0.6913
+      },
+      "lit30": {
+        "gain": -2.24,
+        "low": -3.5067,
+        "high": -0.97
+      },
+      "lit20": {
+        "gain": -0.8133,
+        "low": -2.2026,
+        "high": 0.5801
+      },
+      "woodRemoved": {
+        "gain": 0.5424,
+        "low": 0.4526,
+        "high": 0.6329
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 0.7929,
+          "low": 0.216,
+          "high": 1.4074
+        },
+        "one-trunk": {
+          "gain": 0.8004,
+          "low": 0.4079,
+          "high": 1.2008
+        },
+        "neglected": {
+          "gain": -0.6873,
+          "low": -1.2645,
+          "high": -0.1012
+        },
+        "leaning": {
+          "gain": 0.8685,
+          "low": 0.3165,
+          "high": 1.442
+        }
+      },
+      "treesWon": 130,
+      "treesTied": 0,
+      "treesLost": 110
+    },
+    "quick": {
+      "share30": {
+        "gain": 1.8858,
+        "low": 1.6626,
+        "high": 2.1118
+      },
+      "share20": {
+        "gain": 0.9157,
+        "low": 0.759,
+        "high": 1.0725
+      },
+      "lit30": {
+        "gain": 5.3575,
+        "low": 4.1641,
+        "high": 6.6184
+      },
+      "lit20": {
+        "gain": 0.1833,
+        "low": -1.3075,
+        "high": 1.6859
+      },
+      "woodRemoved": {
+        "gain": 0.2868,
+        "low": 0.1882,
+        "high": 0.3837
+      },
+      "byShape": {
+        "open-center": {
+          "gain": 1.4728,
+          "low": 1.1557,
+          "high": 1.7801
+        },
+        "one-trunk": {
+          "gain": 2.1248,
+          "low": 1.7066,
+          "high": 2.5281
+        },
+        "neglected": {
+          "gain": 1.5887,
+          "low": 1.131,
+          "high": 2.0734
+        },
+        "leaning": {
+          "gain": 2.3571,
+          "low": 1.7712,
+          "high": 2.9387
+        }
+      },
+      "treesWon": 214,
+      "treesTied": 0,
+      "treesLost": 26
+    }
+  },
+  "plainAi": {
+    "trees": 240,
+    "secondTries": 4,
+    "misses": 0,
+    "goodAnswersOnly": {
+      "trees": 240,
+      "plainAi": {
+        "mean": 68.9134,
+        "low": 67.9545,
+        "high": 69.8678
+      },
+      "solverMinus": {
+        "gain": 5.754,
+        "low": 5.2531,
+        "high": 6.2597
+      }
+    }
+  },
+  "liveBranchesCut": {
+    "greedy": {
+      "mean": 9.375,
+      "most": 12
+    },
+    "greedy-any": {
+      "mean": 17.2833,
+      "most": 27
+    },
+    "quick": {
+      "mean": 10.2583,
+      "most": 12
+    },
+    "solver": {
+      "mean": 10.7833,
+      "most": 12
+    }
+  },
+  "noPlan": {
+    "greedy": [],
+    "greedy-any": [],
+    "quick": [],
+    "solver": []
+  },
+  "threeSummers": {
+    "methods": {
+      "none": {
+        "share30": {
+          "mean": 49.2508,
+          "low": 47.7785,
+          "high": 50.7146
+        },
+        "share20": {
+          "mean": 76.8224,
+          "low": 75.5739,
+          "high": 78.0593
+        },
+        "lit30": {
+          "mean": 643.4742,
+          "low": 613.54,
+          "high": 673.1066
+        },
+        "lit20": {
+          "mean": 1069.7,
+          "low": 1007.3563,
+          "high": 1131.1249
+        },
+        "spots": {
+          "mean": 1510.8967,
+          "low": 1397.1204,
+          "high": 1622.5009
+        },
+        "woodRemoved": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "cuts": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 54.1729,
+              "low": 51.2744,
+              "high": 57.1893
+            },
+            "share20": {
+              "mean": 80.3908,
+              "low": 78.1515,
+              "high": 82.6935
+            },
+            "lit30": {
+              "mean": 626.4067,
+              "low": 565.1762,
+              "high": 686.8206
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 50.937,
+              "low": 47.3426,
+              "high": 54.6265
+            },
+            "share20": {
+              "mean": 78.4648,
+              "low": 75.4348,
+              "high": 81.4551
+            },
+            "lit30": {
+              "mean": 877.3467,
+              "low": 801.3787,
+              "high": 951.7272
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 38.6742,
+              "low": 36.8134,
+              "high": 40.6111
+            },
+            "share20": {
+              "mean": 66.1361,
+              "low": 63.7713,
+              "high": 68.5617
+            },
+            "lit30": {
+              "mean": 555.03,
+              "low": 510.2999,
+              "high": 599.6734
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 53.219,
+              "low": 50.3339,
+              "high": 56.1671
+            },
+            "share20": {
+              "mean": 82.298,
+              "low": 80.1477,
+              "high": 84.4584
+            },
+            "lit30": {
+              "mean": 515.1133,
+              "low": 461.4103,
+              "high": 568.5041
+            }
+          }
+        }
+      },
+      "random": {
+        "share30": {
+          "mean": 54.6654,
+          "low": 53.1486,
+          "high": 56.1591
+        },
+        "share20": {
+          "mean": 81.4722,
+          "low": 80.3737,
+          "high": 82.5562
+        },
+        "lit30": {
+          "mean": 607.22,
+          "low": 576.4442,
+          "high": 637.3408
+        },
+        "lit20": {
+          "mean": 973.0433,
+          "low": 911.4171,
+          "high": 1033.847
+        },
+        "spots": {
+          "mean": 1279.9767,
+          "low": 1182.474,
+          "high": 1377.0843
+        },
+        "woodRemoved": {
+          "mean": 24.5007,
+          "low": 24.4592,
+          "high": 24.5415
+        },
+        "cuts": {
+          "mean": 9.0333,
+          "low": 8.7167,
+          "high": 9.3625
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 58.9435,
+              "low": 56.0429,
+              "high": 61.9258
+            },
+            "share20": {
+              "mean": 84.3541,
+              "low": 82.4305,
+              "high": 86.299
+            },
+            "lit30": {
+              "mean": 581.2767,
+              "low": 518.9733,
+              "high": 642.8337
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 58.2843,
+              "low": 54.5644,
+              "high": 62.0506
+            },
+            "share20": {
+              "mean": 84.8636,
+              "low": 82.4342,
+              "high": 87.2309
+            },
+            "lit30": {
+              "mean": 837.6067,
+              "low": 757.9951,
+              "high": 915.3113
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 41.4337,
+              "low": 39.2216,
+              "high": 43.7163
+            },
+            "share20": {
+              "mean": 69.5237,
+              "low": 66.9649,
+              "high": 72.1075
+            },
+            "lit30": {
+              "mean": 530.8133,
+              "low": 488.7863,
+              "high": 572.2711
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 60.0,
+              "low": 57.1127,
+              "high": 62.905
+            },
+            "share20": {
+              "mean": 87.1473,
+              "low": 85.5186,
+              "high": 88.7417
+            },
+            "lit30": {
+              "mean": 479.1833,
+              "low": 424.6606,
+              "high": 533.6405
+            }
+          }
+        }
+      },
+      "rule": {
+        "share30": {
+          "mean": 54.6412,
+          "low": 53.1374,
+          "high": 56.1319
+        },
+        "share20": {
+          "mean": 81.174,
+          "low": 80.07,
+          "high": 82.2741
+        },
+        "lit30": {
+          "mean": 623.8725,
+          "low": 592.4945,
+          "high": 655.0186
+        },
+        "lit20": {
+          "mean": 996.9167,
+          "low": 934.0263,
+          "high": 1058.9753
+        },
+        "spots": {
+          "mean": 1322.5092,
+          "low": 1221.1153,
+          "high": 1422.5582
+        },
+        "woodRemoved": {
+          "mean": 24.5303,
+          "low": 24.4894,
+          "high": 24.5705
+        },
+        "cuts": {
+          "mean": 8.2833,
+          "low": 7.9833,
+          "high": 8.5833
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 59.7443,
+              "low": 56.8765,
+              "high": 62.6741
+            },
+            "share20": {
+              "mean": 84.8671,
+              "low": 82.943,
+              "high": 86.7857
+            },
+            "lit30": {
+              "mean": 610.4567,
+              "low": 544.5425,
+              "high": 675.1437
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 57.8655,
+              "low": 54.1711,
+              "high": 61.5846
+            },
+            "share20": {
+              "mean": 84.472,
+              "low": 82.0412,
+              "high": 86.8524
+            },
+            "lit30": {
+              "mean": 839.8333,
+              "low": 760.5028,
+              "high": 917.6068
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 40.8391,
+              "low": 38.6147,
+              "high": 43.1734
+            },
+            "share20": {
+              "mean": 68.2734,
+              "low": 65.6389,
+              "high": 70.9768
+            },
+            "lit30": {
+              "mean": 554.4633,
+              "low": 509.2423,
+              "high": 599.6127
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 60.116,
+              "low": 57.2414,
+              "high": 62.9903
+            },
+            "share20": {
+              "mean": 87.0836,
+              "low": 85.4688,
+              "high": 88.6637
+            },
+            "lit30": {
+              "mean": 490.7367,
+              "low": 433.4931,
+              "high": 547.6287
+            }
+          }
+        }
+      },
+      "plain-ai": {
+        "share30": {
+          "mean": 53.8931,
+          "low": 52.4539,
+          "high": 55.3065
+        },
+        "share20": {
+          "mean": 81.2072,
+          "low": 80.1789,
+          "high": 82.2322
+        },
+        "lit30": {
+          "mean": 605.2583,
+          "low": 575.4092,
+          "high": 635.1846
+        },
+        "lit20": {
+          "mean": 976.59,
+          "low": 916.0602,
+          "high": 1036.3606
+        },
+        "spots": {
+          "mean": 1282.5475,
+          "low": 1187.3778,
+          "high": 1376.2857
+        },
+        "woodRemoved": {
+          "mean": 24.1042,
+          "low": 24.0735,
+          "high": 24.1342
+        },
+        "cuts": {
+          "mean": 6.5625,
+          "low": 6.2083,
+          "high": 6.9375
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 58.0968,
+              "low": 55.2044,
+              "high": 61.0674
+            },
+            "share20": {
+              "mean": 84.1164,
+              "low": 82.1339,
+              "high": 86.1264
+            },
+            "lit30": {
+              "mean": 594.7967,
+              "low": 531.0858,
+              "high": 657.1303
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 57.6419,
+              "low": 54.176,
+              "high": 61.1588
+            },
+            "share20": {
+              "mean": 85.0634,
+              "low": 82.9011,
+              "high": 87.1604
+            },
+            "lit30": {
+              "mean": 820.51,
+              "low": 744.3557,
+              "high": 895.5468
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 40.8693,
+              "low": 38.8267,
+              "high": 42.9765
+            },
+            "share20": {
+              "mean": 68.8918,
+              "low": 66.4955,
+              "high": 71.3579
+            },
+            "lit30": {
+              "mean": 534.6233,
+              "low": 490.7523,
+              "high": 578.6103
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 58.9644,
+              "low": 56.1898,
+              "high": 61.7653
+            },
+            "share20": {
+              "mean": 86.7571,
+              "low": 85.1462,
+              "high": 88.3394
+            },
+            "lit30": {
+              "mean": 471.1033,
+              "low": 418.8114,
+              "high": 523.1805
+            }
+          }
+        }
+      },
+      "greedy": {
+        "share30": {
+          "mean": 53.4495,
+          "low": 51.9858,
+          "high": 54.8859
+        },
+        "share20": {
+          "mean": 80.2278,
+          "low": 79.1288,
+          "high": 81.3219
+        },
+        "lit30": {
+          "mean": 622.0658,
+          "low": 589.6715,
+          "high": 654.5319
+        },
+        "lit20": {
+          "mean": 1003.99,
+          "low": 939.3876,
+          "high": 1068.017
+        },
+        "spots": {
+          "mean": 1349.4225,
+          "low": 1244.1051,
+          "high": 1453.0686
+        },
+        "woodRemoved": {
+          "mean": 23.6612,
+          "low": 23.596,
+          "high": 23.729
+        },
+        "cuts": {
+          "mean": 10.1417,
+          "low": 9.825,
+          "high": 10.4625
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 58.605,
+              "low": 55.6926,
+              "high": 61.5975
+            },
+            "share20": {
+              "mean": 83.6567,
+              "low": 81.68,
+              "high": 85.6302
+            },
+            "lit30": {
+              "mean": 608.3733,
+              "low": 541.9963,
+              "high": 674.6015
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 55.9134,
+              "low": 52.4645,
+              "high": 59.4248
+            },
+            "share20": {
+              "mean": 83.0935,
+              "low": 80.6797,
+              "high": 85.4576
+            },
+            "lit30": {
+              "mean": 834.64,
+              "low": 750.3499,
+              "high": 917.5392
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 40.9541,
+              "low": 38.6327,
+              "high": 43.3758
+            },
+            "share20": {
+              "mean": 67.7232,
+              "low": 65.0615,
+              "high": 70.4309
+            },
+            "lit30": {
+              "mean": 560.35,
+              "low": 516.2128,
+              "high": 604.0068
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 58.3254,
+              "low": 55.6185,
+              "high": 61.0138
+            },
+            "share20": {
+              "mean": 86.4379,
+              "low": 84.8703,
+              "high": 87.9344
+            },
+            "lit30": {
+              "mean": 484.9,
+              "low": 426.5852,
+              "high": 542.3513
+            }
+          }
+        }
+      },
+      "greedy-any": {
+        "share30": {
+          "mean": 53.6304,
+          "low": 52.2098,
+          "high": 55.0451
+        },
+        "share20": {
+          "mean": 80.2699,
+          "low": 79.2166,
+          "high": 81.309
+        },
+        "lit30": {
+          "mean": 638.935,
+          "low": 605.3882,
+          "high": 672.3577
+        },
+        "lit20": {
+          "mean": 1029.8075,
+          "low": 962.2093,
+          "high": 1096.2616
+        },
+        "spots": {
+          "mean": 1380.0858,
+          "low": 1271.6521,
+          "high": 1486.4688
+        },
+        "woodRemoved": {
+          "mean": 23.6261,
+          "low": 23.5722,
+          "high": 23.6818
+        },
+        "cuts": {
+          "mean": 18.0958,
+          "low": 17.4792,
+          "high": 18.7042
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 58.9469,
+              "low": 56.2126,
+              "high": 61.7691
+            },
+            "share20": {
+              "mean": 83.7767,
+              "low": 82.0044,
+              "high": 85.5674
+            },
+            "lit30": {
+              "mean": 626.8333,
+              "low": 556.6966,
+              "high": 695.9634
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 56.3987,
+              "low": 52.933,
+              "high": 59.909
+            },
+            "share20": {
+              "mean": 83.2671,
+              "low": 80.9543,
+              "high": 85.5259
+            },
+            "lit30": {
+              "mean": 858.1333,
+              "low": 771.1858,
+              "high": 943.2565
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 40.7574,
+              "low": 38.4151,
+              "high": 43.228
+            },
+            "share20": {
+              "mean": 67.6697,
+              "low": 64.9862,
+              "high": 70.3861
+            },
+            "lit30": {
+              "mean": 576.47,
+              "low": 529.9792,
+              "high": 622.3468
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 58.4185,
+              "low": 55.9102,
+              "high": 60.9232
+            },
+            "share20": {
+              "mean": 86.3661,
+              "low": 85.047,
+              "high": 87.6395
+            },
+            "lit30": {
+              "mean": 494.3033,
+              "low": 434.9821,
+              "high": 553.2976
+            }
+          }
+        }
+      },
+      "quick": {
+        "share30": {
+          "mean": 53.4902,
+          "low": 52.0145,
+          "high": 54.9526
+        },
+        "share20": {
+          "mean": 80.3714,
+          "low": 79.3043,
+          "high": 81.4466
+        },
+        "lit30": {
+          "mean": 628.5167,
+          "low": 595.9289,
+          "high": 660.924
+        },
+        "lit20": {
+          "mean": 1018.625,
+          "low": 952.1096,
+          "high": 1083.9518
+        },
+        "spots": {
+          "mean": 1362.87,
+          "low": 1256.3888,
+          "high": 1467.9976
+        },
+        "woodRemoved": {
+          "mean": 23.8817,
+          "low": 23.8158,
+          "high": 23.9497
+        },
+        "cuts": {
+          "mean": 11.05,
+          "low": 10.7417,
+          "high": 11.3667
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 58.508,
+              "low": 55.6232,
+              "high": 61.4624
+            },
+            "share20": {
+              "mean": 83.7031,
+              "low": 81.7846,
+              "high": 85.6185
+            },
+            "lit30": {
+              "mean": 615.6433,
+              "low": 548.6528,
+              "high": 682.0541
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 56.1146,
+              "low": 52.5917,
+              "high": 59.6612
+            },
+            "share20": {
+              "mean": 83.3521,
+              "low": 81.0181,
+              "high": 85.6419
+            },
+            "lit30": {
+              "mean": 844.6433,
+              "low": 759.58,
+              "high": 928.2414
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 40.8497,
+              "low": 38.6077,
+              "high": 43.195
+            },
+            "share20": {
+              "mean": 67.9798,
+              "low": 65.3557,
+              "high": 70.6809
+            },
+            "lit30": {
+              "mean": 566.7333,
+              "low": 521.8142,
+              "high": 611.4239
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 58.4884,
+              "low": 55.7098,
+              "high": 61.2634
+            },
+            "share20": {
+              "mean": 86.4507,
+              "low": 85.0138,
+              "high": 87.8544
+            },
+            "lit30": {
+              "mean": 487.0467,
+              "low": 429.4723,
+              "high": 544.8647
+            }
+          }
+        }
+      },
+      "solver": {
+        "share30": {
+          "mean": 53.9712,
+          "low": 52.4942,
+          "high": 55.4294
+        },
+        "share20": {
+          "mean": 80.8245,
+          "low": 79.7723,
+          "high": 81.8543
+        },
+        "lit30": {
+          "mean": 634.605,
+          "low": 601.68,
+          "high": 667.2061
+        },
+        "lit20": {
+          "mean": 1025.1633,
+          "low": 958.5545,
+          "high": 1090.7965
+        },
+        "spots": {
+          "mean": 1359.7108,
+          "low": 1255.1166,
+          "high": 1463.5369
+        },
+        "woodRemoved": {
+          "mean": 24.1685,
+          "low": 24.0988,
+          "high": 24.2384
+        },
+        "cuts": {
+          "mean": 11.5417,
+          "low": 11.2792,
+          "high": 11.8125
+        },
+        "byShape": {
+          "open-center": {
+            "share30": {
+              "mean": 59.0313,
+              "low": 56.0858,
+              "high": 62.0066
+            },
+            "share20": {
+              "mean": 84.2009,
+              "low": 82.3104,
+              "high": 86.0741
+            },
+            "lit30": {
+              "mean": 620.5667,
+              "low": 552.946,
+              "high": 687.4603
+            }
+          },
+          "one-trunk": {
+            "share30": {
+              "mean": 57.0489,
+              "low": 53.6011,
+              "high": 60.5643
+            },
+            "share20": {
+              "mean": 84.2342,
+              "low": 82.0486,
+              "high": 86.39
+            },
+            "lit30": {
+              "mean": 856.66,
+              "low": 770.7886,
+              "high": 940.8525
+            }
+          },
+          "neglected": {
+            "share30": {
+              "mean": 41.0581,
+              "low": 38.6999,
+              "high": 43.5445
+            },
+            "share20": {
+              "mean": 68.0803,
+              "low": 65.4328,
+              "high": 70.8088
+            },
+            "lit30": {
+              "mean": 568.8267,
+              "low": 524.3194,
+              "high": 613.1068
+            }
+          },
+          "leaning": {
+            "share30": {
+              "mean": 58.7466,
+              "low": 56.0069,
+              "high": 61.4805
+            },
+            "share20": {
+              "mean": 86.7826,
+              "low": 85.4448,
+              "high": 88.0721
+            },
+            "lit30": {
+              "mean": 492.3667,
+              "low": 433.9291,
+              "high": 550.2
+            }
+          }
+        }
+      }
+    },
+    "solverMinus": {
+      "none": {
+        "share30": {
+          "gain": 4.7204,
+          "low": 4.3903,
+          "high": 5.064
+        },
+        "share20": {
+          "gain": 4.0021,
+          "low": 3.5847,
+          "high": 4.4253
+        },
+        "lit30": {
+          "gain": -8.8692,
+          "low": -12.8419,
+          "high": -4.7345
+        },
+        "lit20": {
+          "gain": -44.5367,
+          "low": -51.02,
+          "high": -37.9049
+        },
+        "woodRemoved": {
+          "gain": 24.1685,
+          "low": 24.0994,
+          "high": 24.2382
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 4.8584,
+            "low": 4.1668,
+            "high": 5.5613
+          },
+          "one-trunk": {
+            "gain": 6.1119,
+            "low": 5.5336,
+            "high": 6.6661
+          },
+          "neglected": {
+            "gain": 2.3839,
+            "low": 1.7431,
+            "high": 3.1061
+          },
+          "leaning": {
+            "gain": 5.5276,
+            "low": 4.8206,
+            "high": 6.2178
+          }
+        },
+        "treesWon": 230,
+        "treesTied": 0,
+        "treesLost": 10
+      },
+      "random": {
+        "share30": {
+          "gain": -0.6941,
+          "low": -1.0119,
+          "high": -0.3741
+        },
+        "share20": {
+          "gain": -0.6477,
+          "low": -0.9282,
+          "high": -0.3685
+        },
+        "lit30": {
+          "gain": 27.385,
+          "low": 22.8499,
+          "high": 32.1134
+        },
+        "lit20": {
+          "gain": 52.12,
+          "low": 44.1782,
+          "high": 60.463
+        },
+        "woodRemoved": {
+          "gain": -0.3322,
+          "low": -0.4139,
+          "high": -0.2494
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 0.0878,
+            "low": -0.6449,
+            "high": 0.8428
+          },
+          "one-trunk": {
+            "gain": -1.2353,
+            "low": -1.8089,
+            "high": -0.6339
+          },
+          "neglected": {
+            "gain": -0.3756,
+            "low": -0.8741,
+            "high": 0.1787
+          },
+          "leaning": {
+            "gain": -1.2534,
+            "low": -1.9575,
+            "high": -0.5539
+          }
+        },
+        "treesWon": 84,
+        "treesTied": 0,
+        "treesLost": 156
+      },
+      "rule": {
+        "share30": {
+          "gain": -0.67,
+          "low": -0.9529,
+          "high": -0.3943
+        },
+        "share20": {
+          "gain": -0.3495,
+          "low": -0.5797,
+          "high": -0.1212
+        },
+        "lit30": {
+          "gain": 10.7325,
+          "low": 6.8232,
+          "high": 14.6835
+        },
+        "lit20": {
+          "gain": 28.2467,
+          "low": 21.6349,
+          "high": 35.1459
+        },
+        "woodRemoved": {
+          "gain": -0.3618,
+          "low": -0.4399,
+          "high": -0.2838
+        },
+        "byShape": {
+          "open-center": {
+            "gain": -0.713,
+            "low": -1.3205,
+            "high": -0.1182
+          },
+          "one-trunk": {
+            "gain": -0.8165,
+            "low": -1.3666,
+            "high": -0.2545
+          },
+          "neglected": {
+            "gain": 0.2189,
+            "low": -0.1466,
+            "high": 0.5955
+          },
+          "leaning": {
+            "gain": -1.3694,
+            "low": -2.0549,
+            "high": -0.7374
+          }
+        },
+        "treesWon": 94,
+        "treesTied": 0,
+        "treesLost": 146
+      },
+      "plain-ai": {
+        "share30": {
+          "gain": 0.0781,
+          "low": -0.2495,
+          "high": 0.409
+        },
+        "share20": {
+          "gain": -0.3827,
+          "low": -0.6613,
+          "high": -0.1084
+        },
+        "lit30": {
+          "gain": 29.3467,
+          "low": 24.2583,
+          "high": 34.6333
+        },
+        "lit20": {
+          "gain": 48.5733,
+          "low": 39.268,
+          "high": 58.2837
+        },
+        "woodRemoved": {
+          "gain": 0.0643,
+          "low": -0.0102,
+          "high": 0.1404
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 0.9345,
+            "low": 0.282,
+            "high": 1.5741
+          },
+          "one-trunk": {
+            "gain": -0.593,
+            "low": -1.1565,
+            "high": -0.0301
+          },
+          "neglected": {
+            "gain": 0.1888,
+            "low": -0.3942,
+            "high": 0.8416
+          },
+          "leaning": {
+            "gain": -0.2178,
+            "low": -0.9668,
+            "high": 0.5222
+          }
+        },
+        "treesWon": 121,
+        "treesTied": 0,
+        "treesLost": 119
+      },
+      "greedy": {
+        "share30": {
+          "gain": 0.5217,
+          "low": 0.2781,
+          "high": 0.7597
+        },
+        "share20": {
+          "gain": 0.5967,
+          "low": 0.3811,
+          "high": 0.8187
+        },
+        "lit30": {
+          "gain": 12.5392,
+          "low": 9.6624,
+          "high": 15.5158
+        },
+        "lit20": {
+          "gain": 21.1733,
+          "low": 16.4591,
+          "high": 26.3326
+        },
+        "woodRemoved": {
+          "gain": 0.5073,
+          "low": 0.4158,
+          "high": 0.5985
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 0.4263,
+            "low": 0.095,
+            "high": 0.7559
+          },
+          "one-trunk": {
+            "gain": 1.1356,
+            "low": 0.55,
+            "high": 1.7093
+          },
+          "neglected": {
+            "gain": 0.1039,
+            "low": -0.248,
+            "high": 0.4538
+          },
+          "leaning": {
+            "gain": 0.4212,
+            "low": -0.1961,
+            "high": 1.0094
+          }
+        },
+        "treesWon": 156,
+        "treesTied": 0,
+        "treesLost": 84
+      },
+      "greedy-any": {
+        "share30": {
+          "gain": 0.3408,
+          "low": 0.103,
+          "high": 0.5796
+        },
+        "share20": {
+          "gain": 0.5546,
+          "low": 0.3623,
+          "high": 0.7437
+        },
+        "lit30": {
+          "gain": -4.33,
+          "low": -7.4292,
+          "high": -1.1458
+        },
+        "lit20": {
+          "gain": -4.6442,
+          "low": -8.4302,
+          "high": -0.8416
+        },
+        "woodRemoved": {
+          "gain": 0.5424,
+          "low": 0.4526,
+          "high": 0.6329
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 0.0844,
+            "low": -0.4233,
+            "high": 0.602
+          },
+          "one-trunk": {
+            "gain": 0.6503,
+            "low": 0.1824,
+            "high": 1.1227
+          },
+          "neglected": {
+            "gain": 0.3006,
+            "low": -0.0812,
+            "high": 0.7332
+          },
+          "leaning": {
+            "gain": 0.3281,
+            "low": -0.1776,
+            "high": 0.8537
+          }
+        },
+        "treesWon": 135,
+        "treesTied": 0,
+        "treesLost": 105
+      },
+      "quick": {
+        "share30": {
+          "gain": 0.481,
+          "low": 0.2322,
+          "high": 0.724
+        },
+        "share20": {
+          "gain": 0.4531,
+          "low": 0.2687,
+          "high": 0.6433
+        },
+        "lit30": {
+          "gain": 6.0883,
+          "low": 3.3333,
+          "high": 8.8733
+        },
+        "lit20": {
+          "gain": 6.5383,
+          "low": 2.8531,
+          "high": 10.4617
+        },
+        "woodRemoved": {
+          "gain": 0.2868,
+          "low": 0.1882,
+          "high": 0.3837
+        },
+        "byShape": {
+          "open-center": {
+            "gain": 0.5233,
+            "low": 0.0461,
+            "high": 0.9861
+          },
+          "one-trunk": {
+            "gain": 0.9343,
+            "low": 0.4172,
+            "high": 1.4583
+          },
+          "neglected": {
+            "gain": 0.2084,
+            "low": -0.1739,
+            "high": 0.6095
+          },
+          "leaning": {
+            "gain": 0.2582,
+            "low": -0.3437,
+            "high": 0.8343
+          }
+        },
+        "treesWon": 151,
+        "treesTied": 0,
+        "treesLost": 89
+      }
+    }
+  },
+  "lostToRule": [
+    {
+      "points": -1.9357,
+      "shape": "one-trunk",
+      "seed": 2054257325,
+      "litSolver": 652.6,
+      "litRule": 674.2
+    },
+    {
+      "points": -0.4593,
+      "shape": "neglected",
+      "seed": 2606698376,
+      "litSolver": 521.6,
+      "litRule": 509.2
+    },
+    {
+      "points": -0.2439,
+      "shape": "neglected",
+      "seed": 2380134088,
+      "litSolver": 448.2,
+      "litRule": 462.6
+    },
+    {
+      "points": -0.1602,
+      "shape": "neglected",
+      "seed": 2750601004,
+      "litSolver": 584.2,
+      "litRule": 599.6
+    },
+    {
+      "points": -0.1177,
+      "shape": "neglected",
+      "seed": 2878618329,
+      "litSolver": 619.2,
+      "litRule": 628.4
+    }
+  ]
+}
