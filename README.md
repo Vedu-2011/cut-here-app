@@ -88,7 +88,7 @@ Jeff is the only outside person so far, and hasn't tried the new version yet. Mo
 
 ## AI use
 
-AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), and approved the look. Recording the video in my own voice is my part too.
+AI use, stated plainly: Claude, Anthropic's AI, wrote, tested and reviewed this app, including the detailed build plans, the tests, the test plan and this page. My part: I chose the project and planned it out, made the decisions the AI brought to me (for example what could be made public and what money could be spent), and approved the look. Recording the video in my own voice is my part too.
 
 Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
 
