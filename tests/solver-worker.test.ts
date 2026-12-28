@@ -1,5 +1,5 @@
 import { Worker as Thread } from "node:worker_threads";
-import { expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { grow } from "../src/engine/index.ts";
 import { askSolver, Cancelled } from "../src/solver/client.ts";
 import type { Question } from "../src/solver/client.ts";
@@ -90,3 +90,47 @@ test("a tree with nothing to cut gives a plain error", async () => {
   await expect(askSolver(grow(1, "one-trunk", 1), { worker: () => page }).answer).rejects.toThrow("no way to cut this tree");
   await gone;
 }, 30_000);
+
+/** A worker that starts and then never says a word, unless the test speaks for it. */
+function mute() {
+  const page = { onmessage: null, onerror: null, postMessage: vi.fn(), terminate: vi.fn() } as unknown as ReturnType<NonNullable<Question["worker"]>>;
+  return page;
+}
+
+describe("a worker that is gone", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  test("a minute without a word ends it, so the page never waits for good", async () => {
+    vi.useFakeTimers();
+    const page = mute();
+    const failed = expect(askSolver(tree, { worker: () => page }).answer).rejects.toThrow(/went quiet/);
+    await vi.advanceTimersByTimeAsync(55_000);
+    expect(page.terminate).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(5_000);
+    await failed;
+    expect(page.terminate).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("a long search that still talks is left alone, and leaves no clock running at its end", async () => {
+    vi.useFakeTimers();
+    const page = mute();
+    const asked = askSolver(tree, { worker: () => page });
+    const say = (data: unknown) => page.onmessage!.call(null as never, { data } as MessageEvent);
+    for (let i = 0; i < 20; i++) {
+      await vi.advanceTimersByTimeAsync(50_000);
+      say({ type: "progress", progress: { done: i / 20, tries: i, left: 1, best: null } });
+    }
+    expect(page.terminate).not.toHaveBeenCalled();
+    say({ type: "answer", answer: { cuts: [] } });
+    await expect(asked.answer).resolves.toEqual({ cuts: [] });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("a browser that refuses to start one fails the answer, and stop and cancel do no harm", async () => {
+    const asked = askSolver(tree, { worker: () => { throw new Error("refused"); } });
+    asked.stop();
+    asked.cancel();
+    await expect(asked.answer).rejects.toThrow("refused");
+  });
+});

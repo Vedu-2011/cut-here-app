@@ -72,7 +72,9 @@ export class TenTrees {
     this.engine = engine;
     this.store = store;
     const saved = this.read();
-    this.done = (saved?.done ?? []).map((d) => ({ ...d, opened: d.opened === true, helped: d.helped === true }));
+    // Field by field, so nothing else that was in a damaged save is kept or saved again.
+    const numbers = ({ score, spots }: Pair): Pair => ({ score, spots });
+    this.done = (saved?.done ?? []).map((d) => ({ ...numbers(d), cut: d.cut, cuts: d.cuts, none: numbers(d.none), rules: numbers(d.rules), opened: d.opened === true, helped: d.helped === true }));
     this.first = saved?.first ?? [];
     this.returning = saved !== null && (saved.done.length > 0 || saved.cuts.length > 0 || saved.seen);
     this.opened = saved?.opened === true;
