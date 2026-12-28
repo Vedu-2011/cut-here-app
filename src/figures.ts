@@ -41,13 +41,17 @@ export function figures(): Record<string, string> {
   };
 }
 
-/** What `compare` in bench/stats.py gives. Shares are in points. A gain is [mean, low, high] of its 95% interval. */
+/**
+ * What `compare` in bench/stats.py gives, with what `worst_shake` there gives as `worst`: [setting, gain, how many settings].
+ * Shares are in points. A gain is [mean, low, high] of its 95% interval.
+ */
 export interface Final {
   a: string;
   b: string;
   trees: number;
   share30: { a: number; b: number; gain: [number, number, number] };
   lit30: { a: number; b: number; gain: [number, number, number] };
+  worst: [string, number, number];
 }
 
 /** The run on the 240 kept-back trees, or null as long as it hasn't happened. */
@@ -55,18 +59,19 @@ export function readFinal(file: string | URL = new URL("../bench/FINAL.json", im
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Final : null;
 }
 
-/** One sentence, true whichever way it went. It wins only by the bars in bench/FROZEN.md. */
+/** One sentence, true whichever way it went. It wins only by all four bars in bench/FROZEN.md. */
 export function finalSentence(f: Final): string {
   const [gain, low, high] = f.share30.gain;
-  if (f.a !== "solver" || f.b !== "rule" || f.trees !== 240 || ![gain, low, high, f.lit30.a, f.lit30.b].every(Number.isFinite)) {
-    throw new Error("bench/FINAL.json must hold compare(rows, \"solver\", \"rule\") on all 240 test trees.");
+  const worst = f.worst?.[1] ?? Number.NaN;
+  if (f.a !== "solver" || f.b !== "rule" || f.trees !== 240 || ![gain, low, high, f.lit30.a, f.lit30.b, worst].every(Number.isFinite)) {
+    throw new Error("bench/FINAL.json must hold compare(rows, \"solver\", \"rule\") on all 240 test trees, and worst_shake() of the shaken run as \"worst\".");
   }
   const spots = `${f.lit30.a.toFixed(0)} lit spots a tree, not ${f.lit30.b.toFixed(0)}`;
   const range = `(95% interval ${one(low)} to ${one(high)})`;
   const on = `On ${f.trees} trees kept back until the end, the long search`;
-  if (gain >= 3 && low > 0 && f.lit30.a >= f.lit30.b) return `${on} beat simple rules by ${one(gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
+  if (gain >= 3 && low > 0 && f.lit30.a >= f.lit30.b && worst > 0) return `${on} beat simple rules by ${one(gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
   if (high < 0) return `${on} did worse than simple rules, by ${one(-gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
-  return `${on} did not clearly beat simple rules: ${gain < 0 ? "" : "+"}${one(gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
+  return `${on} did not clearly beat simple rules: ${gain < 0 ? "" : "+"}${one(gain)} points of good light ${range}, with ${spots}. ${worst > 0 ? "" : "With one growth number moved by a quarter, the gain was gone. "}Separate light judge, same growth model.`;
 }
 
 const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end --><\/p>/g;

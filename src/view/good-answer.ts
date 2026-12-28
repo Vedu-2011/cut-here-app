@@ -91,6 +91,7 @@ export function goodAnswer(host: Host) {
   // ---- 1. Thinking ----
 
   function open() {
+    stopped = false;
     const mine = host.borrow();
     own = mine.now;
     bare = startOfWinter(mine);
@@ -112,7 +113,6 @@ export function goodAnswer(host: Host) {
     const stop = button("good-stop");
     stop.disabled = false;
     stop.textContent = "Stop and show the best so far";
-    stopped = false;
     focus("good-stop");
     let best = "", drawn = -Infinity;
     const mineNow = turn;
@@ -121,7 +121,7 @@ export function goodAnswer(host: Host) {
       onProgress(p) {
         if (turn !== mineNow) return;
         bar.value = Math.max(bar.value, p.done);
-        if (p.tries > 0) $("say").textContent = `I tried ${p.tries} plan${p.tries === 1 ? "" : "s"} on this tree so far.${best ? " The red branches are the best one." : ""}`;
+        if (p.tries > 0) $("say").textContent = `I tried ${p.tries} plan${p.tries === 1 ? "" : "s"} on this tree so far.${best && host.scene ? " The red branches are the best one." : ""}`;
         const now = performance.now();
         const key = p.best?.cuts.map((c) => `${c.node}${c.kind}`).join() ?? "";
         // Not more than three pictures a second, or it only flickers.
@@ -142,7 +142,7 @@ export function goodAnswer(host: Host) {
       asked = null;
       leave();
       host.say(/no way to cut/.test(e.message)
-        ? "This tree is too small for a plan. Taking off about a quarter of it would leave too little."
+        ? "This tree is too small for a plan. No set of cuts adds up to about a quarter of it."
         : "That didn't work, and your tree is still here. Try the button once more.");
     });
   }

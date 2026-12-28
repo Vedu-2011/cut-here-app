@@ -267,9 +267,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
       for (const l of now.story.labels) addPin(l.at, "note", l.text, l.kind);
       pinsWait = grow;
     } else say(winterWords(now));
-    $("tree").setAttribute("aria-label", summer
-      ? `The tree next summer: ${now.score.spots} lit spots, which is ${percent(now.score.lit)} of its young wood, and ${now.score.fruit} fruit`
-      : `A fruit tree in winter with ${branches(now.tree).length} branches. Use the branch list to pick one.`);
+    describe("Use the branch list to pick one.");
     // On /test it comes after somebody's own summer, so the test still measures what they did by themselves.
     button("good").hidden = round !== null && !summer;
     showButtons();
@@ -277,6 +275,13 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     hideEnd();
     if (endWaits && !scene?.growing) showEnd();
     round?.shown(now);
+  }
+
+  /** The picture in words, for people who listen to the page. */
+  function describe(todo = "") {
+    $("tree").setAttribute("aria-label", now.phase === "summer"
+      ? `The tree next summer: ${now.score.spots} lit spots, which is ${percent(now.score.lit)} of its young wood, and ${now.score.fruit} fruit`
+      : `A fruit tree in winter with ${branches(now.tree).length} branches. ${todo}`.trim());
   }
 
   function showButtons() {
@@ -515,7 +520,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   // ---- "Show me a good answer" ----
 
   /** The visitor's own tree, put aside while the answer has the screen. */
-  let kept: { now: Moment; past: Moment[]; asking: boolean } | null = null;
+  let kept: { now: Moment; past: Moment[]; asking: boolean; light: boolean } | null = null;
   const good = goodAnswer({
     scene,
     tell,
@@ -531,8 +536,10 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     },
     borrow() {
       if (scene?.growing) scene.finishGrowing();
-      kept = { now, past: [...past], asking: ask !== null && !$("ask").hidden };
+      kept = { now, past: [...past], asking: ask !== null && !$("ask").hidden, light: lightView };
       picked = null;
+      // The table may still hold the example.
+      writeOwn();
       setLight(false);
       hideEnd();
       endWaits = false;
@@ -547,6 +554,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
       clearPins();
       pinsWait = from !== null;
       draw(from !== null);
+      describe();
       scene?.setSize([m.tree, m.winterStart, m.uncut]);
     },
     showButtons,
@@ -557,11 +565,11 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     },
     opened: () => round?.opened(),
     giveBack(show) {
-      const { now: mine, past: before, asking } = kept!;
+      const { now: mine, past: before, asking, light } = kept!;
       kept = null;
       past.splice(0, past.length, ...before);
       now = mine;
-      setLight(false);
+      setLight(light);
       if (!show) return;
       shown = now.score;
       refresh();
@@ -572,7 +580,10 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     },
   });
   button("good").onclick = (e) => {
-    if (!growing && e.timeStamp >= settled) good.open();
+    if (growing || e.timeStamp < settled) return;
+    // On /test they see their own summer to the end first.
+    if (round && scene?.growing) return scene.finishGrowing();
+    good.open();
   };
 
   button("turn-left").onclick = () => scene?.turnStep(-1);
@@ -703,7 +714,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     addEventListener("resize", measure);
     measure();
     scene.setSize([now.tree], true);
-  } else for (const id of ["turn-left", "turn-right", "light"]) button(id).hidden = true;
+  } else for (const id of ["turn-left", "turn-right", "light", "good-light"]) button(id).hidden = true;
   refresh();
 
   // ---- The example: only for a visitor who didn't ask for a certain tree ----

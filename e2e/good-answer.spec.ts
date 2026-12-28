@@ -252,6 +252,10 @@ for (const { width, height, touch } of SIZES) {
       await expect(page.locator("#good")).toBeHidden();
       await page.locator("#next").click();
       await expect(page.locator("#next")).toHaveText("Next tree");
+      // Pressed while my own summer still grows: that only ends the growing. My own result comes first.
+      await page.locator("#good").click();
+      await expect(page.locator("body")).not.toHaveClass(/answer/);
+      expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!).opened)).toBe(false);
       await page.waitForFunction(() => document.getElementById("marks")!.style.visibility === "");
       await settle(page);
       await expect(page.locator("#good")).toBeVisible();
@@ -351,6 +355,40 @@ test("Escape goes back one step at a time, and keys alone are enough", async ({ 
   await expect(page.locator("body")).not.toHaveClass(/answer/);
 });
 
+test("straight after the example, my row says it is mine", async ({ page }) => {
+  await open(page, "/");
+  await expect(page.locator("#whose")).toHaveText("One cut", { timeout: 20_000 });
+  await answer(page, false);
+  await compare(page);
+  await expect(page.locator("#whose")).toHaveText("Your tree");
+  await expect(page.locator("#tree")).toHaveAttribute("aria-label", /^The tree next summer: \d+ lit spots/);
+});
+
+test("a kept plan never says I stopped it, and Light view comes back the way I left it", async ({ page }) => {
+  await open(page);
+  await page.locator("#light").click();
+  await answer(page, false);
+  await expect(page.locator("#tree")).toHaveAttribute("aria-label", /^A fruit tree in winter with \d+ branches\.$/);
+  await page.locator("#good-leave").click();
+  await expect(page.locator("#light")).toHaveAttribute("aria-pressed", "true");
+  await settle(page);
+  await page.locator("#new-tree").click();
+  await settle(page);
+  await ask(page);
+  await settle(page);
+  await page.locator("#good-stop").click();
+  await plan(page);
+  await settle(page);
+  await expect(page.locator("#say")).toContainText("You stopped me early");
+  await page.locator("#good-leave").click();
+  await settle(page);
+  await page.locator("#undo").click();
+  await settle(page);
+  await page.locator("#good").click();
+  await plan(page);
+  await expect(page.locator("#say")).not.toContainText("You stopped me");
+});
+
 test("without a picture it still gives the plan in words", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await open(page);
@@ -360,6 +398,7 @@ test("without a picture it still gives the plan in words", async ({ page }) => {
   await expect(line(page)).toHaveText(/^Cut 1 of/);
   await compare(page);
   await expect(page.locator("#good-says")).toHaveText(FIXED);
+  await expect(page.locator("#good-light")).toBeHidden();
 });
 
 test("on a slowed phone and slow network, the example is on screen in under 3 seconds", async ({ browser, baseURL }) => {

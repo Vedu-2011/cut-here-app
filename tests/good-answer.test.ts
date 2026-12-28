@@ -86,10 +86,11 @@ describe("the numbers on the pages", () => {
 });
 
 describe("the slot for the final result", () => {
-  const made = (gain: [number, number, number], lit: [number, number] = [300, 290]): Final => ({
+  const made = (gain: [number, number, number], lit: [number, number] = [300, 290], worst = 1): Final => ({
     a: "solver", b: "rule", trees: 240,
     share30: { a: 70, b: 70 - gain[0], gain },
     lit30: { a: lit[0], b: lit[1], gain: [lit[0] - lit[1], 0, 0] },
+    worst: ["ups down", worst, 10],
   });
 
   it("is empty in the pages themselves, and stands once on the first screen and once on the method page", () => {
@@ -129,6 +130,11 @@ describe("the slot for the final result", () => {
   it("tells it as it went: a win only by the frozen bars, a loss as a loss", () => {
     expect(finalSentence(made([5, 4, 6]))).toContain("beat simple rules by 5.0 points");
     for (const f of [made([2.9, 1, 4]), made([5, -0.1, 9]), made([5, 4, 6], [280, 290]), made([-0.5, -2, 1])]) expect(finalSentence(f)).toContain("did not clearly beat");
+    // The fourth bar: ahead in the worst shaken setting too.
+    const shaky = finalSentence(made([5, 4, 6], [300, 290], -0.2));
+    expect(shaky).toContain("did not clearly beat simple rules: +5.0 points");
+    expect(shaky).toContain("With one growth number moved by a quarter, the gain was gone.");
+    expect(finalSentence(made([5, 4, 6]))).not.toContain("moved by a quarter");
     expect(finalSentence(made([-2, -3, -1]))).toContain("did worse than simple rules, by 2.0 points");
     for (const f of [made([5, 4, 6]), made([1, 0, 2]), made([-2, -3, -1])]) {
       expect(finalSentence(f)).toContain("Separate light judge, same growth model.");
@@ -140,5 +146,8 @@ describe("the slot for the final result", () => {
     expect(() => finalSentence({ ...made([5, 4, 6]), trees: 80 })).toThrow(/240/);
     expect(() => finalSentence({ ...made([5, 4, 6]), a: "greedy" })).toThrow();
     expect(() => finalSentence(made([Number.NaN, 4, 6]))).toThrow();
+    // Without the shaken run nobody can say who won.
+    const { worst: _, ...unshaken } = made([5, 4, 6]);
+    expect(() => finalSentence(unshaken as Final)).toThrow(/worst/);
   });
 });
