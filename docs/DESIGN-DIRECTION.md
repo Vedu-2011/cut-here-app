@@ -6,9 +6,10 @@
 
 | Used for | Color |
 |---|---|
-| Main button | persimmon `#F0A35E` |
-| Text, dark buttons | ink `#241A2E` |
-| Panel | paper `#FFFAF2` |
+| Light, and only light | orange `#F2620F` |
+| Text, buttons, the hard shadow | ink `#1E1524` |
+| Panel | white `#FFFFFF` |
+| The two score boxes | sand `#F3ECE4` |
 | Cutting, and only cutting | red `#C91F35` |
 | New shoots | lime `#C9E04A` |
 | Too shady | plum `#4B3B6B` |
@@ -16,7 +17,9 @@
 
 The light view is dusk: plum, red-orange, gold, pale. Every color on the tree has a word beside it, so nobody has to tell colors apart.
 
-**Type:** Familjen Grotesk for the headline, buttons and numbers. Figtree for sentences. Both are in `public/fonts` with their licenses.
+**Type:** Bricolage Grotesque for everything, 800 for the headline, names of actions and numbers. One file in `public/fonts`, cut down to the letters the site uses, with its license beside it.
+
+**Shape:** square corners and one hard ink shadow. No soft shadows. Orange is too light for small words on white or on the sky, so orange words stand on ink, and on white it is only a dot or a mark.
 
 **Rules**
 - The tree is first. One line above it, one panel below it (beside it on a wide screen).
@@ -25,3 +28,5 @@ The light view is dusk: plum, red-orange, gold, pale. Every color on the tree ha
 - No thin gray lines, no all-capital labels, no arrows on buttons.
 - With reduced motion on, the summer appears at once.
 - Every sentence about a cut says only what the engine counted.
+- Good light is a number and twenty dots, one for each 5%. The dots are for the eye only; the number is what a screen reader says.
+- Over the tree a mouse pointer becomes the cut. Never on a touch screen.

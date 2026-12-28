@@ -12,7 +12,7 @@
     <meta property="og:title" content="Cut Here: ten trees" />
     <meta property="og:description" content="Ten practice trees to prune. Cut branches, see next summer, and get a code to send back." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin-opsz-wght.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/view/page.css" />
   </head>
   <body class="ten" data-air="winter">
@@ -29,7 +29,7 @@
         <button id="undo" type="button" class="quiet" disabled>Undo</button>
         <button id="about-open" type="button" class="quiet">About</button>
       </header>
-      <p id="line">Tap a branch to cut it.</p>
+      <p id="line"><span>Tap a branch</span> <span>to cut it.</span></p>
 
       <div id="stage">
         <ul id="key-summer" class="key" hidden>
@@ -57,10 +57,10 @@
             <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Lit spots</th><th scope="col">Cut off</th></tr>
           </thead>
           <tbody>
-            <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
-            <tr class="good" id="good-row" hidden><th scope="row">Good answer</th><td id="lit-good"></td><td id="spots-good"></td><td id="cut-good"></td></tr>
-            <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
-            <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td id="lit-rules"></td><td id="spots-rules"></td><td id="cut-rules"></td></tr>
+            <tr class="yours"><th scope="row">Your tree</th><td><span id="lit"></span><span class="dots" aria-hidden="true"></span></td><td id="spots"></td><td id="cut"></td></tr>
+            <tr class="good" id="good-row" hidden><th scope="row">Good answer</th><td><span id="lit-good"></span><span class="dots" aria-hidden="true"></span></td><td id="spots-good"></td><td id="cut-good"></td></tr>
+            <tr class="uncut"><th scope="row">No cuts</th><td><span id="lit-uncut"></span><span class="dots" aria-hidden="true"></span></td><td id="spots-uncut"></td><td>0%</td></tr>
+            <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td><span id="lit-rules"></span><span class="dots" aria-hidden="true"></span></td><td id="spots-rules"></td><td id="cut-rules"></td></tr>
           </tbody>
         </table>
         <div id="good-note" hidden>

@@ -1,5 +1,6 @@
 import { copyText } from "./view/copy.ts";
 import { engine } from "./view/engine-port.ts";
+import { dress } from "./view/look.ts";
 import { openScene } from "./view/open-scene.ts";
 import { openPage } from "./view/page.ts";
 import { percent } from "./view/story.ts";
@@ -98,3 +99,4 @@ if (wasOver) {
   $("live").textContent = "";
   showEnd();
 }
+dress();

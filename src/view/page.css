@@ -1,24 +1,30 @@
-@font-face { font-family: "Familjen Grotesk"; src: url("/fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-@font-face { font-family: "Figtree"; src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-latin-opsz-wght.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+/* The numbers and the dots count with these. Only a registered number can move from one value to the next. */
+@property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
 :root {
-  --ink: #241a2e;
-  --soft: #63566b;
-  --paper: #fffaf2;
-  --sand: #f3e7d8;
-  --persimmon: #f0a35e;
+  /* One accent. Orange always means light. */
+  --sun: #f2620f;
+  --ink: #1e1524;
+  --soft: #5e5364;
+  --paper: #fff;
+  --tint: #f3ece4;
+  --cell: #e0d5cb;
+  /* Red is only for cuts. */
   --paint: #c91f35;
   --paint-soft: #fbdcd8;
   --shoot: #c9e04a;
   --shade: #4b3b6b;
   --fruit: #ffc229;
   --on-sky: var(--ink);
-  --sheet: 0 -10px 40px rgb(60 30 50 / 0.18);
+  --ring: var(--ink);
+  --hard: 0 -6px 0 var(--ink);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
-  font: 400 15px/1.4 "Figtree", system-ui, sans-serif;
+  font: 400 15px/1.4 "Bricolage Grotesque", system-ui, sans-serif;
   color: var(--ink);
   background: linear-gradient(#9db4cb, #fcddb4 46%, #c9b3a8 47%, #c0b2ac);
   -webkit-tap-highlight-color: transparent;
@@ -38,23 +44,34 @@ header, #panel, #stage button { pointer-events: auto; }
 
 button, a { font: inherit; color: inherit; touch-action: manipulation; }
 button {
-  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 8px; cursor: pointer;
-  background: var(--sand); font-weight: 600; line-height: 1.15;
-  transition: background-color 0.15s, transform 0.1s;
+  min-height: 44px; padding: 6px 12px; border: 0; border-radius: 0; cursor: pointer;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; line-height: 1.15;
+  transition: background-color 0.15s, color 0.15s, transform 0.12s var(--ease);
 }
-button:active:not(:disabled) { transform: scale(0.975); }
-button:disabled { cursor: default; color: #85788b; background: #f7efe4; }
-:focus-visible { outline: 3px solid #2c5fd1; outline-offset: 2px; }
-.quiet { background: transparent; padding: 6px 10px; }
+button:focus-visible:not(:disabled) { background: var(--ink); color: var(--paper); }
+button:active:not(:disabled) { transform: translate(1px, 1px); }
+button:disabled { cursor: default; color: #85788b; background: var(--paper); box-shadow: inset 0 0 0 2px var(--cell); }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+header, #stage { --ring: var(--on-sky); }
+.quiet { white-space: nowrap; }
+.quiet, .quiet:disabled { background: transparent; box-shadow: none; padding: 6px 10px; }
 
 header { display: flex; align-items: center; padding: 4px 6px 0 16px; color: var(--on-sky); transition: color 0.4s; }
 .name { margin-right: auto; }
-h1 { font: 700 18px/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+h1 { position: relative; padding-left: 25px; font: 800 18px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.04em; }
+/* The mark: a square with one cut through it. */
+h1::before { content: ""; position: absolute; left: 0; top: 50%; width: 18px; height: 18px; margin-top: -9px; background: var(--on-sky); transition: background-color 0.4s; }
+h1::after { content: ""; position: absolute; left: 2px; top: 50%; width: 14px; height: 3.5px; margin-top: -1.75px; background: var(--sun); rotate: -38deg; }
 header button:disabled { color: inherit; opacity: 0.45; background: transparent; }
 #line {
   padding: 2px 16px 0; color: var(--on-sky); transition: color 0.4s;
-  font: 700 27px/1.1 "Familjen Grotesk", sans-serif; letter-spacing: -0.02em;
+  font: 800 27px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.045em;
 }
+/* The second half is orange. The sky is too pale for orange words, so they stand on ink. */
+#line span + span { color: var(--sun); background: var(--ink); padding: 0 0.16em 0.06em; margin-left: -0.04em; }
+#line .in { animation: up 0.5s var(--ease) backwards; }
+#line .in + .in { animation-delay: 0.08s; }
+@keyframes up { from { opacity: 0; transform: translateY(18px); } }
 
 #line { transition: color 0.4s, opacity 0.2s; }
 .near #line, .near .key { opacity: 0; }
@@ -65,22 +82,22 @@ header button:disabled { color: inherit; opacity: 0.45; background: transparent;
   display: flex; align-items: center; gap: 4px 12px; font-size: 13px; font-weight: 600; color: var(--on-sky);
 }
 .key li { display: flex; align-items: center; gap: 5px; }
-.key li i { width: 12px; height: 12px; border-radius: 4px; }
+.key li i { width: 12px; height: 12px; border-radius: 0; }
 .key .shoot { background: var(--shoot); }
 .key .shade { background: var(--shade); }
 .key .fruit { background: var(--fruit); }
 .key .old { display: flex; align-items: center; gap: 5px; }
-.key .old i { width: 12px; height: 12px; border-radius: 4px; background: #8d9bb0; }
-.ramp { position: relative; width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #3a2b5c, #6e3b70 15%, #d2603f 30%, #f5a83b 55%, #fff0b0); }
-.ramp::after { content: ""; position: absolute; left: 30%; top: -3px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--paper); }
-.ramp b { position: absolute; left: 30%; top: 15px; margin-left: -3px; font: 500 12px/1 "Figtree", sans-serif; white-space: nowrap; }
-.round { position: absolute; bottom: 10px; width: 48px; height: 48px; padding: 0; background: rgb(255 250 242 / 0.86); }
-.round svg { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.key .old i { width: 12px; height: 12px; background: #8d9bb0; }
+.ramp { position: relative; width: 120px; height: 10px; background: linear-gradient(90deg, #3a2b5c, #6e3b70 15%, #d2603f 30%, #f5a83b 55%, #fff0b0); }
+.ramp::after { content: ""; position: absolute; left: 30%; top: -3px; width: 3px; height: 16px; margin-left: -1.5px; background: var(--paper); }
+.ramp b { position: absolute; left: 30%; top: 15px; margin-left: -3px; font: 500 12px/1 "Bricolage Grotesque", sans-serif; white-space: nowrap; }
+.round { position: absolute; bottom: 10px; width: 48px; height: 48px; padding: 0; background: var(--ink); color: var(--paper); box-shadow: none; }
+.round svg { width: 24px; height: 24px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* The example for people who asked for less motion: two still pictures instead of a moving one. */
 #pair { position: absolute; inset: 10px 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; pointer-events: auto; cursor: pointer; }
 #pair figure { position: relative; min-width: 0; min-height: 0; }
-#pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; }
-#pair figcaption { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--paper); font-size: 14px; font-weight: 600; }
+#pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#pair figcaption { position: absolute; left: 8px; top: 8px; padding: 3px 8px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; }
 body.still #tree { visibility: hidden; }
 body.still .round, body.still .key { display: none; }
 #turn-left { left: 12px; }
@@ -88,17 +105,41 @@ body.still .round, body.still .key { display: none; }
 .round.wide { width: auto; left: 50%; translate: -50% 0; padding: 0 14px; }
 
 #panel {
-  background: var(--paper); border-radius: 16px 16px 0 0; box-shadow: var(--sheet);
+  background: var(--paper); box-shadow: var(--hard);
   padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); display: grid; grid-auto-rows: max-content; gap: 10px;
 }
-#say { min-height: 84px; font-size: 15px; line-height: 21px; font-weight: 500; text-wrap: pretty; }
-#score { width: 100%; border-collapse: collapse; table-layout: fixed; }
+#say { min-height: 84px; font-size: 15px; line-height: 21px; font-weight: 500; letter-spacing: -0.012em; text-wrap: pretty; }
+#score { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 #score th, #score td { padding: 0; text-align: left; font-weight: 500; }
 #score thead th { font-size: 13px; vertical-align: bottom; line-height: 16px; color: var(--soft); }
 #score tbody th { font-size: 13px; color: var(--soft); }
-#score .yours td, #score .good td, body.compare #score .uncut td { font: 700 25px/30px "Familjen Grotesk", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+/* Lit spots and Cut off: two tinted boxes, from the label down. The white border is the gap between them. */
+#score :is(th, td):nth-child(n + 3) { background: var(--tint) padding-box; border-left: 6px solid var(--paper); padding-left: 8px; }
+#score thead th:nth-child(n + 3) { padding-top: 2px; }
+#score tr:last-child td:nth-child(n + 3) { padding-bottom: 3px; }
+#score .yours td, #score .good td, body.compare #score .uncut td { font: 800 25px/30px "Bricolage Grotesque", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
 #score .uncut { font-size: 14px; line-height: 18px; color: var(--soft); font-variant-numeric: tabular-nums; }
 #score td.much { color: var(--paint); }
+/* Good light as twenty dots, one for each 5%. The number in the same cell says it to people who listen. */
+#score { --name: 27; --share: 25; }
+#score thead th:first-child { width: calc(var(--name) * 1%); }
+#score thead th:nth-child(2) { width: calc(var(--share) * 1%); }
+#score td:has(.dots) { position: relative; }
+.dots {
+  display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px;
+  position: absolute; bottom: 3px; left: calc(var(--name) / var(--share) * -100%); width: calc((var(--name) / var(--share) + 1) * 100%); padding-right: 4px;
+}
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--cell); transition: background-color 0.25s, transform 0.25s var(--ease); }
+.dots i.on { background: var(--sun); transform: scale(1.12); }
+#score .uncut .dots { display: none; }
+#score .yours :is(th, td), #score .good :is(th, td), body.compare #score .uncut :is(th, td) { padding-bottom: 11px; vertical-align: top; }
+#score .yours th, #score .good th, body.compare #score .uncut th { line-height: 30px; }
+body.compare #score .uncut .dots { display: grid; }
+/* A number on its way to a new value. The page already holds the new one; this only draws the way there. */
+.counting { position: relative; color: transparent !important; }
+.counting::after { content: counter(n) attr(data-unit) / ""; counter-reset: n var(--n); position: absolute; left: 0; top: 0; color: var(--ink); }
+td.counting::after { left: 8px; }
+td.much.counting::after { color: var(--paint); }
 
 .stack { display: grid; }
 .stack > div { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 54px minmax(44px, auto); gap: 8px; }
@@ -112,31 +153,37 @@ body.still .round, body.still .key { display: none; }
 #do-wait .main, #do-plan .main, #do-compare .main, #do-wait button { grid-column: 1 / -1; }
 #do-plan button:not(.main) { grid-column: span 4; font-size: 14px; padding: 4px 6px; }
 #do-compare button:not(.main) { grid-column: span 6; font-size: 14px; padding: 4px 6px; }
-.main { background: var(--persimmon); font-size: 18px; }
+.main { background: var(--ink); color: var(--paper); box-shadow: none; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.main:disabled { background: var(--tint); box-shadow: none; }
+/* Next summer is where the light comes. */
+#next, #good-next { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 14px; text-align: left; font-size: 17px; letter-spacing: -0.03em; }
+#next::after, #good-next::after { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); transition: transform 0.25s var(--ease); }
 #light[aria-pressed="true"], #good-light[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 #do-branch button { grid-column: span 5; }
 #do-branch button:nth-child(odd) { grid-column: span 7; }
-.cut { background: var(--paint); color: #fff; font-size: 15px; padding: 4px 6px; }
+.cut, .cut:focus-visible:not(:disabled) { background: var(--paint); color: #fff; box-shadow: none; }
+.cut { font-size: 15px; padding: 4px 6px; }
 .cut small { display: block; font-size: 13px; font-weight: 500; }
-.cut.dashed { background: var(--paint-soft); color: #8d1024; }
-.cut:disabled { background: #f7efe4; color: #85788b; }
+.cut.dashed, .cut.dashed:focus-visible:not(:disabled) { background: var(--paint-soft); color: #8d1024; }
+.cut:disabled, .cut.dashed:disabled { background: var(--tint); color: #85788b; }
 @media (hover: hover) {
-  button:hover:not(:disabled) { background: #ebdac6; }
-  .quiet:hover:not(:disabled) { background: rgb(255 250 242 / 0.35); }
-  .main:hover:not(:disabled) { background: #f4b176; }
-  .round:hover { background: var(--paper) !important; }
-  .cut:hover:not(:disabled) { background: #b0162b; }
-  .cut.dashed:hover:not(:disabled) { background: #f7c8c3; }
-  #light[aria-pressed="true"]:hover, #good-light[aria-pressed="true"]:hover { background: #3a2c47; }
+  button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+  .main:hover:not(:disabled) { background: #000; transform: translate(-2px, -2px); }
+  .main:active:not(:disabled) { transform: translate(1px, 1px); }
+  #next:hover::after, #good-next:hover::after { transform: scale(1.6); }
+  .round:not(.wide):hover { transform: translateY(-3px); }
+  .cut:hover:not(:disabled) { background: #a81529; color: #fff; }
+  .cut.dashed:hover:not(:disabled) { background: #f7c8c3; color: #8d1024; }
+  #light[aria-pressed="true"]:hover, #good-light[aria-pressed="true"]:hover { background: #000; }
 }
 
 /* Marks that sit on the tree itself. */
 .mark { position: absolute; left: 0; top: 0; }
-.mark b { position: absolute; left: -15px; top: -2.5px; width: 30px; height: 5px; border-radius: 3px; background: var(--paint); box-shadow: 0 0 0 2px var(--paper); }
+.mark b { position: absolute; left: -15px; top: -2.5px; width: 30px; height: 5px; background: var(--paint); box-shadow: 0 0 0 2px var(--paper); }
 .mark.dashed b { background: repeating-linear-gradient(90deg, var(--paint) 0 8px, var(--paper) 8px 12px); }
 .tag {
-  position: absolute; left: 0; top: 0; white-space: nowrap; border-radius: 6px; padding: 4px 8px;
-  background: var(--paper); font-size: 14px; line-height: 18px; font-weight: 600; box-shadow: 0 3px 12px rgb(60 30 50 / 0.22);
+  position: absolute; left: 0; top: 0; white-space: nowrap; padding: 4px 8px;
+  background: var(--paper); font-size: 14px; line-height: 18px; font-weight: 600; box-shadow: 3px 3px 0 var(--ink);
 }
 .tag { z-index: 1; }
 .tag.press { pointer-events: auto; cursor: pointer; background: var(--paint); color: #fff; }
@@ -144,7 +191,7 @@ body.still .round, body.still .key { display: none; }
 .tag.press::after { content: ""; position: absolute; inset: -9px -6px; }
 /* The numbered cuts of the good answer. */
 .tag.number { width: 22px; height: 22px; padding: 0; border-radius: 11px; text-align: center; font-size: 13px; line-height: 22px; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1.5px var(--paper); }
-.tag.number.on { z-index: 2; background: var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 3px 12px rgb(60 30 50 / 0.22); }
+.tag.number.on { z-index: 2; background: var(--ink); box-shadow: 0 0 0 3px var(--paper); }
 /* The red line only shows for the picked cut. A dozen of them would hide the tree. */
 .mark.number:not(.on) { display: none; }
 .mark.number b { left: -21px; width: 42px; }
@@ -157,27 +204,36 @@ body.still .round, body.still .key { display: none; }
 .dot.shade { background: var(--shade); }
 .dot.light { background: var(--fruit); }
 body[data-air="light"] .tag.shade { background: var(--paper); color: var(--ink); }
+/* Over the tree a mouse turns into the cut. The words are drawn, so nobody hears them on every move. */
+body.aim #tree { cursor: none; }
+#aim { position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
+#aim.show { opacity: 1; }
+#aim i { position: absolute; left: -17px; top: -2.5px; width: 34px; height: 5px; rotate: -38deg; background: var(--sun); box-shadow: 0 0 0 2px var(--paper); }
+#aim::after { content: "Cut here" / ""; position: absolute; left: 24px; top: -14px; padding: 5px 9px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 800; line-height: 18px; letter-spacing: -0.01em; white-space: nowrap; }
+#aim.left::after { left: auto; right: 24px; }
 .tag, .dot { animation: pop 0.25s ease-out; }
 @keyframes pop { from { opacity: 0; } }
 
-dialog { border: 0; color: var(--ink); background: var(--paper); padding: 0 16px 16px; box-shadow: var(--sheet); }
-dialog::backdrop { background: rgb(36 26 46 / 0.18); }
-dialog[open] { position: fixed; margin: auto 0 0; width: 100%; max-width: none; max-height: 58dvh; border-radius: 16px 16px 0 0; overflow: auto; overscroll-behavior: contain; }
+dialog { border: 0; color: var(--ink); background: var(--paper); padding: 0 16px 16px; box-shadow: var(--hard); }
+dialog::backdrop { background: rgb(30 21 36 / 0.18); }
+dialog[open] { position: fixed; margin: auto 0 0; width: 100%; max-width: none; max-height: 58dvh; overflow: auto; overscroll-behavior: contain; }
 .top { position: sticky; top: 0; background: var(--paper); display: flex; align-items: center; justify-content: space-between; padding: 10px 0 6px; }
 .top .quiet { margin-right: -10px; }
 #mine[open] { max-height: 88dvh; }
-h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
+h2 { font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; }
 #list ul { list-style: none; padding: 0; display: grid; gap: 4px; }
 #list li button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
 #list li span:last-child { font-weight: 500; color: var(--soft); white-space: nowrap; }
+#list li button:focus-visible span:last-child { color: inherit; }
+@media (hover: hover) { #list li button:hover span:last-child { color: inherit; } }
 #mine fieldset { border: 0; padding: 0; margin: 4px 0 12px; display: flex; gap: 8px; }
 #mine legend { font-weight: 600; padding: 0 0 6px; }
 #mine fieldset:disabled { opacity: 0.4; }
 #mine label { flex: 1; position: relative; }
 #mine input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-#mine span { display: grid; place-items: center; min-height: 48px; height: 100%; padding: 4px 6px; border-radius: 8px; background: var(--sand); font-weight: 600; line-height: 1.15; text-align: center; }
+#mine span { display: grid; place-items: center; min-height: 48px; height: 100%; padding: 4px 6px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; line-height: 1.15; text-align: center; }
 #mine input:checked + span { background: var(--ink); color: var(--paper); }
-#mine input:focus-visible + span { outline: 3px solid #2c5fd1; outline-offset: 2px; }
+#mine input:focus-visible + span { outline: 3px solid var(--ring); outline-offset: 3px; }
 #mine-note { min-height: 42px; margin-bottom: 10px; line-height: 21px; }
 #mine .main { width: 100%; min-height: 54px; }
 #about p { max-width: 60ch; padding: 4px 0 8px; }
@@ -187,27 +243,27 @@ h2 { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; }
 
 /* After somebody's first full try: one question, or a code to send back. */
 #ask { display: grid; gap: 6px; }
-#ask-title { font: 700 20px/1.2 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+#ask-title { font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: -0.01em; }
 .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .answers button { min-height: 52px; font-size: 17px; }
 #ask summary { padding: 12px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
 #ask-rule { padding-top: 8px; }
 #ask label { display: block; font-size: 14px; font-weight: 600; padding-bottom: 4px; }
-#ask textarea { display: block; width: 100%; resize: none; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--sand); color: inherit; font: 400 16px/1.35 "Figtree", sans-serif; }
+#ask textarea { display: block; width: 100%; resize: none; border: 0; padding: 8px 10px; background: var(--tint); color: inherit; font: 400 16px/1.35 "Bricolage Grotesque", sans-serif; }
 .small-print a { font-weight: 600; text-underline-offset: 2px; }
 #reply { display: grid; gap: 4px; }
 #reply p:first-child { display: flex; align-items: center; gap: 12px; }
-#reply-code { font: 700 22px/1.2 "Familjen Grotesk", sans-serif; letter-spacing: 0.04em; user-select: all; -webkit-user-select: all; }
+#reply-code { font: 800 22px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: 0.04em; user-select: all; -webkit-user-select: all; }
 
 /* "Show me a good answer": thinking, the plan, and next summer for all three. */
-#good-done { display: block; width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; appearance: none; background: var(--sand); }
-#good-done::-webkit-progress-bar { background: var(--sand); }
-#good-done::-webkit-progress-value { background: var(--persimmon); transition: width 0.3s; }
-#good-done::-moz-progress-bar { background: var(--persimmon); }
+#good-done { display: block; width: 100%; height: 10px; border: 0; overflow: hidden; appearance: none; background: var(--tint); }
+#good-done::-webkit-progress-bar { background: var(--tint); }
+#good-done::-webkit-progress-value { background: var(--ink); transition: width 0.3s; }
+#good-done::-moz-progress-bar { background: var(--ink); }
 body.answer:not(.compare) #score, body.answer:not(.compare) #panel > .small-print, body.answer #final { display: none; }
 body.answer:not(.compare) #say { min-height: 126px; }
 body.compare #say { min-height: 0; }
-body.compare #score thead th:first-child { width: 29%; }
+body.compare #score { --name: 29; --share: 24; }
 body.compare #score tbody th { color: var(--ink); }
 body.compare #score .uncut td { color: var(--ink); }
 #score tbody th { white-space: nowrap; }
@@ -222,7 +278,7 @@ body.compare #rules-row { display: none; }
 
 /* /test: ten trees, then the code. */
 body.ten h1 { font-size: 14px; }
-#progress { font: 700 18px/1.15 "Familjen Grotesk", sans-serif; letter-spacing: -0.01em; }
+#progress { font: 800 18px/1.15 "Bricolage Grotesque", sans-serif; letter-spacing: -0.01em; }
 #rules-open small { display: block; font-size: 12px; font-weight: 500; }
 #rules-open small:empty { display: none; }
 #rules p { max-width: 60ch; padding: 4px 0 8px; }
@@ -234,13 +290,13 @@ body.ten h1 { font-size: 14px; }
 .small-print { font-size: 12px; line-height: 16px; color: var(--soft); text-wrap: pretty; }
 #end {
   pointer-events: auto; overflow: auto; overscroll-behavior: contain; background: var(--paper);
-  border-radius: 16px 16px 0 0; box-shadow: var(--sheet); display: grid; grid-auto-rows: max-content; gap: 10px;
+  box-shadow: var(--hard); display: grid; grid-auto-rows: max-content; gap: 10px;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
 }
 #end h2:focus { outline: 0; }
 #code {
-  display: block; padding: 12px; border-radius: 8px; background: var(--ink); color: var(--paper); text-align: center;
-  font: 700 18px/1.4 "Familjen Grotesk", sans-serif; letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
+  display: block; padding: 12px; background: var(--ink); color: var(--paper); text-align: center;
+  font: 800 18px/1.4 "Bricolage Grotesque", sans-serif; letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
   user-select: all; -webkit-user-select: all; text-wrap: balance;
 }
 #end .main { min-height: 54px; }
@@ -249,9 +305,9 @@ body.ten h1 { font-size: 14px; }
 #ten th, #ten td { padding: 4px 0; text-align: left; font-weight: 500; }
 #ten thead th, #ten tbody th { font-size: 13px; color: var(--soft); }
 #ten thead th { vertical-align: bottom; line-height: 16px; }
-#ten .n { width: 9%; }
+#ten .n { width: 11%; }
 #ten td:nth-child(2), #ten td:nth-child(3) { font-weight: 700; }
-#ten tfoot th, #ten tfoot td { font: 700 16px/1.6 "Familjen Grotesk", sans-serif; padding-top: 8px; }
+#ten tfoot th, #ten tfoot td { font: 800 16px/1.6 "Bricolage Grotesque", sans-serif; padding-top: 8px; }
 body.over main { grid-template-rows: auto auto minmax(120px, 1fr) minmax(0, auto); }
 body.over #panel, body.over .round, body.over .key, body.over #undo { display: none; }
 
@@ -263,9 +319,25 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   #say { line-height: 20px; }
   .stack > div { grid-template-rows: 48px minmax(44px, auto); gap: 6px; }
 }
+@media (max-width: 539px) and (max-height: 640px) {
+  #panel { padding-top: 8px; gap: 5px; }
+  #score thead th:nth-child(n + 3) { padding-top: 0; }
+  #score tr:last-child td:nth-child(n + 3) { padding-bottom: 0; }
+  #score .yours :is(th, td), #score .good :is(th, td), body.compare #score .uncut :is(th, td) { padding-bottom: 8px; }
+  .dots { bottom: 1px; }
+  #reply { gap: 0; }
+}
 @media (max-width: 359px) {
   #do-tree button:not(.main), #do-plan button:not(.main), #do-tree #good { font-size: 13px; padding: 2px; }
-  #do-tree .main { font-size: 16px; padding: 6px; }
+  #do-tree .main, #do-plan .main { font-size: 15px; padding: 6px 9px; letter-spacing: -0.04em; }
+  h1 { font-size: 16px; padding-left: 22px; }
+  h1::before { width: 16px; height: 16px; margin-top: -8px; }
+  h1::after { width: 12px; height: 3px; }
+  header { padding-left: 14px; }
+  header .quiet { padding: 6px 7px; }
+  #next, #good-next { gap: 4px; }
+  #next::after, #good-next::after { width: 10px; height: 10px; }
+  #score { --name: 28; --share: 24; }
   .cut { font-size: 14px; padding: 4px 2px; }
   .key { gap: 4px 9px; }
   #score thead th, #score tbody th { font-size: 12px; white-space: nowrap; }
@@ -275,23 +347,78 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   #ten thead th { font-size: 12px; }
 }
 @media (min-width: 900px), (min-width: 540px) and (max-height: 520px) {
-  main { grid-template: auto auto 1fr auto / 412px minmax(0, 1fr); padding: 24px 24px 28px 36px; column-gap: 24px; }
-  header { grid-column: 1 / -1; padding: 0; }
-  h1 { font-size: 24px; }
-  #line { grid-column: 1; padding: 18px 0 0; font-size: clamp(32px, 3.900vw, 56px); line-height: 1; max-width: 12ch; text-wrap: balance; }
+  main { --hard: 10px 10px 0 var(--ink); grid-template: auto auto 1fr minmax(0, auto) / clamp(380px, 34.75vw, 540px) minmax(0, 1fr); padding: 22px 34px 34px; column-gap: 24px; }
+  header { grid-column: 1 / -1; padding: 0; margin-right: -10px; }
+  header .quiet { font-size: 16px; padding: 8px 12px; }
+  h1 { font-size: 22px; padding-left: 32px; }
+  h1::before { width: 22px; height: 22px; margin-top: -11px; }
+  h1::after { left: 3px; width: 16px; height: 4px; margin-top: -2px; }
+  /* May be wider than the panel. The tree's top is on the far side of it. */
+  #line { grid-area: 2 / 1 / 3 / -1; justify-self: start; padding: 12px 0 0; font-size: min(92px, 6.4vw, 10.2vh); line-height: 0.9; letter-spacing: -0.055em; }
+  #line span { display: block; width: fit-content; }
+  #line span + span { padding: 0.02em 0.14em 0.12em 0.08em; margin: 0.08em 0 0; }
+  body:is(.answer, .over) #line { font-size: min(60px, 4.2vw, 6.7vh); }
   #stage { grid-column: 2; grid-row: 2 / 5; }
   .key { left: auto; right: 0; top: 14px; font-size: 15px; gap: 16px; }
   .ramp { width: 200px; height: 12px; }
-  #panel { grid-area: 4 / 1; border-radius: 16px; padding: 22px; gap: 16px; box-shadow: 0 18px 50px rgb(60 30 50 / 0.2); }
-  #say { font-size: 17px; line-height: 24px; min-height: 96px; }
-  #score .yours td, #score .good td, body.compare #score .uncut td { font-size: 32px; line-height: 38px; }
+  .round { width: 52px; height: 52px; bottom: 0; }
+  #turn-left { left: auto; right: 60px; }
+  #turn-right { right: 0; }
+  #panel { grid-area: 4 / 1; padding: 22px; gap: 16px; overflow: auto; overscroll-behavior: contain; }
+  #say { font-size: 17px; line-height: 24px; min-height: 72px; letter-spacing: 0; }
+  /* On /test the third row comes with the summer. Its place is not kept free here: nothing on the tree's side moves. */
+  #rules-row[style*="hidden"] { display: none; }
+  .stack > div { grid-template-rows: 58px minmax(44px, auto); }
+  .main { font-size: 20px; }
+  #next, #good-next { padding-inline: 20px; font-size: 20px; letter-spacing: -0.02em; }
   .tag { font-size: 15px; }
   body.ten h1 { font-size: 18px; }
   #progress { font-size: 26px; }
-  #end { grid-area: 4 / 1; max-height: calc(100dvh - 190px); border-radius: 16px; padding: 22px; box-shadow: 0 18px 50px rgb(60 30 50 / 0.2); }
+  #end { grid-area: 4 / 1; max-height: calc(100dvh - 190px); padding: 22px; }
   body.over main { grid-template-rows: auto auto 1fr minmax(0, auto); }
-  dialog[open] { margin: auto auto 28px 36px; width: 412px; border-radius: 16px; max-height: 62dvh; padding: 0 22px 22px; }
+  dialog[open] { margin: auto auto 34px 34px; width: clamp(380px, 34.75vw, 540px); max-height: 62dvh; padding: 0 22px 22px; box-shadow: 10px 10px 0 var(--ink); }
   dialog::backdrop { background: transparent; }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  /* Every row the same size: a name, the dots under it, the share beside it, and its place in the two boxes. */
+  #score, body.compare #score { --name: 30; --share: 24; }
+  #score thead th { font-size: 14px; font-weight: 600; }
+  #score tbody th { font-size: 15px; font-weight: 600; color: var(--ink); }
+  #score :is(th, td):nth-child(2) { text-align: right; padding-right: 10px; }
+  #score :is(th, td):nth-child(n + 3) { border-left-width: 10px; padding-left: 12px; }
+  #score thead th:nth-child(n + 3) { padding-top: 8px; }
+  #score tbody tr:is(.yours, .good, .uncut) :is(th, td), body.compare #score tbody tr:is(.yours, .good, .uncut) :is(th, td) { padding-bottom: 24px; }
+  #score thead th { padding-bottom: 2px; }
+  #score tbody tr:is(.yours, .good, .uncut) :is(th, td), body.compare #score tbody tr :is(th, td) { font-variant-numeric: tabular-nums; vertical-align: top; }
+  #score tbody tr:is(.yours, .good, .uncut) td, body.compare #score tbody .uncut td { font: 800 34px/36px "Bricolage Grotesque", sans-serif; letter-spacing: -0.045em; color: var(--ink); }
+  #score tbody tr:is(.yours, .good, .uncut) th, body.compare #score tbody .uncut th { line-height: 42px; }
+  #score tbody td.much { color: var(--paint); }
+  #score .uncut .dots { display: grid; }
+  .dots { gap: 3px; bottom: 10px; padding-right: 10px; }
+  .counting::after { left: auto; right: 0; }
+  td.counting::after { left: 12px; right: auto; }
+}
+@media (min-width: 900px) and (max-width: 1265px) and (min-height: 521px) {
+  #score :is(th, td):nth-child(n + 3) { border-left-width: 6px; padding-left: 8px; }
+  #score tbody tr:is(.yours, .good, .uncut) td, body.compare #score tbody .uncut td { font-size: 28px; }
+  td.counting::after { left: 8px; }
+  #next, #good-next { font-size: 18px; padding-inline: 14px; }
+}
+/* A laptop. The headline gives way first, then the rows, and every button stays on the screen. */
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 860px) {
+  main { padding-block: 14px 26px; }
+  #line { padding-top: 6px; font-size: min(72px, 6vw, 8.4vh); }
+  body:is(.answer, .over) #line { font-size: min(44px, 4vw, 5.6vh); }
+  #panel { padding: 16px 20px; gap: 10px; }
+  #say, body.compare #say { font-size: 16px; line-height: 22px; min-height: 0; }
+  #score thead th:nth-child(n + 3) { padding-top: 4px; }
+  #score tbody tr:is(.yours, .good, .uncut) td, body.compare #score tbody .uncut td { font-size: 28px; line-height: 30px; }
+  #score tbody tr:is(.yours, .good, .uncut) th, body.compare #score tbody .uncut th { line-height: 34px; }
+  #score tbody tr:is(.yours, .good, .uncut) :is(th, td), body.compare #score tbody tr:is(.yours, .good, .uncut) :is(th, td) { padding-bottom: 19px; }
+  .dots { bottom: 6px; }
+  .stack > div { grid-template-rows: 50px minmax(44px, auto); }
+  dialog[open] { margin-bottom: 26px; }
+  #end { max-height: calc(100dvh - 150px); padding: 16px 20px; }
 }
 /* The question or the code needs room. The tree keeps some too, and on a short screen the panel scrolls. */
 @media (max-width: 539px), (max-width: 899px) and (min-height: 521px) {
@@ -305,15 +432,19 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
 }
 @media (min-width: 540px) and (max-height: 520px) {
   main { grid-template: auto auto 1fr / minmax(280px, 340px) minmax(0, 1fr); padding: 8px 12px; }
-  #line { font-size: 24px; max-width: none; padding: 0 0 6px; }
-  #panel { grid-area: 3 / 1; align-self: start; max-height: 100%; overflow: auto; padding: 12px; gap: 8px; }
+  #line { padding: 0 0 6px; }
+  #line, body:is(.answer, .over) #line { font-size: 24px; line-height: 1.1; letter-spacing: -0.045em; }
+  #line span { display: inline; }
+  #line span + span { padding: 0 0.16em 0.06em; margin: 0 0 0 -0.04em; }
+  #panel { grid-area: 3 / 1; align-self: start; max-height: 100%; padding: 9px 12px; gap: 7px; }
   #stage { grid-row: 2 / 4; }
   #say { min-height: 42px; font-size: 14px; line-height: 20px; }
   body.ten .name { display: flex; align-items: baseline; gap: 10px; }
   body.ten h1 { font-size: 14px; }
   body.ten #progress { font-size: 18px; }
-  body.ten #score .yours td, body.compare #score td, body.compare #score .uncut td { font-size: 24px; line-height: 27px; }
+  body.ten #score .yours td, body.compare #score td, body.compare #score .uncut td { font-size: 22px; line-height: 25px; }
   body.over main { grid-template-rows: auto auto minmax(0, 1fr); }
   #end { grid-area: 3 / 1; max-height: 100%; padding: 12px; }
+  dialog[open] { margin: auto auto 12px 12px; width: 340px; max-height: 80dvh; padding: 0 12px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
