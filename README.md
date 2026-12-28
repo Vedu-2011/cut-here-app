@@ -129,7 +129,7 @@ I wanted one that opens from a link on a phone and shows how it did on trees it 
 
 ## Tools
 
-**AI tools (Claude Code) wrote most of the code.** [WHAT I DID MYSELF]
+AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), approved the look, and recorded the video in my own voice. Where this page says "I" about building or testing, that work was done by Claude under my account.
 
 There is no AI in the app. All the growing and searching happens on your own device. Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
 
