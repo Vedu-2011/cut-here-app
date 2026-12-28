@@ -1,23 +1,140 @@
 # Cut Here
 
-A fruit tree you can practice pruning on, in the browser. Cut a branch, watch the summer pass, see where the light gets in.
+A fruit tree you can practice pruning on, in your browser: cut a branch, see the next summer, and find out if you let the light in.
+
+| Tap a branch | One summer later | A good answer |
+|---|---|---|
+| <img src="docs/readme/1-tap-a-branch.jpg" width="250" alt="Phone screen: a bare winter tree with one branch in red, a dashed line marked Shorten and a solid line marked Remove"> | <img src="docs/readme/2-one-summer-later.jpg" width="250" alt="Phone screen: the tree in summer. 55% of its young wood is in good light, against 50% on the same tree with no cuts. Purple parts are too shady for fruit"> | <img src="docs/readme/3-a-good-answer.jpg" width="250" alt="Phone screen: the winter tree with 19 numbered cuts that take off 24% of it"> |
+
+The middle picture is the example the page opens with. The other two are the same tree in winter.
 
 It is a teaching model of one kind of tree. It is not advice for a real tree.
 
-## Run it
+## Try it
+
+**Live:** [LIVE LINK]
+
+**On your own computer.** You need [Node](https://nodejs.org) 22.18 or newer.
 
 ```
-npm install
+git clone https://github.com/Vedu-2011/cut-here-app.git
+cd cut-here-app
+npm ci
 npm run dev
 ```
 
-`npm test` runs the unit tests, `npm run build` makes the site, `npm run e2e` runs the browser tests.
+Then open http://localhost:3410. No account, no key, no server.
 
-## Licenses of things I did not make
+1. Press **Try it yourself** and tap a branch.
+2. Press **Remove whole branch**, then **See next summer**.
+3. Press **Show me a good answer** to see what the search would cut.
 
-| What | Where | License |
+## The result
+
+**On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** I ran the test once. Good light means at least 30% of full sun. Both took off about a quarter of the wood.
+
+What that doesn't show:
+
+- **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind: 54.0%, against 54.6% for the rule.
+- **A simpler search gets close.** Taking the best single cut again and again, with no limit on cuts, reached 74.2%. It used 18.1 cuts per tree, not 11.5.
+- **Phones get a weaker plan.** With time to finish, the phone search reached 72.8%. On a real phone it stops after five seconds.
+- **Cutting doesn't add lit spots.** Trees nobody cut had 364 pieces of young wood in good light. The app's trees had 351, and the rule's had 331.
+
+A separate light judge scored every plan, with the same growth model the app uses. So this is a test inside my model. It says nothing yet about real trees. The full tables, with every rival and the trees where the app lost, are in [`docs/RESULT.md`](docs/RESULT.md).
+
+## Where to look
+
+| What | Where |
+|---|---|
+| The tree that grows, and the app's own light | [`src/engine/`](src/engine), explained in [`docs/MODEL.md`](docs/MODEL.md) |
+| The search for a good answer | [`src/solver/`](src/solver), explained in [`docs/SOLVER.md`](docs/SOLVER.md) |
+| The test rules, written before the search existed | [`bench/FROZEN.md`](bench/FROZEN.md) |
+| The plan for the one test run | [`bench/RUN-PLAN.md`](bench/RUN-PLAN.md) |
+| The judge: its own light code, and the statistics | [`bench/score.py`](bench/score.py), [`bench/stats.py`](bench/stats.py) |
+| Every raw result, every cut and every AI answer | [`bench/results/frozen/`](bench/results/frozen) |
+| The numbers on this page | [`bench/FINAL.json`](bench/FINAL.json) |
+| The tree against published pruning rules | [`docs/CALIBRATION.md`](docs/CALIBRATION.md), [`tests/rules.test.ts`](tests/rules.test.ts) |
+
+### How I kept the test honest
+
+The git tags mark each step. All times are Sunday, December 27, 2026, Pacific.
+
+| Tag | Time | What was fixed by then |
 |---|---|---|
-| Bricolage Grotesque, by the Bricolage Grotesque Project Authors | `public/fonts/bricolage-grotesque-latin-opsz-wght.woff2`, cut down to the letters the site uses | SIL Open Font License 1.1, `public/fonts/LICENSE-bricolage-grotesque.txt` |
-| three.js | npm | MIT |
+| `harness-v1` | 7:40 AM | The 240 test trees, the judge and the pass marks. There was no search yet |
+| `calibrated-v1` | 12:09 PM | How the tree grows. Not changed since |
+| `solver-v1` | 3:50 PM | The search |
+| `frozen-plan` | 6:53 PM | The whole plan for the test run. No test tree had been grown |
+| `frozen-result` | 9:36 PM | The result. The first scores were committed at 7:54 PM, one hour after the plan |
 
-The font is served from this site. The page asks no other site for anything.
+You can check it:
+
+```
+git log --format='%ad %s' --reverse -- bench/results/frozen/main.jsonl
+git log -1 --format='%ad %s' frozen-plan
+git diff harness-v1 -- bench/split.json bench/make_split.py bench/score.py bench/stats.py
+python3 bench/final_report.py bench/results/frozen bench/FINAL.json docs/RESULT.md --check
+```
+
+The third one prints nothing: the judge never changed. The last one works the result out again from the raw files, without growing or scoring a tree. This rests on git dates and my word. Nobody outside watched the run.
+
+## Run the tests
+
+```
+npm test
+npm run bench:test
+npm run build && npm run build:feedback
+npx playwright install chromium && npm run e2e
+```
+
+The second line needs Python 3 and nothing else. The last one opens the app in a hidden browser.
+
+Please don't use the 240 test trees to tune anything. The 80 practice trees are for that.
+
+## What one real tester changed
+
+Jeff Johnson did all ten practice trees on a phone. Because of that:
+
+- The app saves your place, so you can close it and carry on later.
+- Branches are easier to tap, and two buttons fix a wrong pick.
+- The tree is bigger, and the zoom keeps its place.
+- The goal is on the tree screen.
+
+One tester is not many. I don't know yet if practice here makes anyone better at pruning.
+
+## Where the tree is wrong
+
+- I checked 7 pruning rules from university guides. 6 match. The miss: branches near the trunk should grow harder than branches far out, and mine don't.
+- I held 12 facts about the whole tree against published ranges, like its height. 5 were outside.
+- There is no weather, disease, water or soil, and only one kind of tree.
+- Many growth numbers are my guesses. I moved the 14 main ones up and down by a quarter. The app stayed ahead of the rule each time, by 4.4 points at least.
+
+[`docs/MODEL.md`](docs/MODEL.md) has the full list.
+
+## Who did this before
+
+- [EduAPPLE](https://gemma.feri.um.si/eduapple/) is a free download that teaches apple pruning.
+- [Strnad and others, 2020](https://cs.purdue.edu/homes/bbenes/papers/Strnad20ESA.pdf) search for good cuts on a virtual tree.
+- The way my tree grows comes from [Palubicki and others, 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf). I used the paper, not anyone's code.
+
+I wanted one that opens from a link on a phone and shows how it did on trees it had never seen.
+
+## Tools
+
+**AI tools (Claude Code) wrote most of the code.** [WHAT I DID MYSELF]
+
+There is no AI in the app. All the growing and searching happens on your own device. Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
+
+TypeScript, three.js, Vite and Web Workers for the app. Python for the judge. Vitest and Playwright for the tests.
+
+## Sources and licence
+
+Every growth rule has its source in [`SOURCES.md`](SOURCES.md). The 30% line comes from [Virginia Tech 422-021](https://pubs.ext.vt.edu/422/422-021/422-021.html).
+
+My code is under the [MIT licence](LICENSE). Things I did not make:
+
+| What | Where | Licence |
+|---|---|---|
+| Bricolage Grotesque font, by the Bricolage Grotesque Project Authors | `public/fonts/`, cut down to the letters the site uses | SIL Open Font License 1.1, [licence file](public/fonts/LICENSE-bricolage-grotesque.txt) |
+| Familjen Grotesk and Figtree fonts, from an earlier look, not used now | `public/fonts/` | SIL Open Font License 1.1, licence files in the same folder |
+| three.js | npm | MIT |

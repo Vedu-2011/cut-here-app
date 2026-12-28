@@ -182,7 +182,7 @@ describe("the slot for the final result", () => {
     for (const key of Object.keys(missFigures())) expect(section, key).toContain(`{{${key}}}`);
     const typed = section.replace(/\{\{[^}]*\}\}|<!--[\s\S]*?-->|<[^>]*>/g, "").match(/\d[\d.]*/g);
     expect(typed).toEqual(["95", "20", "30", "200"]);
-    for (const tag of ["frozen-plan", "frozen-result"]) expect(section).toContain(`https://github.com/Vedu-2011/cut-here/tree/${tag}"`);
+    for (const tag of ["frozen-plan", "frozen-result"]) expect(section).toContain(`https://github.com/Vedu-2011/cut-here-app/tree/${tag}"`);
     expect(section).toContain("separate light judge, same growth model");
     for (const name of PAGES) expect(fillFigures(page(name), allFigures(), real), name).not.toMatch(/\bindependent|proven|expert approved/i);
   });
