@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { chain, firstPiece, mapOf, shortenPoint, withAllBeyond } from "../src/view/branches.ts";
+import { grow } from "../src/engine/index.ts";
+import { branchBeside, branches, chain, firstPiece, mapOf, shortenPoint, withAllBeyond } from "../src/view/branches.ts";
 import { BACK, fit, onScreen, pick, sizeOf } from "../src/view/lens.ts";
 import { standIn } from "./stand-in-engine.ts";
 
@@ -81,4 +82,31 @@ describe("where a branch is shortened", () => {
 
 test("a screen with no room left still gives a tree that is the right way up", () => {
   for (const height of [-40, 0, 12]) expect(fit({ left: 0, top: 0, width: 300, height }, { reach: 1.4, height: 3 }).focal).toBeGreaterThan(0);
+});
+
+describe("the branch beside", () => {
+  const real = grow(254445169, "one-trunk", 8);
+  test("pressing on goes round every branch of the same kind once, and comes back", () => {
+    const start = branchBeside(real, null)!;
+    expect(start).toBe(branches(real)[0]!.first);
+    const seen: number[] = [];
+    for (let at = start; !seen.includes(at); at = branchBeside(real, at)!) seen.push(at);
+    expect(branchBeside(real, seen.at(-1)!)).toBe(start);
+    expect(seen.length).toBeGreaterThan(5);
+    // All of them grow from the same kind of wood: the trunk here.
+    for (const id of seen) expect(firstPiece(real, mapOf(real).byId.get(id)!.parent!)).toBeNull();
+  });
+  test("every branch leads on to another one", () => {
+    for (const { first } of branches(real)) {
+      const next = branchBeside(real, first);
+      expect(next).not.toBeNull();
+      expect(firstPiece(real, next!)).toBe(next);
+    }
+  });
+});
+
+test("with no limit on the reach, a tap in the empty sky finds the nearest branch", () => {
+  const lens = { ...fit(phones.phone, size), turn: 0.7 };
+  expect(pick(tree, lens, 10, 90)).toBeNull();
+  expect(pick(tree, lens, 10, 90, Infinity)).not.toBeNull();
 });

@@ -87,6 +87,7 @@ vec3 fallen(vec3 p) {
   // Twigs that would poke into the ground are pressed flat on it.
   return vec3(p.x, p.y < 0.02 ? 0.02 + 0.06 * (p.y - 0.02) : p.y, p.z);
 }
+uniform float uMarked;
 vec3 woodAt(float least) {
   float g = ease(uGrow / 0.75);
   vec3 c = mix(position, mix(aOrigin.xyz, position, g), aOrigin.w);
@@ -111,7 +112,7 @@ void main() {
   vNormal = turned(n);
   vColor = aColor;
   vMark = aMark;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(woodAt(aMark > 0.5 ? 1.25 : uLeast), 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(woodAt(aMark > 0.5 ? uMarked : uLeast), 1.0);
 }`;
 
 export const woodFragment = /* glsl */ `

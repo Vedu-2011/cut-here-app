@@ -5,7 +5,7 @@ import type { IUniform, Object3D } from "three";
 import type { Tree, Vec3 } from "../contract.ts";
 import { firstPiece, mapOf, withAllBeyond } from "./branches.ts";
 import type { Fallen, Wound } from "./game.ts";
-import { BACK, EYE, fit, sizeOf } from "./lens.ts";
+import { BACK, EYE, fit, onScreen, sizeOf } from "./lens.ts";
 import type { Box, Lens, Size } from "./lens.ts";
 import { fruitMesh, leafMesh, rgb, roundMesh, woodMesh } from "./meshes.ts";
 import type { Paint, WoodMesh } from "./meshes.ts";
@@ -49,7 +49,7 @@ export class TreeScene {
   private canvas: HTMLCanvasElement;
   private u = {
     uTurn: { value: 0 }, uGrow: { value: 1 }, uPixel: { value: 900 }, uGlow: { value: 0 }, uDim: { value: 0 }, uShade: { value: 1 },
-    uLeast: { value: 0.62 }, uInverse: { value: new Matrix4() }, uEye: { value: new Vector3(0, EYE, BACK) },
+    uLeast: { value: 0.62 }, uMarked: { value: 1.25 }, uInverse: { value: new Matrix4() }, uEye: { value: new Vector3(0, EYE, BACK) },
     uSkyTop: { value: new Vector3() }, uSkyLow: { value: new Vector3() }, uSun: { value: new Vector3() },
     uHillFar: { value: new Vector3() }, uHillNear: { value: new Vector3() },
     uGroundNear: { value: new Vector3() }, uGroundFar: { value: new Vector3() },
@@ -66,6 +66,7 @@ export class TreeScene {
   private dimTo = 0;
   private growStart = -Infinity;
   private free: Box = { left: 0, top: 0, width: 300, height: 300 };
+  private freeTo: Box = this.free;
   private size: Size = { reach: 1.4, height: 3.3 };
   private sizeTo: Size = this.size;
   private zoom = { by: 1, x: 0, y: 0 };
@@ -174,17 +175,17 @@ export class TreeScene {
 
   /** Draws one still picture into another canvas. Only for people who asked for less motion: everything is in place at once. */
   photograph(p: Picture, marked: ReadonlySet<number> | null, trees: readonly Tree[], into: HTMLCanvasElement) {
-    const { free, size, sizeTo } = this;
+    const { free, freeTo, size, sizeTo } = this;
     const { clientWidth: width, clientHeight: height } = into;
     this.show(p, false);
     this.mark(marked, null);
-    this.free = { left: 6, top: 6, width: width - 12, height: height - 12 };
+    this.free = this.freeTo = { left: 6, top: 6, width: width - 12, height: height - 12 };
     this.size = this.sizeTo = sizeOf(trees);
     this.frame(performance.now());
     into.width = width * this.using;
     into.height = height * this.using;
     into.getContext("2d")!.drawImage(this.canvas, 0, 0, into.width, into.height, 0, 0, into.width, into.height);
-    Object.assign(this, { free, size, sizeTo });
+    Object.assign(this, { free, freeTo, size, sizeTo });
   }
 
   private addWounds(p: Picture) {
@@ -241,9 +242,15 @@ export class TreeScene {
     this.draw();
   }
 
-  /** The part of the screen that no panel covers. */
-  setFree(free: Box) {
-    this.free = free;
+  /** Half the least width of a picked branch, in pixels. */
+  set marked(pixels: number) {
+    this.u.uMarked.value = pixels;
+  }
+
+  /** The part of the screen that no panel covers. `slowly` = the panel changed, not the screen: the tree glides there. */
+  setFree(free: Box, slowly = false) {
+    this.freeTo = free;
+    if (!slowly || calm.matches) this.free = free;
     const { clientWidth: w, clientHeight: h } = this.canvas;
     this.renderer.setSize(w, h, false);
     this.draw();
@@ -286,9 +293,29 @@ export class TreeScene {
     this.draw();
   }
 
+  /** Moves a zoomed picture just enough that this place on the tree can be seen. */
+  bring(at: Vec3) {
+    if (!this.zoomed) return;
+    const s = onScreen(this.aim(), at);
+    const { left, top, width, height } = this.free;
+    const inside = (x: number, from: number, long: number, before = Math.min(70, long * 0.3)) => {
+      const after = Math.min(70, long * 0.3);
+      return Math.max(from + before, Math.min(from + long - after, x)) - x;
+    };
+    const dx = inside(s.x, left, width);
+    // The small map has the corner at the top right.
+    const under = s.x + dx > left + width - 150 ? Math.min(150, height * 0.55) : undefined;
+    this.zoomBy(1, 0, 0, dx, inside(s.y, top, height, under));
+  }
+
   resetZoom() {
     this.zoom = { by: 1, x: 0, y: 0 };
     this.draw();
+  }
+
+  /** 1 = the whole tree, 4 = as near as it goes. */
+  get near() {
+    return this.zoom.by;
   }
 
   get zoomed() {
@@ -359,6 +386,12 @@ export class TreeScene {
       this.lens.turn = glide(this.lens.turn, this.turnTo, 110);
       if (this.lens.turn === this.turnTo) this.turnTo = null;
     }
+    if (this.free !== this.freeTo) {
+      const to = this.freeTo;
+      const near = (a: number, b: number) => (Math.abs(b - a) < 0.5 ? b : glide(a, b, 160));
+      this.free = { left: near(this.free.left, to.left), top: near(this.free.top, to.top), width: near(this.free.width, to.width), height: near(this.free.height, to.height) };
+      if ((["left", "top", "width", "height"] as const).every((k) => this.free[k] === to[k])) this.free = to;
+    }
     this.size = { reach: glide(this.size.reach, this.sizeTo.reach, 380), height: glide(this.size.height, this.sizeTo.height, 380) };
     return busy;
   }
@@ -369,6 +402,12 @@ export class TreeScene {
     this.asked = requestAnimationFrame((now) => this.frame(now));
   }
 
+  /** Where the camera looks now: the whole tree in the free box, then the zoom on top. */
+  private aim(): Lens {
+    const home = fit(this.free, this.size);
+    return { turn: this.lens.turn, focal: home.focal * this.zoom.by, cx: home.cx + this.zoom.x, cy: home.cy + this.zoom.y };
+  }
+
   private frame(now: number) {
     this.asked = 0;
     const gap = now - this.last;
@@ -376,8 +415,7 @@ export class TreeScene {
     this.last = now;
     if (this.wasBusy && gap < 4000) this.keepSmooth(gap);
     this.wasBusy = busy;
-    const home = fit(this.free, this.size);
-    this.lens = { turn: this.lens.turn, focal: home.focal * this.zoom.by, cx: home.cx + this.zoom.x, cy: home.cy + this.zoom.y };
+    this.lens = this.aim();
     const { focal, cx, cy } = this.lens;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;

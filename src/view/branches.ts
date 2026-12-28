@@ -87,6 +87,29 @@ export function woodShare(tree: Tree, ids: ReadonlySet<number>): number {
   return sum / (liveLength(tree) || 1);
 }
 
+/**
+ * The branch beside this one, for people who would rather press a button than hit a branch: the next one along the same
+ * limb, then the first one on the limb after it, and round again. It never jumps between big and small branches.
+ * With nothing picked, or the trunk, it starts at the biggest branch.
+ */
+export function branchBeside(tree: Tree, first: number | null): number | null {
+  const { kids } = mapOf(tree);
+  const rows: number[][] = [];
+  const walk = (from: number | null, deep: number) => {
+    for (const id of chain(tree, from)) {
+      for (const k of kids.get(id) ?? []) {
+        if (k.axis !== "side") continue;
+        (rows[deep] ??= []).push(k.id);
+        walk(k.id, deep + 1);
+      }
+    }
+  };
+  walk(null, 0);
+  const row = first === null ? undefined : rows.find((r) => r.includes(first));
+  if (!row) return branches(tree)[0]?.first ?? null;
+  return row[(row.indexOf(first!) + 1) % row.length]!;
+}
+
 /** Middle of the branch, for words like "low, on the left". */
 export function middle(tree: Tree, first: number | null): TreeNode {
   const line = chain(tree, first);

@@ -96,9 +96,6 @@ const page = openPage(openScene(), {
     own = now;
     const summer = now.phase === "summer";
     $("progress").textContent = `Tree ${game.number} of ${TEN.length}`;
-    // The rules wait until the cuts are made, so everybody starts with their own idea.
-    ($("rules-open") as HTMLButtonElement).disabled = !summer;
-    $("rules-open").querySelector("small")!.textContent = summer ? "" : "after your cuts";
     $("rules-row").style.visibility = summer ? "" : "hidden";
     if (summer) {
       rules = game.rules();

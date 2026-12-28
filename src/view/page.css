@@ -287,6 +287,21 @@ body.ten :is(main, dialog, button, a) { touch-action: pan-y; }
 .page ul { padding-left: 20px; display: grid; gap: 8px; }
 .page a { font-weight: 600; text-underline-offset: 3px; }
 .page.page[open] { max-height: 88dvh; }
+/* The buttons stand in two rows, and no button ever takes the place of another kind of button. */
+body.ten .stack > div { grid-template-rows: 54px 54px; }
+body.ten #panel #do-tree button { font-size: 15px; padding: 4px; grid-column: span 3; }
+body.ten #panel #do-tree #next { grid-column: span 6; font-size: 17px; padding-inline: 12px 10px; }
+body.ten #panel #do-tree #good { grid-column: span 7; }
+body.ten #panel #do-tree #rules-open { grid-column: span 5; }
+body.ten #panel #do-tree small { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
+.round:disabled { background: var(--ink); color: var(--paper); box-shadow: none; opacity: 0.4; }
+#farther { left: 66px; }
+#nearer { right: 66px; }
+/* The whole tree, small, while somebody is zoomed in. */
+.map { position: absolute; right: 10px; top: 6px; width: 92px; padding: 0 0 7px; font-size: 13px; line-height: 14px; box-shadow: 0 0 0 2px var(--ink), 4px 4px 0 2px var(--ink); }
+.map canvas { display: block; width: 92px; height: 100px; margin-bottom: 4px; }
+body.ten.near #line { opacity: 1; }
+body.ten.near #line span:first-child { background: var(--paper); color: var(--ink); padding: 0 0.16em 0.06em; margin-left: -0.16em; }
 .ask-first[open] { display: grid; gap: 10px; padding-top: 18px; }
 .ask-first .main { min-height: 54px; }
 body.ten h1 { font-size: 14px; padding-left: 19px; }
@@ -382,6 +397,10 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   .round { width: 52px; height: 52px; bottom: 0; }
   #turn-left { left: auto; right: 60px; }
   #turn-right { right: 0; }
+  body.ten #turn-left { right: 180px; }
+  #farther { left: auto; right: 120px; }
+  #nearer { right: 60px; }
+  .map { right: 2px; top: 46px; }
   #panel { grid-area: 4 / 1; padding: 22px; gap: 16px; overflow: auto; overscroll-behavior: contain; }
   #say { font-size: 17px; line-height: 24px; min-height: 72px; letter-spacing: 0; }
   /* On /test the third row comes with the summer. Its place is not kept free here: nothing on the tree's side moves. */
@@ -445,6 +464,27 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
 @media (max-width: 539px), (max-width: 899px) and (min-height: 521px) {
   body.ended main, body.answer main { grid-template-rows: auto auto minmax(118px, 1fr) minmax(0, auto); }
   body.ended #panel, body.answer #panel { overflow: auto; overscroll-behavior: contain; }
+}
+/* /test on a phone. While somebody picks a branch the panel is its numbers and its buttons, always the same height. */
+@media (max-width: 539px) {
+  body.ten main { grid-template-rows: auto auto minmax(130px, 1fr) minmax(0, auto); }
+  body.ten #panel { overflow: auto; overscroll-behavior: contain; }
+  /* The buttons stay at the bottom of the screen, whatever the panel above them says. */
+  body.ten .stack { position: sticky; bottom: calc(-12px - env(safe-area-inset-bottom)); background: var(--paper); padding-bottom: calc(12px + env(safe-area-inset-bottom)); margin-bottom: calc(-12px - env(safe-area-inset-bottom)); z-index: 1; }
+  body.ten #line { white-space: nowrap; }
+  body.choosing :is(#panel > .small-print, #score .uncut) { display: none; }
+  body.choosing #say { min-height: 42px; }
+}
+@media (max-width: 539px) and (max-height: 640px) {
+  body.ten .stack > div { grid-template-rows: 48px 48px; }
+  body.choosing #say { min-height: 40px; }
+}
+@media (max-width: 359px) {
+  body.ten #panel #do-tree button { font-size: 13px; padding: 2px; }
+  body.ten #panel #do-tree #next { font-size: 15px; padding-inline: 8px; }
+  body.ten #line { font-size: 22px; }
+  .map, .map canvas { width: 76px; }
+  .map canvas { height: 82px; }
 }
 /* A tiny window, or a big zoom: the panel scrolls so every button can be reached. */
 @media (max-width: 539px) and (max-height: 460px) {

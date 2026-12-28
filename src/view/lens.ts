@@ -56,7 +56,7 @@ export function onScreen(lens: Lens, p: Vec3): Spot {
 }
 
 /** How far a finger can miss a branch and still get it, in pixels. */
-export const REACH = 26;
+export const REACH = 28;
 
 /**
  * The piece nearest to a tap, or null when the tap is nowhere near the tree.

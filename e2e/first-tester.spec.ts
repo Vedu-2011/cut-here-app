@@ -182,4 +182,157 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     for (const id of ["#tree", "#list-open", "#say", "#turn-left"]) await page.locator(id).dispatchEvent("contextmenu", { bubbles: true, cancelable: true });
     expect(await page.evaluate(() => (window as unknown as { menus: boolean[] }).menus)).toEqual([true, true, true, true]);
   });
+
+  // ---- Easy to tap ----
+
+  const BUTTONS = ["#remove", "#shorten", "#beside", "#bigger", "#next", "#light", "#list-open"];
+  const boxes = (page: Page, ids = BUTTONS) => page.evaluate((all) => all.map((id) => {
+    const { x, y, width, height } = document.querySelector(id)!.getBoundingClientRect();
+    return `${id} ${[x, y, width, height].map(Math.round).join(" ")}`;
+  }), ids);
+  /** A pressed button dips by one pixel for a moment, so look until it is still. */
+  const same = (page: Page, before: string[], ids = BUTTONS) => expect.poll(() => boxes(page, ids), { timeout: 1500 }).toEqual(before);
+  const NAME = /^(Low|Middle|High|Top) branch |^The trunk/;
+
+  test("a tap anywhere on the tree's side picks a branch, and says which", async ({ page }) => {
+    await open(page);
+    const stage = (await page.locator("#stage").boundingBox())!;
+    for (const [across, down] of [[0.04, 0.05], [0.9, 0.05], [0.05, 0.6], [0.95, 0.65], [0.5, 0.97], [0.35, 0.4], [0.62, 0.55]] as const) {
+      await page.touchscreen.tap(stage.x + stage.width * across, stage.y + stage.height * down);
+      await expect(page.locator("#line"), `a tap at ${across}, ${down}`).toHaveText(NAME);
+      // Escape lets go, so every tap starts from nothing.
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#line")).toHaveText("Tap a branch to cut it.");
+    }
+  });
+
+  test("a slow, shaky press picks a branch, and a drag still turns the tree", async ({ page }) => {
+    await open(page);
+    const cdp = await page.context().newCDPSession(page);
+    const at = await middle(page, "#stage");
+    await touch(cdp, [[0, 0], [5, 3], [-4, 5], [6, -3], [-5, -4], [4, 5], [-3, 2]].map(([x, y]) => [{ x: at.x - 40 + x!, y: at.y + y! }]), 1200);
+    await expect(page.locator("#line")).toHaveText(NAME);
+    await page.keyboard.press("Escape");
+    await touch(cdp, line({ x: at.x - 60, y: at.y }, { x: at.x + 60, y: at.y }));
+    await expect(page.locator("#line")).toHaveText("Tap a branch to cut it.");
+  });
+
+  test("no button moves when a branch is picked, cut or let go, and the big one stays put in summer", async ({ page }) => {
+    await open(page);
+    const start = await boxes(page);
+    const at = await middle(page, "#stage");
+    await page.touchscreen.tap(at.x - 40, at.y);
+    await expect(page.locator("#line")).toHaveText(NAME);
+    await same(page, start);
+    for (const id of ["#beside", "#bigger", "#beside"]) {
+      if (await page.locator(id).isEnabled()) await page.locator(id).tap();
+      await same(page, start);
+    }
+    await page.locator("#beside").tap();
+    await page.locator("#remove").tap();
+    await same(page, start);
+    // Twice on the same spot: the second tap of a double tap does nothing new.
+    await expect(page.locator("#remove")).toBeDisabled();
+    await page.locator("#light").tap();
+    await same(page, start);
+    await page.locator("#light").tap();
+    await page.waitForTimeout(550);
+    await page.locator("#next").tap();
+    await expect(page.locator("body")).toHaveAttribute("data-air", "summer");
+    const still = ["#next", "#light", "#list-open"];
+    await same(page, start.filter((b) => still.includes(b.split(" ")[0]!)), still);
+    for (const id of ["#next", "#good", "#rules-open", "#light"]) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+  });
+
+  test("a double tap on a branch cuts nothing", async ({ page }) => {
+    await open(page);
+    const at = await middle(page, "#stage");
+    await page.touchscreen.tap(at.x - 30, at.y);
+    const tag = (await page.locator(".tag.press").first().boundingBox())!;
+    await page.touchscreen.tap(tag.x + tag.width / 2, tag.y + tag.height / 2);
+    await expect(page.locator("#cut")).toHaveText("0%");
+    await page.waitForTimeout(700);
+    await expect(page.locator(".tag.press").first()).toBeVisible();
+    await page.locator(".tag.press").first().tap();
+    await expect(page.locator("#cut")).not.toHaveText("0%");
+  });
+
+  test("Next branch and Bigger branch reach the branches with no tap on the tree at all", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#bigger")).toBeDisabled();
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      await page.locator("#beside").tap();
+      await expect(page.locator("#line")).toHaveText(NAME);
+      seen.add(`${await page.locator("#line").textContent()} ${await page.locator("#remove small").textContent()} ${await page.locator(".mark.cut").first().getAttribute("style")}`);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(5);
+    await page.locator("#remove").tap();
+    await expect(page.locator("#cut")).not.toHaveText("0%");
+  });
+
+  // ---- Zoom ----
+
+  test("the tree has the room while somebody picks, and zoom keeps a small whole tree with the picked branch", async ({ page }) => {
+    await open(page);
+    const stage = (await page.locator("#stage").boundingBox())!;
+    // It was 158 and 398 before.
+    expect(stage.height).toBeGreaterThan(viewport.width === 320 ? 250 : 450);
+    await expect(page.locator("#zoom-out")).toBeHidden();
+    await expect(page.locator("#farther")).toBeDisabled();
+    await page.locator("#beside").tap();
+    await page.locator("#beside").tap();
+    const map = () => page.locator("#map").evaluate((c) => {
+      const canvas = c as HTMLCanvasElement;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      const count = { wood: 0, picked: 0, seen: 0 };
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3]! < 200) continue;
+        const near = (r: number, g: number, b: number) => Math.abs(data[i]! - r) + Math.abs(data[i + 1]! - g) + Math.abs(data[i + 2]! - b) < 30;
+        if (near(0x1e, 0x15, 0x24)) count.wood++;
+        if (near(0xc9, 0x1f, 0x35)) count.picked++;
+        if (near(0xf2, 0x62, 0x0f)) count.seen++;
+      }
+      return count;
+    });
+    for (let i = 0; i < 4 && await page.locator("#nearer").isEnabled(); i++) {
+      await page.locator("#nearer").tap();
+      await expect(page.locator("#zoom-out")).toBeVisible();
+      await expect(page.locator("#line")).toBeInViewport();
+      await page.waitForTimeout(120);
+      const seen = await map();
+      expect(seen.wood).toBeGreaterThan(100);
+      expect(seen.picked).toBeGreaterThan(10);
+      expect(seen.seen).toBeGreaterThan(50);
+      // The picked branch is on the screen, clear of the small map.
+      const cut = (await page.locator(".mark.cut b").first().boundingBox())!;
+      expect(cut.x).toBeGreaterThan(stage.x);
+      expect(cut.x + cut.width).toBeLessThan(stage.x + stage.width);
+      expect(cut.y).toBeGreaterThan(stage.y - 10);
+      expect(cut.y + cut.height).toBeLessThan(stage.y + stage.height);
+    }
+    await expect(page.locator("#nearer")).toBeDisabled();
+    // Round and round while zoomed: the picture follows, and no word hides under the map.
+    for (let i = 0; i < 5; i++) {
+      await page.locator("#beside").tap();
+      await page.waitForTimeout(80);
+      const over = (await page.locator("#zoom-out").boundingBox())!;
+      for (const tag of await page.locator(".tag.press").all()) {
+        const t = (await tag.boundingBox())!;
+        expect(t.x + t.width > over.x && t.y < over.y + over.height && t.y + t.height > over.y, "a tag under the map").toBe(false);
+      }
+    }
+    await page.locator("#zoom-out").tap();
+    await expect(page.locator("#zoom-out")).toBeHidden();
+    await expect(page.locator("#farther")).toBeDisabled();
+    // Whole tree keeps the picked branch.
+    await expect(page.locator("#line")).toHaveText(NAME);
+    // Summer comes with the whole tree on the screen.
+    await page.locator("#nearer").tap();
+    await page.locator("#remove").tap();
+    await page.waitForTimeout(550);
+    await page.locator("#next").tap();
+    await expect(page.locator("body")).toHaveAttribute("data-air", "summer");
+    await expect(page.locator("#zoom-out")).toBeHidden();
+  });
 });

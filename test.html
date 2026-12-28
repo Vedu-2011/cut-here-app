@@ -43,7 +43,9 @@
         <button id="turn-left" type="button" class="round" aria-label="Turn the tree left">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11.500 3 15l4 4M3.500 15.200c2 1 5 1.600 8.500 1.600 5.200 0 9.300-2 9.300-4.800S17.200 7.200 12 7.200c-2 0-3.800.3-5.300.8" /></svg>
         </button>
-        <button id="zoom-out" type="button" class="round wide" hidden>Whole tree</button>
+        <button id="farther" type="button" class="round" aria-label="Zoom out" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+        <button id="nearer" type="button" class="round" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
+        <button id="zoom-out" type="button" class="map" hidden><canvas id="map" aria-hidden="true"></canvas>Whole tree</button>
         <button id="turn-right" type="button" class="round" aria-label="Turn the tree right">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 11.500 4 3.500-4 4M20.500 15.200c-2 1-5 1.600-8.500 1.600-5.200 0-9.300-2-9.300-4.800S6.800 7.200 12 7.200c2 0 3.800.3 5.300.8" /></svg>
         </button>
@@ -67,19 +69,19 @@
           <p id="good-says">This is one good way to cut it, by this model's score. After three summers with no more pruning its lead is gone.</p>
           <p class="small-print">On {{trees}} practice trees the long search beat simple rules by {{gain}} points of good light after one summer. After three it was {{behind}} points behind. <button type="button" class="link" data-page="method" data-at="method-good-answer">How I checked</button></p>
         </div>
+        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree. <button type="button" class="link" data-page="privacy">Privacy</button></p>
         <div class="stack">
           <div id="do-tree">
+            <!-- Row 1 is for the picked branch in winter, and for looking further in summer. Row 2 never moves. -->
+            <button id="remove" type="button" class="cut" disabled><span>Remove</span><small></small></button>
+            <button id="shorten" type="button" class="cut dashed" disabled><span>Shorten</span><small></small></button>
+            <button id="beside" type="button">Next branch</button>
+            <button id="bigger" type="button" disabled>Bigger branch</button>
+            <button id="good" type="button" hidden>Show me a good answer</button>
+            <button id="rules-open" type="button" hidden>Simple rules</button>
             <button id="next" type="button" class="main">See next summer</button>
-            <button id="good" type="button">Show me a good answer</button>
             <button id="light" type="button" aria-pressed="false">Light view</button>
             <button id="list-open" type="button">Branch list</button>
-            <button id="rules-open" type="button">Simple rules <small></small></button>
-          </div>
-          <div id="do-branch" inert>
-            <button id="remove" type="button" class="cut"><span>Remove whole branch</span><small></small></button>
-            <button id="shorten" type="button" class="cut dashed"><span>Shorten it</span><small></small></button>
-            <button id="bigger" type="button">Bigger branch</button>
-            <button id="cancel" type="button">Cancel</button>
           </div>
           <div id="do-wait" inert>
             <button id="good-stop" type="button" class="main">Stop and show the best so far</button>
@@ -97,7 +99,6 @@
             <button id="good-light" type="button" aria-pressed="false">Light view</button>
           </div>
         </div>
-        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree. <button type="button" class="link" data-page="privacy">Privacy</button></p>
       </section>
 
       <section id="end" aria-labelledby="end-title" hidden>
