@@ -108,7 +108,7 @@ The app has a page for testers at `/test`, with ten trees in a row. Jeff Johnson
 - The tree is bigger, and the zoom keeps its place.
 - The goal is on the tree screen.
 
-One tester is not many. Before the search was built, a mark was set: at least 3 of 5 people should cut a branch without being told how. One tester can't show that yet. It is also not known if practice here makes anyone better at pruning.
+As of Monday Dec 28: one person outside my home has tried it. Jeff Johnson finished all ten practice trees on a phone and cut a branch without being told how. Fifteen more fruit tree and gardening groups and growers were asked that morning; none had answered when this was written. Three of five people cutting a branch unaided was the bar set before the build, so that check is not measured yet. It is also not known if practice here makes anyone better at pruning.
 
 ## Where the tree is wrong
 
@@ -129,7 +129,7 @@ I wanted one that opens from a link on a phone and shows how it did on trees it 
 
 ## Tools
 
-AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), approved the look, and recorded the video in my own voice. Where this page says "I" about building or testing, that work was done by Claude under my account.
+AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), and approved the look. Recording the video in my own voice is my part too.
 
 There is no AI in the app. All the growing and searching happens on your own device. Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
 
