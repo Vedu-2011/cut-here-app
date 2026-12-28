@@ -4,6 +4,8 @@ Written Sun Dec 27 2026, before any of the 240 test trees was grown. The bars an
 
 **STATUS: DRAFT. The tag `frozen-plan` isn't set and nothing has run.** The plain AI has not given one answer yet, because the login for `claude -p` on this computer ran out. See "The plain AI" below.
 
+**Rehearsal, Sun Dec 27, on the 80 practice trees:** every step below ran to the end, with a pretend `claude` that always answers badly in the plain AI's place. All 400 one-summer rows and all 400 three-summer rows that could be compared with the saved practice results came out exactly the same.
+
 **This runs once. No setting changes after any test result is seen.**
 
 ## The trees
