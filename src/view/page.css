@@ -339,6 +339,8 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   h1::after { width: 12px; height: 3px; }
   header { padding-left: 14px; }
   header .quiet { padding: 6px 7px; }
+  /* Two lines, not four: every line here comes off the tree. */
+  #rules-open { white-space: nowrap; letter-spacing: -0.035em; }
   #next, #good-next { gap: 4px; }
   #next::after, #good-next::after { width: 10px; height: 10px; }
   #score { --name: 28; --share: 24; }
@@ -439,6 +441,7 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
 }
 @media (min-width: 540px) and (max-height: 520px) {
   main { grid-template: auto auto 1fr / minmax(280px, 340px) minmax(0, 1fr); padding: 8px 12px; }
+  header { margin-right: 0; }
   #line { padding: 0 0 6px; }
   #line, body:is(.answer, .over) #line { font-size: 24px; line-height: 1.1; letter-spacing: -0.045em; }
   #line span { display: inline; }
