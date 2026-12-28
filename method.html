@@ -42,8 +42,31 @@
       <p>I checked it on {{trees}} practice trees. A separate light judge gave the scores, with the same growth model. After one summer, {{solver}}% of the young wood was in good light, and {{rule}}% with simple rules. The average tree also kept more lit spots: {{solver-lit}}, not {{rule-lit}}.</p>
       <p>That lead doesn't last. After three summers with no more pruning, the good answer had {{solver-later}}% and the simple rules had {{rule-later}}%. Trees that were never cut had {{none-later}}%.</p>
       <p>That was the long search, which laptops do. Phones get a quicker one that stops after five seconds. On {{quick-trees}} practice trees, with time to finish, the quick one beat simple rules by {{quick-gain}} points after one summer.</p>
+
+      <h2 id="the-test">The test, and what it doesn't show</h2>
       <!-- The result on the 240 kept-back test trees goes here and nowhere else. Only the build writes it, from bench/FINAL.json (src/figures.ts). Never type it. -->
       <p id="final" hidden><!-- final:start --><!-- final:end --></p>
+      <p>I ran this test once. I wrote down the whole test and <a href="https://github.com/Vedu-2011/cut-here/tree/frozen-plan" rel="noreferrer">saved it as frozen-plan</a> before any of the {{test-trees}} trees was grown. The results are saved as <a href="https://github.com/Vedu-2011/cut-here/tree/frozen-result" rel="noreferrer">frozen-result</a>. Every method took off about the same amount of wood, {{test-wood-low}} to {{test-wood-high}}%. After one summer the app's plan was {{test-gain}} points ahead of the simple rule (95% interval {{test-gain-low}} to {{test-gain-high}}).</p>
+      <ul>
+        <li><b>Cutting doesn't add lit spots.</b> The average tree had {{test-solver-lit}} with the app's plan and {{test-rule-lit}} with the simple rule. With no cuts it had more than both: {{test-none-lit}}.</li>
+        <li><b>The lead doesn't last.</b> After three summers with no more pruning, the app's plan was slightly behind the simple rule: {{test-solver-later}}% against {{test-rule-later}}%.</li>
+        <li><b>A plain AI got {{test-ai}}%.</b> I gave it the same table of branches the simple rule uses. It could only take whole branches off. The app's plan may also shorten them, and some of its lead can come from that.</li>
+        <li><b>A simpler search gets nearly as far.</b> It picks one cut at a time and has no limit on cuts. It ended only {{test-any-behind}} points behind the app's plan, but it needed {{test-any-cuts}} cuts on living branches. The app's plan needed {{test-solver-cuts}}.</li>
+        <li><b>Phones get a weaker plan.</b> The quick search reached {{test-quick}}%. In the test it had time to finish. On a phone it stops after five seconds.</li>
+        <li><b>The judge shares my growth model.</b> It is a separate light judge, same growth model. If my trees grow wrong, the test can't notice.</li>
+        <li><b>My trees do miss some real numbers.</b> I could hold {{miss-checks}} things about the whole tree against published ranges, and {{miss-out}} fell outside. In real trees, branches near the trunk grow harder. In mine they don't.</li>
+        <li><b>The number of leaves could be read another way.</b> I set it from figures for a large tree. By the figures for small trees, mine would have fewer leaves, and cutting would matter less. With about a quarter fewer, the simple rule's gain over no cuts drops from {{leaf-gain}} points to {{leaf-gain-fewer}}. I haven't tested the app's plan that way.</li>
+      </ul>
+
+      <h2 id="tried">Who has tried it</h2>
+      <!-- [TESTERS COUNT] the number at the start of the next line, and the words that go with it. -->
+      <p>One person outside my home has tried it on a phone so far. He finished all ten trees. Because of what he told me I changed four things:</p>
+      <ul>
+        <li>Your progress is saved, so you can close the page and carry on later.</li>
+        <li>Branches are easier to tap.</li>
+        <li>The tree is bigger, and the zoom keeps its place.</li>
+        <li>The goal is on the screen.</li>
+      </ul>
 
       <h2>"Make it like my tree"</h2>
       <p>It opens a practice tree with the age, shape and crowding you pick. It is not a scan of your tree. A tree planted this year has only a few short branches, so shape and crowding don't count for it. For the rest, I grew trees until I had 60 of each kind that weren't lopsided. Then I took one from the open end, one from the middle and one from the crowded end.</p>
@@ -51,7 +74,7 @@
       <h2 id="limits">What this score can't show</h2>
       <ul>
         <li><b>A higher share is not always a better tree.</b> Part of the rise comes from shaded wood being gone, not from more light getting in.</li>
-        <li><b>Picking the right branch counts for little here.</b> I tried it on 200 computer-grown trees. Cutting by a simple rule beat cutting at random by only 1.2 points. After three summers the gap was 0.3 points, which could be no gap at all.</li>
+        <li><b>The simple rule barely beats luck.</b> I tried it on 200 computer-grown trees. Cutting by a simple rule beat cutting at random by only 1.2 points. After three summers the gap was 0.3 points, which could be no gap at all.</li>
         <li><b>My trees may be too shady for their size.</b> I set the number of leaves to match <a href="https://www.uvm.edu/d10-files/documents/2024-06/Lightinterceptionbyappletreecanopies.pdf" rel="noreferrer">University of Vermont figures</a> for a large tree. The same pages say small trees are less shady inside. With fewer leaves, cutting would matter less than it does here.</li>
         <li><b>It doesn't tell you how much fruit you will pick.</b> It has no weather, pests or disease, and no real kind of apple. It is not advice for a real tree.</li>
       </ul>

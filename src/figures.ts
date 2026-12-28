@@ -41,17 +41,21 @@ export function figures(): Record<string, string> {
   };
 }
 
-/**
- * What `compare` in bench/stats.py gives, with what `worst_shake` there gives as `worst`: [setting, gain, how many settings].
- * Shares are in points. A gain is [mean, low, high] of its 95% interval.
- */
+interface Spread { mean: number; low: number; high: number }
+interface Gap { gain: number; low: number; high: number }
+type Method = "none" | "rule" | "plain-ai" | "greedy-any" | "quick" | "solver";
+
+/** The parts of bench/FINAL.json the pages use. bench/final_report.py writes that file. Shares are in %, gaps in points. */
 export interface Final {
-  a: string;
-  b: string;
+  set: string;
   trees: number;
-  share30: { a: number; b: number; gain: [number, number, number] };
-  lit30: { a: number; b: number; gain: [number, number, number] };
-  worst: [string, number, number];
+  holds: boolean;
+  sentence: string;
+  bars: { bar: string; pass: boolean }[];
+  methods: Record<Method, { share30: Spread; lit30: Spread; woodRemoved: Spread }>;
+  solverMinus: Record<Exclude<Method, "solver">, { share30: Gap }>;
+  liveBranchesCut: Record<"greedy-any" | "solver", { mean: number }>;
+  threeSummers: { methods: Record<Method, { share30: Spread }>; solverMinus: Record<"rule", { share30: Gap }> };
 }
 
 /** The run on the 240 kept-back trees, or null as long as it hasn't happened. */
@@ -59,22 +63,77 @@ export function readFinal(file: string | URL = new URL("../bench/FINAL.json", im
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Final : null;
 }
 
-/** One sentence, true whichever way it went. It wins only by all four bars in bench/FROZEN.md. */
+/** The one sentence, word for word from the file. Its numbers must be the ones in the same file's table, and all four bars in bench/FROZEN.md must hold. */
 export function finalSentence(f: Final): string {
-  const [gain, low, high] = f.share30.gain;
-  const worst = f.worst?.[1] ?? Number.NaN;
-  if (f.a !== "solver" || f.b !== "rule" || f.trees !== 240 || ![gain, low, high, f.lit30.a, f.lit30.b, worst].every(Number.isFinite)) {
-    throw new Error("bench/FINAL.json must hold compare(rows, \"solver\", \"rule\") on all 240 test trees, and worst_shake() of the shaken run as \"worst\".");
-  }
-  const spots = `${f.lit30.a.toFixed(0)} lit spots a tree, not ${f.lit30.b.toFixed(0)}`;
-  const range = `(95% interval ${one(low)} to ${one(high)})`;
-  const on = `On ${f.trees} trees kept back until the end, the long search`;
-  if (gain >= 3 && low > 0 && f.lit30.a >= f.lit30.b && worst > 0) return `${on} beat simple rules by ${one(gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
-  if (high < 0) return `${on} did worse than simple rules, by ${one(-gain)} points of good light ${range}, with ${spots}. Separate light judge, same growth model.`;
-  return `${on} did not clearly beat simple rules: ${gain < 0 ? "" : "+"}${one(gain)} points of good light ${range}, with ${spots}. ${worst > 0 ? "" : "With one growth number moved by a quarter, the gain was gone. "}Separate light judge, same growth model.`;
+  if (f.set !== "test" || f.trees !== 240) throw new Error("bench/FINAL.json must be about all 240 test trees.");
+  if (f.holds !== true || f.bars.length !== 4 || f.bars.some((b) => b.pass !== true)) throw new Error("Not all four bars hold, so the pages can't say the plan won.");
+  const said = `On ${f.trees} trees it had never seen, the app's plan left ${one(f.methods.solver.share30.mean)}% of young wood in good light; the simple pruning rule left ${one(f.methods.rule.share30.mean)}%.`;
+  if (f.sentence !== said) throw new Error("The sentence in bench/FINAL.json doesn't fit its own numbers.");
+  return said;
 }
 
-const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end --><\/p>/g;
+/** Every number of the test that a page can ask for, by name. */
+export function finalFigures(f: Final): Record<string, string> {
+  finalSentence(f);
+  const { solver, rule, none, quick } = f.methods;
+  const ahead = f.solverMinus.rule.share30, any = f.solverMinus["greedy-any"].share30, later = f.threeSummers.solverMinus.rule.share30;
+  // The words around these say who is ahead, and by how little. If one ever turns around, the words must change too.
+  if (!(ahead.low > 0 && solver.lit30.mean > rule.lit30.mean && none.lit30.mean > solver.lit30.mean && f.solverMinus["plain-ai"].share30.low > 0
+    && f.solverMinus.quick.share30.low > 0 && any.gain > 0 && any.gain < 1 && later.high < 0 && later.gain > -1)) {
+    throw new Error("The test result changed sides. Rewrite the sentences on the pages.");
+  }
+  const wood = Object.entries(f.methods).filter(([name]) => name !== "none").map(([, m]) => m.woodRemoved.mean);
+  return {
+    "test-trees": String(f.trees),
+    "test-solver": one(solver.share30.mean),
+    "test-wood-low": String(Math.floor(Math.min(...wood))),
+    "test-wood-high": String(Math.ceil(Math.max(...wood))),
+    "test-gain": ahead.gain.toFixed(2),
+    "test-gain-low": ahead.low.toFixed(2),
+    "test-gain-high": ahead.high.toFixed(2),
+    "test-solver-lit": one(solver.lit30.mean),
+    "test-rule-lit": one(rule.lit30.mean),
+    "test-none-lit": one(none.lit30.mean),
+    "test-ai": one(f.methods["plain-ai"].share30.mean),
+    "test-solver-later": one(f.threeSummers.methods.solver.share30.mean),
+    "test-rule-later": one(f.threeSummers.methods.rule.share30.mean),
+    "test-any-behind": one(any.gain),
+    "test-any-cuts": one(f.liveBranchesCut["greedy-any"].mean),
+    "test-solver-cuts": one(f.liveBranchesCut.solver.mean),
+    "test-quick": one(quick.share30.mean),
+  };
+}
+
+/** What the growth model gets wrong, counted in the tables of docs/CALIBRATION.md, which cli/calibrate.ts writes. */
+export function missFigures(text = readFileSync(new URL("../docs/CALIBRATION.md", import.meta.url), "utf8")): Record<string, string> {
+  const part = (name: string) => {
+    const found = new RegExp(`<!-- ${name}: written by[\\s\\S]*?<!-- end ${name} -->`).exec(text)?.[0];
+    if (!found) throw new Error(`docs/CALIBRATION.md has no table "${name}".`);
+    return found.split("\n").filter((l) => l.startsWith("| ")).map((l) => l.split(" | ").map((c) => c.replace(/^\| | \|$/g, "").trim()));
+  };
+  const where = part("tree").map((r) => r[3]!.replaceAll("*", ""));
+  const [inside, outside] = ["inside", "outside"].map((w) => where.filter((x) => x === w).length) as [number, number];
+  const near = part("rules").find((r) => r[0]!.includes("closer to the trunk"));
+  if (near?.[4]?.replaceAll("*", "") !== "no") throw new Error("The rule about branches near the trunk isn't a miss any more. Rewrite the page.");
+  const rows = part("sensitivity");
+  const gain = (name: string) => {
+    const row = rows.find((r) => r[0] === name);
+    const [none, , rule] = (row ?? []).slice(1).map((c) => Number.parseFloat(c));
+    if (!Number.isFinite(none) || !Number.isFinite(rule)) throw new Error(`docs/CALIBRATION.md has no row "${name}".`);
+    return rule! - none!;
+  };
+  const now = gain("as set"), fewer = gain("leaf area per meter: 0.2");
+  if (!(fewer > 0 && fewer < now)) throw new Error("Fewer leaves no longer make cutting matter less. Rewrite the page.");
+  return { "miss-out": String(outside), "miss-checks": String(inside + outside), "leaf-gain": one(now), "leaf-gain-fewer": one(fewer) };
+}
+
+/** Everything the build fills in. */
+export function allFigures(final: Final | null = readFinal()): Record<string, string> {
+  return { ...figures(), ...missFigures(), ...(final ? finalFigures(final) : {}) };
+}
+
+/** Empty for the sentence, with room for one link to the test behind it. */
+const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end -->((?: <a href="\/method#the-test" target="_blank">How I tested it<\/a>)?)<\/p>/g;
 
 /** Puts the numbers into a page, and the final sentence into its slot. A slot with anything typed in it stops the build. */
 export function fillFigures(html: string, numbers: Record<string, string>, final: Final | null): string {
@@ -85,5 +144,5 @@ export function fillFigures(html: string, numbers: Record<string, string>, final
     if (number === undefined) throw new Error(`No saved number is called "${name}".`);
     return number;
   });
-  return final ? filled.replace(SLOT, (_, rest: string) => `<p id="final"${rest}>${finalSentence(final)}</p>`) : filled;
+  return final ? filled.replace(SLOT, (_, rest: string, link: string) => `<p id="final"${rest}>${finalSentence(final)}${link}</p>`) : filled;
 }

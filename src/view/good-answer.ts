@@ -50,6 +50,8 @@ export function goodAnswer(host: Host) {
   let step: Step = "off";
   let asked: Asked | null = null;
   let stopped = false;
+  /** The plans the quick phone search made. A plan saved ahead is always from the long one. */
+  const quickOnes = new WeakSet<Answer>();
   let bare: Moment;
   let own: Moment;
   let summer: Moment | null = null;
@@ -115,9 +117,9 @@ export function goodAnswer(host: Host) {
     stop.textContent = "Stop and show the best so far";
     focus("good-stop");
     let best = "", drawn = -Infinity;
-    const mineNow = turn;
+    const mineNow = turn, quick = onPhone();
     asked = askSolver(bare.tree, {
-      ...(onPhone() ? { effort: "quick", limitMs: PHONE_MS } as const : { effort: "full" } as const),
+      ...(quick ? { effort: "quick", limitMs: PHONE_MS } as const : { effort: "full" } as const),
       onProgress(p) {
         if (turn !== mineNow) return;
         bar.value = Math.max(bar.value, p.done);
@@ -135,6 +137,7 @@ export function goodAnswer(host: Host) {
     asked.answer.then((a) => {
       if (turn !== mineNow) return;
       asked = null;
+      if (quick) quickOnes.add(a);
       if (!stopped) known.set(bare.tree, a);
       showPlan(a);
     }, (e: Error) => {
@@ -223,6 +226,7 @@ export function goodAnswer(host: Host) {
     row("", own.score);
     row("-good", summer!.score);
     row("-uncut", own.uncutScore);
+    $("good-phone").hidden = !quickOnes.has(answer);
     $("when").textContent = "This summer";
     line("The good answer, one summer later.");
     words();
@@ -238,7 +242,7 @@ export function goodAnswer(host: Host) {
     if (aloud) {
       host.tell(`Next summer. Your tree: ${percent(mine.lit)} in good light, ${mine.spots} lit spots, ${amount(mine.cut)} cut off. `
         + `Good answer: ${percent(score.lit)}, ${score.spots} lit spots, ${amount(score.cut)} cut off. `
-        + `Never cut: ${percent(own.uncutScore.lit)}, ${own.uncutScore.spots} lit spots. ${$("good-says").textContent}`);
+        + `Never cut: ${percent(own.uncutScore.lit)}, ${own.uncutScore.spots} lit spots. ${$("good-says").textContent}${quickOnes.has(answer) ? ` ${$("good-phone").textContent}` : ""}`);
     }
   }
 
