@@ -2,7 +2,7 @@
 
 Written Sun Dec 27 2026, before any of the 240 test trees was grown. The bars and the rules are in `FROZEN.md`. Where the two differ, `FROZEN.md` wins.
 
-**STATUS: DRAFT. The tag `frozen-plan` isn't set and nothing has run.** The plain AI has not given one answer yet, because the login for `claude -p` on this computer ran out. See "The plain AI" below.
+**STATUS: FINAL, Sun Dec 27, 7 PM PT.** The plain AI works now and plays on all 240 trees. No test tree has been grown yet.
 
 **Rehearsal, Sun Dec 27, on the 80 practice trees:** every step below ran to the end, with a pretend `claude` that always answers badly in the plain AI's place. All 400 one-summer rows and all 400 three-summer rows that could be compared with the saved practice results came out exactly the same.
 
@@ -52,7 +52,8 @@ If one fails, the claim is dropped and the result is published anyway, with ever
 - A bad answer gets one more try, with the reason. Bad twice is a miss. The harness then goes down the AI's list and after that the simple rule's, so an answer nobody can read ends up as the rule's own cuts. The tree still counts. The page gives the number of misses, and the AI's score on its good answers alone.
 - Every answer is saved with the question that got it.
 - It plays on all 240 trees or not at all. `run.py` wants cuts for every tree from every method, and `FROZEN.md` says a missing AI can't be added later. So a shorter list isn't possible without changing the harness.
-- **Still open:** it has only been tried with a pretend `claude`. Before the tag it has to answer for 10 practice trees. If it can't, somebody has to decide in writing, here, to leave it out for good.
+- Tried on 10 practice trees, Sun Dec 27: 10 good answers, all on the first try, 10 to 16 seconds each. Those cuts were not scored, and the question didn't change after them.
+- It signs in with the plan's own sign-in, `CLAUDE_CODE_OAUTH_TOKEN`, from the shell. The script passes it on to `claude` and saves it nowhere.
 
 ## The commands, in order
 ```
@@ -60,7 +61,7 @@ git tag frozen-plan && git push origin frozen-plan
 F=bench/results/frozen
 JOBS=4 node cli/solve.ts test $F/cuts solver quick greedy greedy-any
 python3 bench/no_plan.py test $F/cuts solver quick greedy greedy-any
-python3 cli/plain_ai.py test $F/ai
+python3 cli/plain_ai.py test $F/ai --jobs 5
 M="none random rule plain-ai=$F/ai/cuts greedy=$F/cuts/greedy greedy-any=$F/cuts/greedy-any quick=$F/cuts/quick solver=$F/cuts/solver"
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/main.jsonl --jobs 4 --methods $M
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/shaken.jsonl --jobs 4 --shake --methods rule solver=$F/cuts/solver
@@ -69,6 +70,7 @@ python3 bench/later.py test $F/main.jsonl $F/later.jsonl $M --jobs 4
 python3 bench/plan_tag.py && python3 bench/final_report.py $F bench/FINAL.json docs/RESULT.md
 ```
 - `plan_tag.py` stops everything if a script, the solver, the harness or this plan changed since the tag. So the status line at the top is updated before the tag, not after. Notes on bugs go in `FROZEN.md`, which it doesn't watch.
+- The solver's cuts and the plain AI's answers don't depend on each other, so those two may run at the same time.
 - If the plain AI is left out: skip its line, take `plain-ai=$F/ai/cuts` out of `$M`, and add `--no-plain-ai` to the first `run.py` line. If it had started on the test trees, move its folder to `bench/results/ai-unfinished/` first and say so on the result page.
 - In zsh, write `${=M}` for `$M`.
 - `run.py` first tries all cuts without scoring. Then it writes `bench/results/TEST-RUN.json` and only goes on with the same code and cuts. Commit that file at once.

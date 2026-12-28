@@ -4,7 +4,8 @@
     python3 cli/plain_ai.py test OUTDIR [--jobs 3]        (needs the tag frozen-plan)
 
 It runs `claude -p` with no tools, no settings, no project files and no memory, from an empty folder, on the Claude Code plan.
-Never with an API key: every ANTHROPIC_ and CLAUDE variable is taken out of its environment.
+Never with an API key: every ANTHROPIC_ and CLAUDE variable is taken out of its environment, except the plan's own sign-in
+(CLAUDE_CODE_OAUTH_TOKEN), if there is one. It is only passed on, never printed or saved.
 
 OUTDIR/answers/<shape>-<seed>-<try>.json  every answer, word for word, with the prompt that got it
 OUTDIR/cuts/<shape>-<seed>.json           the cuts, ready for run.py
@@ -39,6 +40,7 @@ import run  # noqa: E402
 import score  # noqa: E402
 
 MODEL, EFFORT, TRIES = "claude-opus-5-6", "high", 2
+PLAN_LOGIN = "CLAUDE_CODE_OAUTH_TOKEN"
 LOGIN = re.compile(r"authenticat|not logged in|/login|auth login|invalid api key", re.I)
 SYSTEM = "You are an expert at pruning fruit trees. Think the choice through, then answer in exactly the format you are asked for."
 ASK = """This is a fruit tree in winter. Choose which branches to cut off.
@@ -120,7 +122,7 @@ def judge_answer(tree, rows, ids):
 
 def ask_claude(prompt):
     """One answer, as the program gives it. Waits through usage limits and lost connections."""
-    env = {k: v for k, v in os.environ.items() if not re.match(r"ANTHROPIC|CLAUDE|AI_AGENT", k)}
+    env = {k: v for k, v in os.environ.items() if k == PLAN_LOGIN or not re.match(r"ANTHROPIC|CLAUDE|AI_AGENT", k)}
     for wait in (30, 60, 120, 300, 600, 900, 900, 900, 900, 900, 900, 900, 900):
         with tempfile.TemporaryDirectory(prefix="plain-ai-") as empty:
             try:
