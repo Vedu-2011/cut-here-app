@@ -2,7 +2,7 @@ import type { Cut, Tree, Vec3 } from "../contract.ts";
 import { isYoungWood, removedShare } from "../contract.ts";
 import { GOOD_LIGHT } from "./engine-port.ts";
 import type { ViewEngine } from "./engine-port.ts";
-import { mapOf } from "./branches.ts";
+import { mapOf, withAllBeyond } from "./branches.ts";
 import { simpleRules } from "./simple-rules.ts";
 import { tellStory } from "./story.ts";
 import type { Story } from "./story.ts";
@@ -63,16 +63,34 @@ export function open(engine: ViewEngine, tree: Tree): Moment {
   return { phase: "winter", tree, uncut: tree, winterStart: tree, ...seen, uncutScore: seen.score, wounds: [], fallen: [], summers: 0, story: null };
 }
 
-export function makeCut(engine: ViewEngine, m: Moment, cut: Cut): Moment {
-  const tree = engine.cut(m.tree, [cut]);
-  const light = engine.light(tree);
+/** The tree as this winter began, before any of the visitor's cuts. */
+export function startOfWinter({ now, past }: { now: Moment; past: readonly Moment[] }): Moment {
+  const winter = now.phase === "winter" ? now : past.at(-1)!;
+  return [...past, now].findLast((m) => m.phase === "winter" && m.tree === winter.winterStart)!;
+}
+
+/** What one cut takes off. */
+export function lostTo(m: Moment, { node, kind }: Cut): Set<number> {
+  const lost = withAllBeyond(m.tree, node);
+  if (kind === "head") lost.delete(node);
+  return lost;
+}
+
+export const makeCut = (engine: ViewEngine, m: Moment, cut: Cut): Moment => makeCuts(engine, m, [cut]);
+
+/** Several cuts at once, all chosen on the tree as it stands. The light is worked out once, so twelve cuts cost a phone no more than one. */
+export function makeCuts(engine: ViewEngine, m: Moment, cuts: readonly Cut[]): Moment {
+  const tree = engine.cut(m.tree, cuts);
   const { byId, kids } = mapOf(m.tree);
-  const n = byId.get(cut.node)!;
-  const wound: Wound = cut.kind === "thin" ? { at: n.parent!, toward: n.direction, radius: n.radius } : { at: n.id, toward: null, radius: n.radius };
-  const lost = cut.kind === "thin" ? [n] : (kids.get(n.id) ?? []);
+  const wounds: Wound[] = [], fallen: Fallen[] = [];
+  for (const { node, kind } of cuts) {
+    const n = byId.get(node)!;
+    wounds.push(kind === "thin" ? { at: n.parent!, toward: n.direction, radius: n.radius } : { at: n.id, toward: null, radius: n.radius });
+    for (const lost of kind === "thin" ? [n] : (kids.get(n.id) ?? [])) fallen.push({ tree: m.tree, first: lost.id });
+  }
   return {
-    ...m, tree, light, fruit: [], score: { ...m.score, cut: removedShare(m.winterStart, tree) }, story: null,
-    wounds: [...m.wounds, wound], fallen: [...m.fallen, ...lost.map((x) => ({ tree: m.tree, first: x.id }))],
+    ...m, tree, light: engine.light(tree), fruit: [], score: { ...m.score, cut: removedShare(m.winterStart, tree) }, story: null,
+    wounds: [...m.wounds, ...wounds], fallen: [...m.fallen, ...fallen],
   };
 }
 
