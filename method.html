@@ -33,6 +33,14 @@
       <h2>The example you see first</h2>
       <p>I picked the example because it helped. I tried 83 single cuts on five trees, and only 9 helped by the rule above. So don't expect your first cut to do as well.</p>
 
+      <h2 id="good-answer">The good answer</h2>
+      <p>"Show me a good answer" starts a search on your device. It tries plans of up to 12 cuts that take off about a quarter of the tree, grows next summer for each one, and keeps the best. Dead branches come off too.</p>
+      <p>I checked it on {{trees}} practice trees. A separate light judge gave the scores, with the same growth model. After one summer, {{solver}}% of the young wood was in good light, and {{rule}}% with simple rules. The average tree also kept more lit spots: {{solver-lit}}, not {{rule-lit}}.</p>
+      <p>That lead doesn't last. After three summers with no more pruning, the good answer had {{solver-later}}% and the simple rules had {{rule-later}}%. Trees that were never cut had {{none-later}}%.</p>
+      <p>That was the long search, which laptops do. Phones get a quicker one that stops after five seconds. On {{quick-trees}} practice trees, with time to finish, the quick one beat simple rules by {{quick-gain}} points after one summer.</p>
+      <!-- The result on the 240 kept-back test trees goes here and nowhere else. Only the build writes it, from bench/FINAL.json (src/figures.ts). Never type it. -->
+      <p id="final" hidden><!-- final:start --><!-- final:end --></p>
+
       <h2>"Make it like my tree"</h2>
       <p>It opens a practice tree with the age, shape and crowding you pick. It is not a scan of your tree. A tree planted this year has only a few short branches, so shape and crowding don't count for it. For the rest, I grew trees until I had 60 of each kind that weren't lopsided. Then I took one from the open end, one from the middle and one from the crowded end.</p>
 
