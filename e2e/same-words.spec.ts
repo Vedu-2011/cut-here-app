@@ -7,6 +7,7 @@ import type { Page } from "@playwright/test";
  * with every line break and space made the same. This reads the page again and fails on any difference.
  * The words of /test and /privacy changed on purpose after the first tester (Dec 27, 2026), and were saved again then.
  * Saved once more the same day, when the test result went on / and /method.
+ * /privacy alone was saved again on Dec 28, 2026, when it said more exactly what /test keeps.
  *
  * To save the words of another build: WRITE_WORDS=1 AT=http://localhost:3411 npx playwright test e2e/same-words.spec.ts
  */

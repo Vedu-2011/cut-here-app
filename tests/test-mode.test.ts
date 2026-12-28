@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { headEveryShoot } from "../cli/plans.ts";
@@ -94,6 +94,10 @@ describe("the result code", () => {
     const out = run(code);
     some(1).trees.forEach((t, i) => expect(out).toMatch(new RegExp(`tree +${i + 1} .*good light +${t.score}% +lit spots +${t.spots} +cut off +${t.cut}% +cuts ${t.cuts}\\b`)));
     expect(() => run(code.slice(0, -1) + (code.endsWith("7") ? "8" : "7"))).toThrow(/REJECTED/);
+    // A code comes from somebody else. Signs that steer a terminal are not printed back.
+    const steer = spawnSync("node", ["tools/decode-result.ts", `${code}\u001b[31m\u009b2J`], { encoding: "utf8" });
+    expect(steer.stdout + steer.stderr).toContain(code);
+    expect(steer.stdout + steer.stderr).not.toMatch(/[\u001b\u009b]/);
   });
 });
 
@@ -313,6 +317,17 @@ describe("a round of ten", () => {
     for (const text of [null, "", "{", "null", "7", "[]", old, good.replace("5", "500"), good.replace(`"rules":{"score":5`, `"rules":{"score":"5"`), first]) {
       expect(new TenTrees(engine, memory(text)).number, String(text)).toBe(1);
     }
+    // Text where a cut belongs: the tree opens uncut, and the text is not saved again.
+    let kept = JSON.stringify({ version: VERSION, done: [], cuts: [{ node: 5, kind: "<b>" }], first: [{ node: 5, kind: "thin", junk: "<b>" }], seen: true, more: "<b>" });
+    const odd = new TenTrees(engine, { read: () => kept, write: (text) => void (kept = text) });
+    expect(odd.moments).toHaveLength(1);
+    odd.keep(odd.moments[0]!);
+    expect(JSON.parse(kept)).toEqual({ version: VERSION, done: [], cuts: [], seen: false, opened: false, first: [{ node: 5, kind: "thin" }] });
+    // Past the limit with a summer: the page can't make that. It opens in winter with the cuts still there, so Undo works.
+    const { tree } = new TenTrees(engine, { read: () => null, write: () => {} }).moments[0]!;
+    const big = branches(tree).map((b) => ({ node: b.first, kind: "thin" as const })).find((c) => removedShare(tree, engine.cut(tree, [c])) > LIMIT)!;
+    const tooMuch = new TenTrees(engine, { read: () => JSON.stringify({ version: VERSION, done: [], cuts: [big], seen: true }), write: () => {} });
+    expect(tooMuch.moments.map((m) => m.phase)).toEqual(["winter", "winter"]);
     const wrongCut = JSON.stringify({ version: VERSION, done: [], cuts: [{ node: 999999, kind: "thin" }], seen: true });
     expect(new TenTrees(engine, memory(wrongCut)).moments).toHaveLength(1);
   });

@@ -53,6 +53,10 @@ const whole = (x: number) => Math.round(x * 100);
 const pair = (s: Score): Pair => ({ score: whole(s.lit), spots: s.spots });
 const isWhole = (x: unknown, most: number) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= most;
 
+/** Saved cuts, piece and kind only. null when one of them is no cut at all. */
+const savedCuts = (list: Cut[]): Cut[] | null =>
+  list.every((c) => Number.isInteger(c?.node) && (c.kind === "thin" || c.kind === "head")) ? list.map(({ node, kind }) => ({ node, kind })) : null;
+
 const cutsOf = (m: Moment): Cut[] => m.tree.pastCuts.map(({ node, kind }) => ({ node, kind }));
 
 export class TenTrees {
@@ -72,14 +76,17 @@ export class TenTrees {
     this.engine = engine;
     this.store = store;
     const saved = this.read();
-    this.done = (saved?.done ?? []).map((d) => ({ ...d, opened: d.opened === true, helped: d.helped === true }));
+    // Field by field, like the cuts in read(), so nothing else that was in a damaged save is kept or saved again.
+    const numbers = ({ score, spots }: Pair): Pair => ({ score, spots });
+    this.done = (saved?.done ?? []).map((d) => ({ ...numbers(d), cut: d.cut, cuts: d.cuts, none: numbers(d.none), rules: numbers(d.rules), opened: d.opened === true, helped: d.helped === true }));
     this.first = saved?.first ?? [];
     this.returning = saved !== null && (saved.done.length > 0 || saved.cuts.length > 0 || saved.seen);
     this.opened = saved?.opened === true;
     this.moments = [this.fresh()];
     try {
       for (const cut of saved?.cuts ?? []) this.moments.push(makeCut(engine, this.moments.at(-1)!, cut));
-      if (saved?.seen) this.moments.push(nextSummer(engine, this.moments.at(-1)!));
+      // Past the limit the page offers no summer, so a save that has one was changed by hand. It opens in winter, where Undo works.
+      if (saved?.seen && this.moments.at(-1)!.score.cut <= LIMIT) this.moments.push(nextSummer(engine, this.moments.at(-1)!));
     } catch {
       // Cuts that don't fit this tree: open it uncut.
       this.moments = [this.fresh()];
@@ -155,7 +162,10 @@ export class TenTrees {
       const s = JSON.parse(this.store.read() ?? "null") as Saved | null;
       const good = s?.version === VERSION && Array.isArray(s.cuts) && (s.first === undefined || Array.isArray(s.first)) && Array.isArray(s.done) && s.done.length <= TEN.length
         && s.done.every((d) => [d, d.none, d.rules].every((x) => isWhole(x.score, 100) && isWhole(x.spots, 9999)) && isWhole(d.cut, whole(LIMIT)) && isWhole(d.cuts, 9999));
-      return good ? s : null;
+      if (!good) return null;
+      // A tree with broken cuts opens uncut, in winter.
+      const cuts = savedCuts(s.cuts);
+      return { ...s, cuts: cuts ?? [], seen: cuts !== null && s.seen === true, first: savedCuts(s.first ?? []) ?? [] };
     } catch {
       return null;
     }
