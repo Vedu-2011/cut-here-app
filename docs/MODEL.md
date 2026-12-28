@@ -43,14 +43,14 @@ The harness checks that number with its own light code and 256 rays. So it is a 
 
 ## Where it is known to be off
 - Growers say branches close to the trunk grow harder than those far out. This tree doesn't do that.
-- How much a wound or a rubbing branch costs, and how many water sprouts come, is my own guess. The direction comes from a source, the size doesn't. [CALIBRATION.md](CALIBRATION.md) lists every guess.
+- How much a wound or a rubbing branch costs, and how many water sprouts come, is a guess. The direction comes from a source, the size doesn't. [CALIBRATION.md](CALIBRATION.md) lists every guess.
 - Leaves: every meter of young wood carries 0.27 m² of leaf. That puts 29% of an uncut tree's leaves in the dark, like a University of Vermont source says. But the sunny rim comes out too thin: 8% of the leaves instead of 33%. And the same source has much less shade in trees as small as ours, so cuts may matter less on a real small tree than here.
 - Real spurs and long shoots carry different leaves, and leaves come in from spring to July. Here all young wood is the same, and it is always full summer.
 - Our trees are small: about 3 m tall at 8 years, where one source has 4.5 m.
 - After three summers, a simple pruning rule is hardly better than random cuts of the same size.
-- Uncut trees never slow down with age. In the 8 trees I grew on, one of 20 years had 4 to 7 times the wood it had at 13. So don't trust the picture past about year 14.
+- Uncut trees never slow down with age. In the 8 trees that were grown on, one of 20 years had 4 to 7 times the wood it had at 13. So don't trust the picture past about year 14.
 - Luck: the same seed gives a cut tree and an uncut tree the same luck for one summer. After that the new shoots differ, so part of any gap between two trees is chance. That is why the checks use many trees.
-- A higher share of lit wood can come from having less wood. In my check on 200 trees, a simple pruning rule raised the share after 3 summers, but the tree then had fewer lit pieces than an uncut one.
+- A higher share of lit wood can come from having less wood. In the check on 200 trees, a simple pruning rule raised the share after 3 summers, but the tree then had fewer lit pieces than an uncut one.
 
 ## Check it yourself
 - `npm test`: every behavior, and the same bytes in Node and three phone browsers.

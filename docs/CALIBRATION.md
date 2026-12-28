@@ -1,6 +1,6 @@
 # How the numbers were set
 
-Sun Dec 27, 2026. The tables are written by `node cli/calibrate.ts write` from the saved results in `docs/calibration/`. Nobody typed them. The words around them are mine.
+Sun Dec 27, 2026. The tables are written by `node cli/calibrate.ts write` from the saved results in `docs/calibration/`. Nobody typed them. That command does not write the words around them.
 
 **No test tree was grown, opened or scored for any of this.** The leaf number was set on the 80 practice trees. Everything else ran on seeds that are in neither list.
 
@@ -11,7 +11,7 @@ Sun Dec 27, 2026. The tables are written by `node cli/calibrate.ts write` from t
 - Six of seven published pruning rules match. One doesn't.
 - Twelve whole-tree checks have a published range. Seven fall inside, five outside. All of them are in the table below.
 - A sensible thinning cut now clearly moves the light. A bad heading cut hardly does.
-- The order of four fixed plans mostly holds when I move the numbers. It flips in three places, listed below.
+- The order of four fixed plans mostly holds when the numbers are moved. It flips in three places, listed below.
 
 ## The leaf number
 
@@ -39,9 +39,9 @@ The dark share is 29% at **0.266 m²**, so the number used is **0.27 m²** per m
 
 **No single leaf number fits all three zones.** At 0.27 the dark share is right, the bright share is much too low and the middle is much too high. Fitting the bright share instead would give about 0.15 m² and almost no dark wood.
 
-**This is the weakest spot: Vermont's smaller trees are lighter inside.** Page 6 gives the shaded share by tree size: 24% at 5 m, 12% at 4 m, 1.6% at 2.5 m. Our trees are about 3 m tall. By that table the leaf number would be lower, somewhere between 0.15 and 0.2 m², and cuts would matter less. I used page 5 because the plan asks for these three light zones, and page 5 gives the share of leaves in each. The sensitivity table shows what 0.2 and 0.13 do, and the last table shows the single cuts at 0.15.
+**This is the weakest spot: Vermont's smaller trees are lighter inside.** Page 6 gives the shaded share by tree size: 24% at 5 m, 12% at 4 m, 1.6% at 2.5 m. Our trees are about 3 m tall. By that table the leaf number would be lower, somewhere between 0.15 and 0.2 m², and cuts would matter less. Page 5 was used because the plan asks for these three light zones, and page 5 gives the share of leaves in each. The sensitivity table shows what 0.2 and 0.13 do, and the last table shows the single cuts at 0.15.
 
-**Why one number and not one per kind of shoot.** Spurs and long shoots carry different leaves, and leaves come in over the season. The plan and the frozen judge take one number, so the tree has one. The only per-shoot figures I found were in search results for papers I couldn't open, so I didn't use them. What I could check:
+**Why one number and not one per kind of shoot.** Spurs and long shoots carry different leaves, and leaves come in over the season. The plan and the frozen judge take one number, so the tree has one. The only per-shoot figures found were in search results for papers that couldn't be opened, so they weren't used. What could be checked:
 - Our wood of 2 and 3 years carries about half the leaves. The published share for spurs is 30 to 60%. Moving ours to 30% and to 60% is in the sensitivity table.
 - The leaves are a full summer's. In an orchard about 20% are out at bloom, 90% in June and all in July ([JASHS 105(3):376](https://doi.org/10.21273/jashs.105.3.376), abstract only).
 
@@ -87,11 +87,11 @@ The dense ones only, the 50 neglected trees: leaf area over ground 3.7, 42% of t
 | 7. Harder pruning gives a smaller tree | [UMass, shoot growth](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth) | With a quarter off, 83% of the uncut tree's wood after 3 summers | 200 of 200 | yes | no |
 <!-- end rules -->
 
-- **Rule 1.** Strong means 15 cm or more. That mark is mine, from the shortest long-shoot mean in [Stephan 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/).
+- **Rule 1.** Strong means 15 cm or more. That mark was chosen for this check, from the shortest long-shoot mean in [Stephan 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3244342/).
 - **Rule 2** compares cuts on young wood only, so both sit among fresh buds. No line in the code is about thinning cuts, but the rule that keeps old buds asleep helps this match.
 - **Rules 3, 4 and 6** line up every live tip in a tree by how steep, high or close to the trunk it is, and look at how much it grew that summer. Rule 5 lines up the side branches by thickness, and looks at all the new wood on each.
 - **Rule 7** takes off 23 to 25% at random.
-- **Rule 6 misses.** Likely because tips far from the trunk get more light here. I left it instead of forcing it.
+- **Rule 6 misses.** Likely because tips far from the trunk get more light here. It was left that way instead of being forced.
 
 ## If the numbers were different
 
@@ -139,7 +139,7 @@ Order as set, best first: simple rule, random, no cuts, head everything. It chan
 
 What this says, plainly:
 - **The order flips inside the published range.** With the leaf number at 0.5 m² (the top of the measured range), heading everything moves from last to second.
-- **It flips inside my guess for how far leaves reach.** At 4 cm, not cutting at all comes first, by less than a point.
+- **It flips inside the guess for how far leaves reach.** At 4 cm, not cutting at all comes first, by less than a point.
 - **It flips with time.** After three summers heading everything is no longer last, and all four are within about 6 points.
 - **The simple rule is only a little better than random cuts**, and after three summers the gap could be zero. So picking the right branches by this rule buys little. Taking wood off does most of it.
 - **More share, fewer lit twigs.** Every plan leaves fewer lit pieces than no cuts.
@@ -193,7 +193,7 @@ No source with a number found. The first seven names are in the sensitivity tabl
 - `woundLoss` 0.01: energy a wound costs
 - `rubLoss` 0.3: energy a rubbed branch loses
 - `deadFalls` 0.4: chance that dead wood falls in a year
-- `leafReach` 8 cm: from leaf and stalk lengths I only saw in search results. Tried at 4 and 14 cm, and 4 cm flips the order.
+- `leafReach` 8 cm: from leaf and stalk lengths only seen in search results. Tried at 4 and 14 cm, and 4 cm flips the order.
 
 Not moved here:
 - In `season.ts`: `WOUND_REACH` 3, `LOWEST` 0.25, `LONGEST` 8, `ROUNDS` 4, `KEPT` 0.5

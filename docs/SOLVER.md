@@ -147,7 +147,7 @@ Here every loss counts, also one of less than half a point. On the 80 trees the 
 <!-- end losses -->
 
 ## Three summers later
-The solver only plans for next summer. Here are the same 80 trees and the same cuts, scored after three summers with no more pruning. By then the trees have grown back, and the solver's lead over the simple rule has turned into a small loss. I didn't change the solver after seeing this. I also don't know yet if planning for three summers, or planning again every winter, would fix it.
+The solver only plans for next summer. Here are the same 80 trees and the same cuts, scored after three summers with no more pruning. By then the trees have grown back, and the solver's lead over the simple rule has turned into a small loss. The solver was not changed after this was seen. It also isn't known yet if planning for three summers, or planning again every winter, would fix it.
 
 <!-- later: written by cli/solver_report.py -->
 | Method | Young wood in good light, points (95% interval) | Same at 20% sun | Lit spots per tree | All spots | Wood taken off |
@@ -167,7 +167,7 @@ The solver only plans for next summer. Here are the same 80 trees and the same c
 <!-- end later -->
 
 ## The limit of 12 cuts
-The wood budget is the same for every method. The number of cuts isn't set by the harness. I set it to 12 for the solver and the greedy ones, because the harness's simple rule needs 11 or fewer on 9 of 10 tuning trees, and because a person has to make every cut. The simple rule, random cuts and the gardener's list have no limit.
+The wood budget is the same for every method. The number of cuts isn't set by the harness. It was set to 12 for the solver and the greedy ones, because the harness's simple rule needs 11 or fewer on 9 of 10 tuning trees, and because a person has to make every cut. The simple rule, random cuts and the gardener's list have no limit.
 
 That choice matters, so here are the 120 dense trees with no limit too.
 
@@ -192,7 +192,7 @@ All of them get the same trees, the same places to cut, the same wood and the sa
 - **Random cuts** and the **simple rule** are the harness's own (`bench/baselines.py`), unchanged.
 - **Gardener's list:** a written rule list. Dead branches first, then crossing, inward and upright ones. If there is wood left to take off, the most shaded branch comes next.
 - **Greedy, looks at the tree as it stands:** the best single cut for light, again and again. It never thinks about regrowth.
-- **Greedy, regrows a summer after every cut:** the best cut for its wood, on next summer's tree. This is the strongest greedy I could make. I tried four on the tuning trees and kept this one.
+- **Greedy, regrows a summer after every cut:** the best cut for its wood, on next summer's tree. This is the strongest greedy that was found. Four were tried on the tuning trees and this one was kept.
 
 ## What it doesn't do
 - **It plans for one summer, not for years.** After three summers its lead is gone.
