@@ -10,7 +10,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "this fil
 
 const SHOTS = process.env.SHOTS;
 const FIXED = "This is one good way to cut it, by this model's score. After three summers with no more pruning its lead is gone.";
-const PHONE = "Phones get this quicker, slightly weaker plan. In my test, with time to finish, it left 72.8% in good light, not 74.7%.";
+const PHONE = "Phones get this quicker, slightly weaker plan. In the test, with time to finish, it left 72.8% in good light, not 74.7%.";
 const SIZES = [
   { width: 320, height: 568, touch: true },
   { width: 375, height: 812, touch: true },
@@ -105,7 +105,7 @@ for (const { width, height, touch } of SIZES) {
       await ask(page);
       expect(page.workers()).toHaveLength(1);
       await fits(page, ["#good-stop", "#good-cancel", "#good-done"]);
-      await expect(page.locator("#say")).toContainText(/I tried \d+ plans? on this tree so far/, { timeout: 30_000 });
+      await expect(page.locator("#say")).toContainText(/\d+ plans? tried on this tree so far/, { timeout: 30_000 });
       await page.locator("#turn-right").click();
       await expect.poll(() => page.locator("#good-done").evaluate((b: HTMLProgressElement) => b.value)).toBeGreaterThan(0);
       if (!touch) {
@@ -200,7 +200,7 @@ for (const { width, height, touch } of SIZES) {
       await plan(page);
       console.log(`${width}: answer ${Date.now() - at} ms after Stop`);
       expect(page.workers()).toHaveLength(0);
-      await expect(page.locator("#say")).toContainText(/You stopped me early|Tap a number to see why\.$/);
+      await expect(page.locator("#say")).toContainText(/You stopped it early|Tap a number to see why\.$/);
       expect(await page.locator("#marks .tag.number").count()).toBeGreaterThan(0);
       await settle(page);
       await page.locator("#good-leave").click();
@@ -390,14 +390,14 @@ test("a kept plan never says I stopped it, and Light view comes back the way I l
   await page.locator("#good-stop").click();
   await plan(page);
   await settle(page);
-  await expect(page.locator("#say")).toContainText("You stopped me early");
+  await expect(page.locator("#say")).toContainText("You stopped it early");
   await page.locator("#good-leave").click();
   await settle(page);
   await page.locator("#undo").click();
   await settle(page);
   await page.locator("#good").click();
   await plan(page);
-  await expect(page.locator("#say")).not.toContainText("You stopped me");
+  await expect(page.locator("#say")).not.toContainText("You stopped it");
 });
 
 test("without a picture it still gives the plan in words", async ({ page }) => {

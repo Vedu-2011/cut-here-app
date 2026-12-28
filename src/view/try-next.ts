@@ -107,8 +107,8 @@ export function* tryNext(engine: ViewEngine, winter: Moment, summer: Moment, tur
   }
   if (won) {
     const why = tried === 0 ? "Any other branch of some size would go over the 25% limit on this tree."
-      : tried === 1 ? "I tried one more cut on this tree, and it didn't help more."
-      : `I tried ${count(tried)} more cuts on this tree, and none of them helped more.`;
+      : tried === 1 ? "One more cut tried on this tree didn't help more."
+      : `Of ${count(tried)} more cuts tried on this tree, none helped more.`;
     return { text: `Try next: the same again. ${why}`, pin: null };
   }
   const less = yield* oneLess(engine, winter, summer, turn);

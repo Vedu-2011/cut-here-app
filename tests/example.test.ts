@@ -25,5 +25,5 @@ it("runs about six seconds", () => {
 });
 
 it("the method page says the example was picked because it helped", () => {
-  expect(readFileSync("method.html", "utf8")).toContain("I picked the example because it helped");
+  expect(readFileSync("method.html", "utf8")).toContain("The example was picked because it helped");
 });

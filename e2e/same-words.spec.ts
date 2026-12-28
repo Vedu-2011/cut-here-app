@@ -9,6 +9,7 @@ import type { Page } from "@playwright/test";
  * Saved once more the same day, when the test result went on / and /method.
  * /privacy alone was saved again on Dec 28, 2026, when it said more exactly what /test keeps.
  * The line under the code, after a summer, was changed by hand the same day: it no longer speaks of an email.
+ * Saved once more on Dec 28, 2026: building and testing are no longer told as "I", and /method says who made the app.
  *
  * To save the words of another build: WRITE_WORDS=1 AT=http://localhost:3411 npx playwright test e2e/same-words.spec.ts
  */

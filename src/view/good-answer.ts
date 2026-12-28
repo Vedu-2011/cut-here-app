@@ -123,7 +123,7 @@ export function goodAnswer(host: Host) {
       onProgress(p) {
         if (turn !== mineNow) return;
         bar.value = Math.max(bar.value, p.done);
-        if (p.tries > 0) $("say").textContent = `I tried ${p.tries} plan${p.tries === 1 ? "" : "s"} on this tree so far.${best && host.scene ? " The red branches are the best one." : ""}`;
+        if (p.tries > 0) $("say").textContent = `${p.tries} plan${p.tries === 1 ? "" : "s"} tried on this tree so far.${best && host.scene ? " The red branches are the best one." : ""}`;
         const now = performance.now();
         const key = p.best?.cuts.map((c) => `${c.node}${c.kind}`).join() ?? "";
         // Not more than three pictures a second, or it only flickers.
@@ -164,7 +164,7 @@ export function goodAnswer(host: Host) {
 
   function planWords() {
     const { cuts, removed, finished } = answer;
-    const early = finished ? "" : stopped ? " You stopped me early, so there may be a better one." : " I stopped early to keep it quick, so there may be a better one.";
+    const early = finished ? "" : stopped ? " You stopped it early, so there may be a better one." : " The search was kept short, so there may be a better one.";
     return `${cuts.length} cut${cuts.length === 1 ? " takes" : "s take"} off ${amount(removed)} of the tree. ${host.scene ? "Tap a number" : "Press Next cut"} to see why.${early}`;
   }
 

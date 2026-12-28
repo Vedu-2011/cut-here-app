@@ -138,7 +138,7 @@ export function allFigures(final: Final | null = readFinal()): Record<string, st
 }
 
 /** Empty for the sentence, with room for what kind of trees these are and one link to the test behind it. */
-const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end -->((?: Computer-grown trees, one summer later\. <a href="\/method#the-test" target="_blank">How I tested it<\/a>)?)<\/p>/g;
+const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end -->((?: Computer-grown trees, one summer later\. <a href="\/method#the-test" target="_blank">How it was tested<\/a>)?)<\/p>/g;
 
 /** Puts the numbers into a page, and the final sentence into its slot. A slot with anything typed in it stops the build. */
 export function fillFigures(html: string, numbers: Record<string, string>, final: Final | null): string {

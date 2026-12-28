@@ -106,7 +106,7 @@ describe("the words after each tree on /test", () => {
           return s.story!.helped && Math.round(s.score.lit * 100) === Number(lit) && s.score.spots === Number(spots);
         }), `tree ${i + 1}: ${text}`).toBe(true);
       }
-      expect(text, `tree ${i + 1}`).not.toMatch(/tried (no|0|one) more cuts/);
+      expect(text, `tree ${i + 1}`).not.toMatch(/of (no|0|one) more cuts tried/i);
       if (text.includes("would go over the 25% limit")) none++;
     });
     expect(instead).toBeGreaterThan(0);

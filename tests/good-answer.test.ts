@@ -119,7 +119,7 @@ describe("the slot for the final result", () => {
     expect(finalSentence(real)).toBe(real.sentence);
     expect(readFileSync("docs/RESULT.md", "utf8")).toContain(`> ${real.sentence}`);
     const first = fillFigures(page("index.html"), allFigures(), real);
-    expect(first).toContain(`<p id="final" class="small-print">${real.sentence} Computer-grown trees, one summer later. <a href="/method#the-test" target="_blank">How I tested it</a></p>`);
+    expect(first).toContain(`<p id="final" class="small-print">${real.sentence} Computer-grown trees, one summer later. <a href="/method#the-test" target="_blank">How it was tested</a></p>`);
     const method = fillFigures(page("method.html"), allFigures(), real);
     expect(method).toContain(`<p id="final">${real.sentence}</p>`);
     expect(method).toContain('id="the-test"');
@@ -188,6 +188,6 @@ describe("the slot for the final result", () => {
   });
 
   it("the phone's weaker plan is said beside the fixed sentence on both pages, and hidden until a phone made it", () => {
-    for (const name of ["index.html", "test.html"]) expect(page(name)).toContain('<p id="good-phone" hidden>Phones get this quicker, slightly weaker plan. In my test, with time to finish, it left {{test-quick}}% in good light, not {{test-solver}}%.</p>');
+    for (const name of ["index.html", "test.html"]) expect(page(name)).toContain('<p id="good-phone" hidden>Phones get this quicker, slightly weaker plan. In the test, with time to finish, it left {{test-quick}}% in good light, not {{test-solver}}%.</p>');
   });
 });
