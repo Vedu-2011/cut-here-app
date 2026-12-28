@@ -1,0 +1,9 @@
+{
+  "out": "bench/results/frozen/shaken.jsonl",
+  "files": "fa1ec669bb86f573",
+  "methods": {
+    "rule": null,
+    "solver": "b867345d0afca34f"
+  },
+  "started": "2026-12-27 19:55 -0800"
+}
