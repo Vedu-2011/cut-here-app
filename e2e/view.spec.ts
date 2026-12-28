@@ -21,7 +21,14 @@ function watch(page: Page) {
   return errors;
 }
 
-const ready = (page: Page) => page.waitForSelector("body[data-ready=yes]");
+/**
+ * The page says it is ready just before its first picture. A tap is measured against the picture on the screen, so wait for that
+ * picture: it was asked for before the page said ready, so it is drawn before a frame asked for now comes round.
+ */
+const ready = async (page: Page) => {
+  await page.waitForSelector("body[data-ready=yes]");
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+};
 const score = (page: Page) => page.locator("#score .yours").innerText();
 
 /** After a cut the page ignores its big button for half a second, so a double tap can't grow the summer. */
