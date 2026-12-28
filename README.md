@@ -4,9 +4,9 @@ A fruit tree you can practice pruning on, in your browser: cut a branch, see the
 
 | Tap a branch | One summer later | A good answer |
 |---|---|---|
-| <img src="docs/readme/1-tap-a-branch.jpg" width="250" alt="Phone screen: a bare winter tree with one branch in red, a dashed line marked Shorten and a solid line marked Remove"> | <img src="docs/readme/2-one-summer-later.jpg" width="250" alt="Phone screen: the tree in summer. 55% of its young wood is in good light, against 50% on the same tree with no cuts. Purple parts are too shady for fruit"> | <img src="docs/readme/3-a-good-answer.jpg" width="250" alt="Phone screen: the winter tree with 19 numbered cuts that take off 24% of it"> |
+| <img src="docs/readme/1-tap-a-branch.jpg" width="250" alt="Phone screen: a bare winter tree with one branch in red, a dashed line marked Shorten and a solid line marked Remove"> | <img src="docs/readme/2-one-summer-later.jpg" width="250" alt="Phone screen: the same tree in summer without that branch. 51% of its young wood is in good light, against 50% with no cuts. Purple parts are too shady for fruit"> | <img src="docs/readme/3-a-good-answer.jpg" width="250" alt="Phone screen: the same winter tree with 19 numbered cuts that take off 24% of it"> |
 
-The middle picture is the example the page opens with. The other two are the same tree in winter.
+All three are the same tree, and show the top of the phone screen. The answer has 19 cuts because dead branches come off for free. At most 12 may be on living branches.
 
 It is a teaching model of one kind of tree. It is not advice for a real tree.
 
@@ -25,7 +25,7 @@ npm run dev
 
 Then open http://localhost:3410. No account, no key, no server.
 
-1. Press **Try it yourself** and tap a branch.
+1. Watch the short example, or press **Try it yourself** to skip it. Then tap a branch.
 2. Press **Remove whole branch**, then **See next summer**.
 3. Press **Show me a good answer** to see what the search would cut.
 
@@ -33,11 +33,19 @@ Then open http://localhost:3410. No account, no key, no server.
 
 **On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** I ran the test once. Good light means at least 30% of full sun. Both took off about a quarter of the wood.
 
+| One summer later | Young wood in good light |
+|---|---|
+| No cuts | 62.9% |
+| Random cuts | 66.7% |
+| Simple pruning rule | 68.4% |
+| Plain AI (Claude Opus 5.6) | 68.9% |
+| **The app's plan** | **74.7%** |
+
 What that doesn't show:
 
-- **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind: 54.0%, against 54.6% for the rule.
+- **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind: 54.0%, against 54.6% for the rule and 54.7% for random cuts.
 - **A simpler search gets close.** Taking the best single cut again and again, with no limit on cuts, reached 74.2%. It used 18.1 cuts per tree, not 11.5.
-- **Phones get a weaker plan.** With time to finish, the phone search reached 72.8%. On a real phone it stops after five seconds.
+- **Phones get a weaker plan.** With time to finish, the phone search reached 72.8%. It is set to stop after five seconds, and nobody has timed it on a real phone yet.
 - **Cutting doesn't add lit spots.** Trees nobody cut had 364 pieces of young wood in good light. The app's trees had 351, and the rule's had 331.
 
 A separate light judge scored every plan, with the same growth model the app uses. So this is a test inside my model. It says nothing yet about real trees. The full tables, with every rival and the trees where the app lost, are in [`docs/RESULT.md`](docs/RESULT.md).
@@ -52,7 +60,7 @@ A separate light judge scored every plan, with the same growth model the app use
 | The plan for the one test run | [`bench/RUN-PLAN.md`](bench/RUN-PLAN.md) |
 | The judge: its own light code, and the statistics | [`bench/score.py`](bench/score.py), [`bench/stats.py`](bench/stats.py) |
 | Every raw result, every cut and every AI answer | [`bench/results/frozen/`](bench/results/frozen) |
-| The numbers on this page | [`bench/FINAL.json`](bench/FINAL.json) |
+| The test numbers on this page | [`bench/FINAL.json`](bench/FINAL.json) |
 | The tree against published pruning rules | [`docs/CALIBRATION.md`](docs/CALIBRATION.md), [`tests/rules.test.ts`](tests/rules.test.ts) |
 
 ### How I kept the test honest
@@ -76,7 +84,7 @@ git diff harness-v1 -- bench/split.json bench/make_split.py bench/score.py bench
 python3 bench/final_report.py bench/results/frozen bench/FINAL.json docs/RESULT.md --check
 ```
 
-The third one prints nothing: the judge never changed. The last one works the result out again from the raw files, without growing or scoring a tree. This rests on git dates and my word. Nobody outside watched the run.
+The first two print dates: the first scores, then the plan, an hour earlier. The third prints nothing, because the judge never changed. The last one works the result out again from the raw files, without growing or scoring a tree. It should print four lines that start with PASS. This rests on git dates and my word. Nobody outside watched the run.
 
 ## Run the tests
 
@@ -87,27 +95,27 @@ npm run build && npm run build:feedback
 npx playwright install chromium && npm run e2e
 ```
 
-The second line needs Python 3 and nothing else. The last one opens the app in a hidden browser.
+The second line needs Python 3 and nothing else. The last one opens the app in a hidden browser, once as a phone and once as a computer. About half of those tests say "skipped", because each one belongs to one of the two screens.
 
 Please don't use the 240 test trees to tune anything. The 80 practice trees are for that.
 
 ## What one real tester changed
 
-Jeff Johnson did all ten practice trees on a phone. Because of that:
+The app has a page for testers at `/test`, with ten trees in a row. Jeff Johnson did all ten on a phone. Because of that:
 
 - The app saves your place, so you can close it and carry on later.
 - Branches are easier to tap, and two buttons fix a wrong pick.
 - The tree is bigger, and the zoom keeps its place.
 - The goal is on the tree screen.
 
-One tester is not many. I don't know yet if practice here makes anyone better at pruning.
+One tester is not many. Before I built the search I set a mark: at least 3 of 5 people should cut a branch without being told how. With one tester I can't say that yet. I also don't know if practice here makes anyone better at pruning.
 
 ## Where the tree is wrong
 
-- I checked 7 pruning rules from university guides. 6 match. The miss: branches near the trunk should grow harder than branches far out, and mine don't.
+- I checked 7 pruning rules from university guides. 6 match, 2 of them only because the code does it directly. The miss: branches near the trunk should grow harder than branches far out, and mine don't.
 - I held 12 facts about the whole tree against published ranges, like its height. 5 were outside.
 - There is no weather, disease, water or soil, and only one kind of tree.
-- Many growth numbers are my guesses. I moved the 14 main ones up and down by a quarter. The app stayed ahead of the rule each time, by 4.4 points at least.
+- Many growth numbers are my guesses. I moved the 14 main ones up and down by a quarter, one at a time, with the cuts kept the same. The app stayed ahead of the rule each time, by 4.4 points at least. I did not do that for the amount of leaf, the weakest spot, or for my other guesses, like how far a leaf reaches. For those I only checked simple ways to prune, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
 
 [`docs/MODEL.md`](docs/MODEL.md) has the full list.
 
