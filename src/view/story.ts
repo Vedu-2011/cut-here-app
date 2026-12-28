@@ -15,6 +15,8 @@ export interface Story {
   text: string;
   /** The last part of `text`: did it help, or what was traded. Empty when nothing was cut. */
   verdict: string;
+  /** true when `verdict` starts with "That helped". */
+  helped: boolean;
   labels: Label[];
 }
 
@@ -71,7 +73,7 @@ export function shootsBelow(tree: Tree, at: number, pieces = 9): TreeNode[] {
 }
 
 /** Average light on the same young pieces around a spot: with the cuts, and without them. */
-export function lightAround(f: Facts, spot: Vec3): { now: number; alone: number } | null {
+export function lightAround(f: Pick<Facts, "tree" | "light" | "start" | "alone" | "aloneLight"> & Partial<Facts>, spot: Vec3): { now: number; alone: number } | null {
   const old = mapOf(f.alone).byId;
   const starting = mapOf(f.start).byId;
   let now = 0;
@@ -157,12 +159,18 @@ export const TOO_MUCH = 0.25;
 /** A smaller change in the share than this, one point, is "about the same". */
 const CLEAR_SHARE = 0.01;
 
+type Judged = Pick<Facts, "cut" | "lit" | "spots" | "aloneLit" | "aloneSpots" | "plainSpots" | "later">;
+
+/** The same three conditions as in `verdict`: a higher share, no fewer lit spots than the plain cut, and no more than a quarter off. */
+export const helped = (f: Omit<Judged, "later">) =>
+  f.lit - f.aloneLit >= CLEAR_SHARE && f.spots >= (f.plainSpots ?? f.aloneSpots) && f.cut <= TOO_MUCH;
+
 /**
  * Was it a good cut? A higher share alone never makes it one, because the share also rises when shaded wood is simply gone.
  * It helped only when the share rose, the tree kept at least as many lit spots as a plain cut of the same size would,
  * and no more than a quarter came off. Otherwise this says what was traded.
  */
-export function verdict(f: Pick<Facts, "cut" | "lit" | "spots" | "aloneLit" | "aloneSpots" | "plainSpots" | "later">): string {
+export function verdict(f: Judged): string {
   const alone = f.later ? "with no cuts last winter" : "with no cuts";
   const change = f.lit - f.aloneLit;
   // With nothing live cut, the plain cut is no cut at all.
@@ -209,16 +217,17 @@ export function tellStory(f: Facts): Story {
     const text = f.lit < 0.995
       ? `You left it alone. It put out ${shoots(grew)}, and ${percent(1 - f.lit)} of its fruit wood is too shady for good fruit.`
       : `You left it alone. It put out ${shoots(grew)}, and light reaches all of its fruit wood.`;
-    return { text, verdict: "", labels };
+    return { text, verdict: "", helped: false, labels };
   }
   const judged = verdict(f);
+  const good = helped(f);
   const lot = f.cut > TOO_MUCH ? "That was over 25%, more than Purdue's guide allows in one winter. " : "";
-  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${judged}`, verdict: judged, labels };
+  if (cuts.length === 1) return { text: `${lot}${oneCut(f, cuts[0]!)} ${judged}`, verdict: judged, helped: good, labels };
 
   const changed = turnedWords(f) || "no old spot went light or dark";
   // One shoot can sit below two cuts on the same branch, so count each shoot once.
   const heads = onTree.filter((x) => x.c.kind === "head");
   const grew = new Set(heads.flatMap((x) => shootsBelow(f.tree, x.c.at).map((n) => n.id))).size;
   const more = grew > 0 ? ` ${capital(shoots(grew))} grew where you shortened.` : "";
-  return { text: `${lot}After your ${count(cuts.length)} cuts, ${changed}.${more} ${judged}`, verdict: judged, labels };
+  return { text: `${lot}After your ${count(cuts.length)} cuts, ${changed}.${more} ${judged}`, verdict: judged, helped: good, labels };
 }

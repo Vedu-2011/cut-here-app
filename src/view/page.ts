@@ -6,6 +6,7 @@ import { copyText } from "./copy.ts";
 import { GOOD_LIGHT, engine } from "./engine-port.ts";
 import { EXAMPLE, playExample } from "./example.ts";
 import { goodAnswer } from "./good-answer.ts";
+import type { Answer } from "../solver/index.ts";
 import { grow } from "../engine/index.ts";
 import { MOST_SUMMERS, backToWinter, makeCut, nextSummer, open, start } from "./game.ts";
 import type { Moment } from "./game.ts";
@@ -18,6 +19,8 @@ import { replyCode } from "./reply-code.ts";
 import type { TreeScene } from "./scene.ts";
 import { asksForTree, nextSeed, seedFrom } from "./seeds.ts";
 import { TOO_MUCH, amount, capital, percent, sunShare } from "./story.ts";
+import { resultWords, tryNext } from "./try-next.ts";
+import type { Hint } from "./try-next.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id);
@@ -65,6 +68,8 @@ export interface Page {
   show(moments: readonly Moment[]): void;
   /** Closes what lies over the tree, or lets go of the picked branch. false when there is nothing to close. */
   closeTop(): boolean;
+  /** The same as pressing "Show me a good answer", with a plan that was worked out ahead. */
+  good(ready: Answer): void;
 }
 
 export function openPage(scene: TreeScene | null, round: Round | null = null): Page {
@@ -273,15 +278,15 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
     clearPins();
     draw(grow);
     const summer = now.phase === "summer";
-    $("line").textContent = summer ? "This is next summer." : winterLine();
+    $("line").textContent = !summer ? winterLine() : round ? resultLine() : "This is next summer.";
     button("next").textContent = !summer ? "See next summer" : round ? round.nextWords() : now.summers < MOST_SUMMERS ? "Cut again next winter" : "Start a new tree";
     button("undo").disabled = past.length === 0 || (summer && round !== null);
     button("list-open").disabled = summer;
     writeOwn();
     writeScore(shown, grow && scene?.growing ? 0 : 1);
     if (now.story) {
-      say(now.story.text);
-      for (const l of now.story.labels) addPin(l.at, "note", l.text, l.kind);
+      if (round) findHint();
+      sayStory();
       pinsWait = grow;
     } else say(winterWords(now));
     if (round) {
@@ -298,6 +303,44 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
     hideEnd();
     if (endWaits && !scene?.growing) showEnd();
     round?.shown(now);
+  }
+
+  // ---- After each summer on /test: did it help, by how much, and what to try next ----
+
+  const resultLine = () => (now.wounds.length === 0 ? "Next summer, with no cuts." : now.story!.helped ? "Next summer: that helped." : "Next summer: not a win yet.");
+  const hints = new WeakMap<Moment, Hint>();
+
+  function sayStory(aloud = true) {
+    const { text, labels } = now.story!;
+    if (!round) {
+      say(text, aloud);
+      for (const l of labels) addPin(l.at, "note", l.text, l.kind);
+      return;
+    }
+    const hint = hints.get(now);
+    say(`${resultWords(now)}\n${hint?.text ?? "Looking for one thing to try next…"}`, aloud);
+    // Two words on the tree at most: a phone has no room for more.
+    if (hint?.pin) addPin(hint.pin.at, "note", hint.pin.text, "plain");
+    for (const l of labels.filter((l) => l.kind !== "shade").slice(0, 1)) addPin(l.at, "note", l.text, l.kind);
+    scene?.mark(hint?.pin?.branch ?? null, null);
+  }
+
+  /** Plays out a few more cuts, one between two pictures, so the summer keeps growing smoothly meanwhile. */
+  function findHint() {
+    const summer = now, winter = past.at(-1);
+    if (hints.has(summer) || !winter) return;
+    const work = tryNext(engine, winter, summer, scene?.lens.turn ?? 0);
+    const go = () => {
+      if (now !== summer) return;
+      if (scene?.growing) return void setTimeout(go, 100);
+      const step = work.next();
+      if (!step.done) return void setTimeout(go);
+      hints.set(summer, step.value);
+      clearPins();
+      sayStory();
+      scene?.draw();
+    };
+    setTimeout(go);
   }
 
   const winterLine = () => (scene ? "Tap a branch to cut it." : "Pick a branch to cut.");
@@ -455,8 +498,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
     if (now.phase === "summer") {
       clearPins();
       if (id === null) {
-        for (const l of now.story!.labels) addPin(l.at, "note", l.text, l.kind);
-        say(now.story!.text, false);
+        sayStory(false);
       } else {
         const n = mapOf(now.tree).byId.get(id)!;
         const sun = now.light.get(id);
@@ -915,6 +957,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       refresh();
       scene?.resetZoom();
     },
+    good: (ready) => good.open(ready),
     closeTop() {
       const over = document.querySelector<HTMLDialogElement>("dialog[open]");
       if (over) over.close();

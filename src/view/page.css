@@ -104,8 +104,10 @@ body.still .round, body.still .key { display: none; }
 #turn-right { right: 12px; }
 .round.wide { width: auto; left: 50%; translate: -50% 0; padding: 0 14px; }
 
+/* Chrome takes a solid panel that scrolls for a lid over the whole screen, and then never paints the tree above it.
+   A paper that is a hair less than solid looks the same and keeps the tree. */
 #panel {
-  background: var(--paper); box-shadow: var(--hard);
+  background: rgb(255 255 255 / 0.995); box-shadow: var(--hard);
   padding: 14px 16px calc(12px + env(safe-area-inset-bottom)); display: grid; grid-auto-rows: max-content; gap: 10px;
 }
 #say { min-height: 84px; font-size: 15px; line-height: 21px; font-weight: 500; letter-spacing: -0.012em; text-wrap: pretty; }
@@ -300,6 +302,10 @@ body.ten #panel #do-tree small { font-size: 12px; letter-spacing: -0.02em; white
 /* The whole tree, small, while somebody is zoomed in. */
 .map { position: absolute; right: 10px; top: 6px; width: 92px; padding: 0 0 7px; font-size: 13px; line-height: 14px; box-shadow: 0 0 0 2px var(--ink), 4px 4px 0 2px var(--ink); }
 .map canvas { display: block; width: 92px; height: 100px; margin-bottom: 4px; }
+body.ten #say { white-space: pre-line; }
+#so-far { font-size: 13px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+#so-far:empty { display: none; }
+#won { font-weight: 600; font-size: 17px; text-wrap: pretty; }
 body.ten.near #line { opacity: 1; }
 body.ten.near #line span:first-child { background: var(--paper); color: var(--ink); padding: 0 0.16em 0.06em; margin-left: -0.16em; }
 .ask-first[open] { display: grid; gap: 10px; padding-top: 18px; }
@@ -318,7 +324,7 @@ body.ten h1::after { left: 1.5px; width: 10px; height: 2.5px; margin-top: -1.25p
 .small-print a::after { content: ""; position: absolute; inset: -4px -12px; }
 .small-print { font-size: 12px; line-height: 16px; color: var(--soft); text-wrap: pretty; }
 #end {
-  pointer-events: auto; overflow: auto; overscroll-behavior: contain; background: var(--paper);
+  pointer-events: auto; overflow: auto; overscroll-behavior: contain; background: rgb(255 255 255 / 0.995);
   box-shadow: var(--hard); display: grid; grid-auto-rows: max-content; gap: 10px;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
 }
@@ -340,7 +346,7 @@ body.ten h1::after { left: 1.5px; width: 10px; height: 2.5px; margin-top: -1.25p
 #ten td:nth-child(2), #ten td:nth-child(3) { font-weight: 700; }
 #ten tfoot tr :is(th, td):nth-child(n) { font: 800 16px/1.6 "Bricolage Grotesque", sans-serif; padding-top: 8px; }
 body.over main { grid-template-rows: auto auto minmax(120px, 1fr) minmax(0, auto); }
-body.over #panel, body.over .round, body.over .key, body.over #undo { display: none; }
+body.over :is(#panel, .round, .key, #undo, #marks) { display: none; }
 
 @media (max-height: 640px) {
   #panel { gap: 6px; padding-top: 10px; }
@@ -471,7 +477,12 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   body.ten #panel { overflow: auto; overscroll-behavior: contain; }
   /* The buttons stay at the bottom of the screen, whatever the panel above them says. */
   body.ten .stack { position: sticky; bottom: calc(-12px - env(safe-area-inset-bottom)); background: var(--paper); padding-bottom: calc(12px + env(safe-area-inset-bottom)); margin-bottom: calc(-12px - env(safe-area-inset-bottom)); z-index: 1; }
+  /* What is still below fades out above the buttons. */
+  body.ten .stack::before { content: ""; position: absolute; inset: -16px 0 auto; height: 16px; pointer-events: none; background: linear-gradient(rgb(255 255 255 / 0), var(--paper)); }
   body.ten #line { white-space: nowrap; }
+  body.ten.compare #line { font-size: 20px; }
+  /* In summer the tree keeps more than a third of the screen, and the panel under it scrolls. */
+  body.ten:not(.choosing, .over) main { grid-template-rows: auto auto minmax(36dvh, 1fr) minmax(0, auto); }
   body.choosing :is(#panel > .small-print, #score .uncut) { display: none; }
   body.choosing #say { min-height: 42px; }
 }
@@ -483,6 +494,10 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   body.ten #panel #do-tree button { font-size: 13px; padding: 2px; }
   body.ten #panel #do-tree #next { font-size: 15px; padding-inline: 8px; }
   body.ten #line { font-size: 22px; }
+  body.ten.compare #line { font-size: 17px; }
+  body.ten #so-far { font-size: 12px; }
+  #won { font-size: 15px; line-height: 19px; }
+  body.ten #say { font-size: 14px; line-height: 19px; }
   .map, .map canvas { width: 76px; }
   .map canvas { height: 82px; }
 }
@@ -501,12 +516,17 @@ body.over #panel, body.over .round, body.over .key, body.over #undo { display: n
   #panel { grid-area: 3 / 1; align-self: start; max-height: 100%; padding: 9px 12px; gap: 7px; }
   #stage { grid-row: 2 / 4; }
   #say { min-height: 42px; font-size: 14px; line-height: 20px; }
+  /* As on an upright phone, the buttons stay and the words above them scroll. */
+  body.ten .stack { position: sticky; bottom: -9px; background: var(--paper); padding-bottom: 9px; margin-bottom: -9px; z-index: 1; }
+  body.ten .stack::before { content: ""; position: absolute; inset: -16px 0 auto; height: 16px; pointer-events: none; background: linear-gradient(rgb(255 255 255 / 0), var(--paper)); }
+  body.ten #panel #do-tree button { font-size: 14px; padding: 2px 4px; }
   body.ten .name { display: flex; align-items: baseline; gap: 10px; }
   body.ten h1 { font-size: 14px; }
   body.ten #progress { font-size: 18px; }
   body.ten #score .yours td, body.compare #score td, body.compare #score .uncut td { font-size: 22px; line-height: 25px; }
   body.over main { grid-template-rows: auto auto minmax(0, 1fr); }
   #end { grid-area: 3 / 1; max-height: 100%; padding: 12px; }
+  #won { font-size: 14px; line-height: 18px; }
   dialog[open] { margin: auto auto 12px 12px; width: 340px; max-height: 80dvh; padding: 0 12px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

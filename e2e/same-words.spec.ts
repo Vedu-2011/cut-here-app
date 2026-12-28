@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 /**
  * A new look must not change a word. e2e/words-page-2.json holds what the page said before the new look, screen by screen,
  * with every line break and space made the same. This reads the page again and fails on any difference.
+ * The words of /test and /privacy changed on purpose after the first tester (Dec 27, 2026), and were saved again then.
  *
  * To save the words of another build: WRITE_WORDS=1 AT=http://localhost:3411 npx playwright test e2e/same-words.spec.ts
  */
@@ -79,16 +80,19 @@ for (const [width, height] of [[320, 568], [375, 812], [1440, 900]] as const) {
       await page.waitForTimeout(600);
       await page.locator("#next").click();
       await expect(page.locator("#next")).toHaveText("Next tree");
+      await expect(page.locator("#say")).not.toContainText("Looking for one thing", { timeout: 20_000 });
       await same(page, `${width} test summer`);
       await dialog(page, `${width} test rules`, "#rules-open", "#rules");
-      await page.evaluate(() => {
-        const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
-        s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, spots: 300 + i, cut: 25, cuts: i, none: { score: 50, spots: 480 }, rules: { score: 80, spots: 305 } }));
-        sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
-      });
-      await page.reload();
-      await expect(page.locator("#end")).toBeVisible();
-      await same(page, `${width} test end`);
+      for (const wins of [3, 0]) {
+        await page.evaluate((wins) => {
+          const s = JSON.parse(localStorage.getItem("cut-here-ten-trees")!);
+          s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, spots: 300 + i, cut: 25, cuts: i, helped: i < wins, none: { score: 50, spots: 480 }, rules: { score: 80, spots: 305 } }));
+          localStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+        }, wins);
+        await page.reload();
+        await expect(page.locator("#end")).toBeVisible();
+        await same(page, `${width} test end, ${wins} helped`);
+      }
     });
 
     for (const path of ["/method", "/privacy"]) test(`${path} says what it said`, async ({ page }) => {

@@ -335,4 +335,133 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
     await expect(page.locator("body")).toHaveAttribute("data-air", "summer");
     await expect(page.locator("#zoom-out")).toBeHidden();
   });
+
+  // ---- The goal, and a win somebody can see ----
+
+  /** The numbers of ten finished trees, with this many wins, as if somebody had played them. */
+  const finish = (page: Page, wins: number) => page.evaluate(([key, wins]) => {
+    const s = JSON.parse(localStorage.getItem(key as string)!);
+    s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60, spots: 300, cut: 9, cuts: 1, opened: false, helped: i < (wins as number), none: { score: 61, spots: 310 }, rules: { score: 80, spots: 305 } }));
+    localStorage.setItem(key as string, JSON.stringify(s));
+  }, [KEY, wins] as const);
+  const hintReady = (page: Page) => expect(page.locator("#say")).not.toContainText("Looking for one thing", { timeout: 20_000 });
+
+  test("the goal stands on the first screen, and How it works opens the rules over the tree", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#say")).toHaveText("Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.");
+    await expect(page.locator("#say")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#so-far")).toBeHidden();
+    await expect(page.locator("#about-open")).toHaveText("How it works");
+    await page.locator("#about-open").tap();
+    await expect(page.locator("#about")).toContainText("How it works");
+    await expect(page.locator("#about")).toBeInViewport();
+    await expect(page.getByText("About", { exact: true })).toHaveCount(0);
+  });
+
+  test("each summer says if it helped, both numbers, one thing to try, and how many helped so far", async ({ page }) => {
+    await open(page);
+    let helped = 0;
+    for (let tree = 1; tree <= 3; tree++) {
+      await page.locator("#list-open").tap();
+      await page.locator("#list li button").nth(8 + tree).tap();
+      await page.locator("#remove").tap();
+      await page.waitForTimeout(550);
+      await page.locator("#next").tap();
+      await expect(page.locator("#when")).toHaveText("This summer");
+      await hintReady(page);
+      const line = await page.locator("#line").innerText();
+      expect(line.replace(/\s+/g, " ")).toMatch(/^Next summer: (that helped|not a win yet)\.$/);
+      if (line.includes("that helped")) helped++;
+      const [result, hint] = (await page.locator("#say").innerText()).split("\n");
+      const num = async (id: string) => Number((await page.locator(id).innerText()).replace("%", ""));
+      const light = await num("#lit") - await num("#lit-uncut"), spots = await num("#spots") - await num("#spots-uncut");
+      const way = (n: number) => (n === 0 ? "the same" : `${n > 0 ? "up" : "down"} ${Math.abs(n)}`);
+      if (!result!.includes("less than a point")) expect(result).toContain(`good light is ${way(light)}`);
+      expect(result).toContain(`lit spots are ${way(spots)}`);
+      expect(hint).toMatch(/Try (next|one like it)/);
+      await expect(page.locator("#so-far")).toHaveText(`Helped on ${helped} of ${tree} so far`);
+      // What it says is on the screen without scrolling.
+      const say = (await page.locator("#say").boundingBox())!, stack = (await page.locator(".stack").boundingBox())!;
+      expect(say.y + say.height).toBeLessThanOrEqual(stack.y + 1);
+      await page.locator("#next").tap();
+      await expect(progress(page)).toHaveText(`Tree ${tree + 1} of 10`);
+      await expect(page.locator("#so-far")).toHaveText(`Helped on ${helped} of ${tree} so far`);
+      await page.waitForTimeout(350);
+    }
+    expect((await saved(page)).done.filter((d: { helped: boolean }) => d.helped)).toHaveLength(helped);
+  });
+
+  test("the tree is really painted above a panel that scrolls, in summer and behind the code", async ({ page, context }) => {
+    // The page's own rules refuse a picture from outside, so an empty page looks at it.
+    const eye = await context.newPage();
+    await page.bringToFront();
+    // Chrome once took the white panel for a lid over everything, and the tree was gone. The page can't notice that, a picture can.
+    const colors = async () => {
+      const box = (await page.locator("#stage").boundingBox())!;
+      const png = (await page.screenshot({ clip: { ...box, height: Math.floor(box.height) - 8 } })).toString("base64");
+      return eye.evaluate(async (png) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${png}`;
+        await image.decode();
+        const c = document.createElement("canvas");
+        c.width = image.width;
+        c.height = image.height;
+        const g = c.getContext("2d")!;
+        g.drawImage(image, 0, 0);
+        const { data } = g.getImageData(0, 0, c.width, c.height);
+        let green = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i + 1]! > data[i]! + 12 && data[i + 1]! > data[i + 2]! + 12) green++;
+        return green / (data.length / 4);
+      }, png);
+    };
+    await open(page);
+    await page.locator("#list-open").tap();
+    await page.locator("#list li button").nth(10).tap();
+    await page.locator("#remove").tap();
+    await page.waitForTimeout(550);
+    await page.locator("#next").tap();
+    await expect(page.locator("body")).toHaveAttribute("data-air", "summer");
+    await hintReady(page);
+    await page.waitForTimeout(500);
+    expect(await colors()).toBeGreaterThan(0.2);
+    await finish(page, 0);
+    await page.reload();
+    await expect(page.locator("#end")).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await colors()).toBeGreaterThan(0.1);
+  });
+
+  test("ten trees and no win: it says so, shows one tree done well, and the code is still there after", async ({ page }) => {
+    await open(page);
+    await playTree(page);
+    await finish(page, 2);
+    await page.reload();
+    await expect(page.locator("#won")).toHaveText("Your cuts helped on 2 of 10 trees.");
+    await expect(page.locator("#one-well")).toBeHidden();
+    await expect(page.locator("#ten tbody th")).toHaveText(["1 ✓", "2 ✓", "3", "4", "5", "6", "7", "8", "9", "10"]);
+
+    await finish(page, 0);
+    await page.reload();
+    await expect(page.locator("#won")).toContainText("None of your trees passed the test this time. That is common on a first try");
+    const code = await page.locator("#code").innerText();
+    await page.locator("#one-well").tap();
+    await expect(progress(page)).toHaveText("Tree 1 again");
+    // Worked out ahead, so nobody waits, and a slow phone can't stop it half way.
+    await expect(page.locator("#line")).toHaveText("One good way to cut it.");
+    await page.waitForTimeout(550);
+    await page.locator("#good-next").tap();
+    await expect(page.locator("body")).toHaveClass(/compare/, { timeout: 30_000 });
+    await page.waitForTimeout(550);
+    await expect(page.locator("#say")).toContainText("That helped");
+    // Nothing runs off the side.
+    const line = (await page.locator("#line span").last().boundingBox())!;
+    expect(line.x + line.width).toBeLessThanOrEqual(viewport.width);
+    await page.locator("#good-back").tap();
+    await expect(page.locator("#next")).toHaveText("Back to my code");
+    await page.waitForTimeout(550);
+    await page.locator("#next").tap();
+    await expect(page.locator("#end")).toBeVisible();
+    await expect(progress(page)).toHaveText("All 10 trees done");
+    await expect(page.locator("#code")).toHaveText(code);
+  });
 });

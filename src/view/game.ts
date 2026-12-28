@@ -32,6 +32,8 @@ export interface Moment {
   summers: number;
   /** Only in summer. */
   story: Story | null;
+  /** Only in summer: lit spots after a plain cut of the same size. null when no live wood was cut. */
+  plainSpots?: number | null;
 }
 
 /** After this many summers the page offers a new tree. Old trees get so big that a phone would have to wait. */
@@ -113,15 +115,16 @@ export function nextSummer(engine: ViewEngine, m: Moment): Moment {
   // "If you had left it alone this winter" is the fair comparison for one winter's cuts.
   const alone = m.tree === m.winterStart ? tree : m.winterStart === m.uncut ? uncut : engine.grow(m.winterStart, 1);
   const aloneSeen = alone === tree ? seen : alone === uncut ? uncutSeen : look(engine, alone, 0);
+  const plainSpots = plainCut(engine, m.winterStart, m.score.cut)?.spots ?? null;
   const story = tellStory({
     tree, light: seen.light, lit: seen.score.lit, spots: seen.score.spots, cut: m.score.cut, start: m.winterStart, later: m.summers > 0,
     alone, aloneLight: aloneSeen.light, aloneLit: aloneSeen.score.lit, aloneSpots: aloneSeen.score.spots,
-    plainSpots: plainCut(engine, m.winterStart, m.score.cut)?.spots ?? null,
+    plainSpots,
   });
-  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], summers: m.summers + 1, story };
+  return { phase: "summer", tree, uncut, winterStart: tree, ...seen, uncutScore: uncutSeen.score, wounds: m.wounds, fallen: [], summers: m.summers + 1, story, plainSpots };
 }
 
 /** The leaves drop and the next winter's cutting starts. Same wood. */
 export function backToWinter(m: Moment): Moment {
-  return { ...m, phase: "winter", winterStart: m.tree, score: { ...m.score, cut: 0 }, story: null };
+  return { ...m, phase: "winter", winterStart: m.tree, score: { ...m.score, cut: 0 }, story: null, plainSpots: null };
 }

@@ -1,0 +1,187 @@
+{
+ "cuts": [
+  {
+   "node": 102,
+   "kind": "head",
+   "wood": 0.031044500242218897,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.05054540485910123,
+    "lit": 10.333333333333332,
+    "opened": 4.333333333333333,
+    "own": 15.666666666666677,
+    "ownDark": 11.000000000000002
+   },
+   "reason": "It lets light in: 4 more spots on the branches you keep get enough sun next summer. The part you cut off sits in the shade: 11 of its own 16 spots would be too dark."
+  },
+  {
+   "node": 107,
+   "kind": "head",
+   "wood": 0.027067337959151852,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.05002091189483597,
+    "lit": 5,
+    "opened": 0,
+    "own": 25.999999999999975,
+    "ownDark": 14.000000000000007
+   },
+   "reason": "The part you cut off sits in the shade: 14 of its own 26 spots would be too dark."
+  },
+  {
+   "node": 139,
+   "kind": "head",
+   "wood": 0.018739455251347074,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.02624616753997851,
+    "lit": 2.3333333333333335,
+    "opened": 2.6666666666666665,
+    "own": 16.666666666666675,
+    "ownDark": 7.33333333333333
+   },
+   "reason": "It lets light in: 3 more spots on the branches you keep get enough sun next summer."
+  },
+  {
+   "node": 116,
+   "kind": "thin",
+   "wood": 0.024518481879297723,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.025037250420214208,
+    "lit": 1,
+    "opened": 1.6666666666666665,
+    "own": 18.000000000000004,
+    "ownDark": 8.999999999999998
+   },
+   "reason": "It lets light in: 2 more spots on the branches you keep get enough sun next summer. This branch sits in the shade: 9 of its own 18 spots would be too dark."
+  },
+  {
+   "node": 114,
+   "kind": "head",
+   "wood": 0.029007348631185884,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.023889250730039557,
+    "lit": -0.33333333333333337,
+    "opened": 2.333333333333333,
+    "own": 19.333333333333332,
+    "ownDark": 6.333333333333331
+   },
+   "reason": "It lets light in: 2 more spots on the branches you keep get enough sun next summer."
+  },
+  {
+   "node": 151,
+   "kind": "head",
+   "wood": 0.015566758779162929,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.015926633125398548,
+    "lit": -1,
+    "opened": 2.333333333333333,
+    "own": 15.333333333333343,
+    "ownDark": 4.333333333333333
+   },
+   "reason": "It lets light in: 2 more spots on the branches you keep get enough sun next summer. Over the whole tree it still leaves 1 fewer lit spot."
+  },
+  {
+   "node": 127,
+   "kind": "head",
+   "wood": 0.03134904058241798,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.01362569364689803,
+    "lit": -5.666666666666667,
+    "opened": 1,
+    "own": 23.66666666666665,
+    "ownDark": 6.999999999999997
+   },
+   "reason": "It lets light in: 1 more spot on the branches you keep gets enough sun next summer. Over the whole tree it still leaves 6 fewer lit spots."
+  },
+  {
+   "node": 237,
+   "kind": "head",
+   "wood": 0.01153539394667143,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.011555165009693003,
+    "lit": 0.6666666666666667,
+    "opened": -0.6666666666666667,
+    "own": 14.333333333333341,
+    "ownDark": 5.999999999999998
+   },
+   "reason": "The share of young wood in good light goes up by 1.2 points."
+  },
+  {
+   "node": 243,
+   "kind": "head",
+   "wood": 0.017874341512811608,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.007290077131242301,
+    "lit": -2.3333333333333335,
+    "opened": -1.6666666666666665,
+    "own": 16.00000000000001,
+    "ownDark": 5.666666666666665
+   },
+   "reason": "The share of young wood in good light goes up by 0.7 points. Over the whole tree it still leaves 2 fewer lit spots."
+  },
+  {
+   "node": 133,
+   "kind": "head",
+   "wood": 0.036104755056207506,
+   "dead": false,
+   "crossing": false,
+   "inward": false,
+   "upright": false,
+   "effect": {
+    "share": 0.004600176754495829,
+    "lit": -12.666666666666668,
+    "opened": 0.3333333333333334,
+    "own": 31.66666666666662,
+    "ownDark": 8.666666666666664
+   },
+   "reason": "The share of young wood in good light goes up by 0.5 points. Over the whole tree it still leaves 13 fewer lit spots."
+  }
+ ],
+ "removed": 0.24280741384047022,
+ "uncut": {
+  "share": 0.6198263558437428,
+  "lit": 229.33333333333334,
+  "spots": 370
+ },
+ "planned": {
+  "share": 0.7562219450486175,
+  "lit": 221.33333333333334,
+  "spots": 292.6666666666667
+ },
+ "tries": 368,
+ "finished": true
+}

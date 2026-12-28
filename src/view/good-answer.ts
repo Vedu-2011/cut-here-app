@@ -90,7 +90,7 @@ export function goodAnswer(host: Host) {
 
   // ---- 1. Thinking ----
 
-  function open() {
+  function open(ready?: Answer) {
     stopped = false;
     const mine = host.borrow();
     own = mine.now;
@@ -98,7 +98,7 @@ export function goodAnswer(host: Host) {
     summer = null;
     // From the first moment on: red branches show while it still thinks.
     host.opened();
-    const before = known.get(bare.tree);
+    const before = ready ?? known.get(bare.tree);
     if (before) {
       host.view(bare, null);
       return showPlan(before);
@@ -299,7 +299,8 @@ export function goodAnswer(host: Host) {
 
   return {
     get on() { return step !== "off"; },
-    open() { if (step === "off") open(); },
+    /** `ready`: a finished plan for this tree, saved ahead, so there is nothing to wait for. */
+    open(ready?: Answer) { if (step === "off") open(ready); },
     close: () => close(),
     /** Escape: from one cut back to the plan, and from anywhere else back to the visitor's tree. */
     back() {

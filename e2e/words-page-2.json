@@ -4,7 +4,7 @@
   "labels": []
  },
  "1440 /privacy": {
-  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in that browser tab, so a reload doesn't lose it: your cuts on the tree you are on, your numbers for the trees you finished, the numbers they are compared with, and if you opened the good answer. All of this goes away when you close the tab. If your browser brings a closed tab back, it may bring this back too. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out If an email from me sent you here, reply to it. If you found this page another way, there is no contact address here yet. I have no saved answers to look up, because this version saves none. Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
+  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in this browser on your device, so you can close it and carry on later: your cuts on the tree you are on and on the first tree, your numbers for the trees you finished, if your cuts helped, the numbers they are compared with, and if you opened the good answer. None of it is sent. The ten-tree progress stays until you press \"Start over\" or clear this site's data in your browser. Anyone who uses this browser after you can see it. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
   "labels": []
  },
  "1440 about": {
@@ -135,21 +135,23 @@
   ]
  },
  "1440 test about": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy About these ten trees Close Everybody gets the same ten practice trees. Each one grows for one summer after your cuts. At the end you get a code to send back. Drag to turn the tree. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only in this browser tab, so a reload won't lose it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% No cuts 74% 163 0% A model, not advice for a real tree. Privacy Remove Shorten Next branch Bigger branch See next summer Light view Branch list How it works Close The goal: next summer, more of the tree in good light, without losing lit spots. You can cut off up to 25%. Tap near a branch to pick it, then press Remove or Shorten. \"Next branch\" goes to the one beside it. Undo puts a cut back. Press \"See next summer\" when you're done. Drag to turn the tree. Press + or pinch to zoom in, and tap the small tree to see all of it again. In summer, tap a leafy part to see how much sun it gets. Most trees get shadier each summer, cut or not. So I hold your tree against the same tree with no cuts, not against last summer. Everybody gets the same ten practice trees, and each one grows for one summer after your cuts. The first one is the easiest. At the end you get a code to send back. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only on this device, so you can close the page and carry on later. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
- "1440 test end": {
-  "seen": "Too shady for fruit Cut Here All 10 trees done About Thank you! Your result code 2HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-0J Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy",
+ "1440 test end, 0 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! None of your trees passed the test this time. That is common on a first try: on these ten trees, only about 1 in 4 single cuts helps. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code See one tree done well Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 242 lit spots, which is 58% of its young wood, and 12 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
    "Good light and lit spots on each tree, next summer",
    "Tree 1",
    "Tree 2",
@@ -164,34 +166,59 @@
    "Average"
   ]
  },
- "1440 test rules": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+ "1440 test end, 3 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! Your cuts helped on 3 of 10 trees. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 ✓ 60% 300 50% 480 80% 305 25% 2 ✓ 61% 301 50% 480 80% 305 25% 3 ✓ 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
+   "Good light and lit spots on each tree, next summer",
+   "Tree 1, helped",
+   "Tree 2, helped",
+   "Tree 3, helped",
+   "Tree 4",
+   "Tree 5",
+   "Tree 6",
+   "Tree 7",
+   "Tree 8",
+   "Tree 9",
+   "Tree 10",
+   "Average"
+  ]
+ },
+ "1440 test rules": {
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
+  "labels": [
+   "The tree",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "1440 test start": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% No cuts 74% 163 0% A model, not advice for a real tree. Privacy Remove Shorten Next branch Bigger branch See next summer Light view Branch list Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "1440 test summer": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
@@ -213,7 +240,7 @@
   "labels": []
  },
  "320 /privacy": {
-  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in that browser tab, so a reload doesn't lose it: your cuts on the tree you are on, your numbers for the trees you finished, the numbers they are compared with, and if you opened the good answer. All of this goes away when you close the tab. If your browser brings a closed tab back, it may bring this back too. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out If an email from me sent you here, reply to it. If you found this page another way, there is no contact address here yet. I have no saved answers to look up, because this version saves none. Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
+  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in this browser on your device, so you can close it and carry on later: your cuts on the tree you are on and on the first tree, your numbers for the trees you finished, if your cuts helped, the numbers they are compared with, and if you opened the good answer. None of it is sent. The ten-tree progress stays until you press \"Start over\" or clear this site's data in your browser. Anyone who uses this browser after you can see it. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
   "labels": []
  },
  "320 about": {
@@ -314,21 +341,23 @@
   ]
  },
  "320 test about": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy About these ten trees Close Everybody gets the same ten practice trees. Each one grows for one summer after your cuts. At the end you get a code to send back. Drag to turn the tree. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only in this browser tab, so a reload won't lose it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% Remove Shorten Next branch Bigger branch See next summer Light view Branch list How it works Close The goal: next summer, more of the tree in good light, without losing lit spots. You can cut off up to 25%. Tap near a branch to pick it, then press Remove or Shorten. \"Next branch\" goes to the one beside it. Undo puts a cut back. Press \"See next summer\" when you're done. Drag to turn the tree. Press + or pinch to zoom in, and tap the small tree to see all of it again. In summer, tap a leafy part to see how much sun it gets. Most trees get shadier each summer, cut or not. So I hold your tree against the same tree with no cuts, not against last summer. Everybody gets the same ten practice trees, and each one grows for one summer after your cuts. The first one is the easiest. At the end you get a code to send back. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only on this device, so you can close the page and carry on later. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
- "320 test end": {
-  "seen": "Too shady for fruit Cut Here All 10 trees done About Thank you! Your result code 2HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-0J Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy",
+ "320 test end, 0 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! None of your trees passed the test this time. That is common on a first try: on these ten trees, only about 1 in 4 single cuts helps. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code See one tree done well Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 242 lit spots, which is 58% of its young wood, and 12 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
    "Good light and lit spots on each tree, next summer",
    "Tree 1",
    "Tree 2",
@@ -343,34 +372,59 @@
    "Average"
   ]
  },
- "320 test rules": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+ "320 test end, 3 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! Your cuts helped on 3 of 10 trees. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 ✓ 60% 300 50% 480 80% 305 25% 2 ✓ 61% 301 50% 480 80% 305 25% 3 ✓ 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
+   "Good light and lit spots on each tree, next summer",
+   "Tree 1, helped",
+   "Tree 2, helped",
+   "Tree 3, helped",
+   "Tree 4",
+   "Tree 5",
+   "Tree 6",
+   "Tree 7",
+   "Tree 8",
+   "Tree 9",
+   "Tree 10",
+   "Average"
+  ]
+ },
+ "320 test rules": {
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
+  "labels": [
+   "The tree",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "320 test start": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% Remove Shorten Next branch Bigger branch See next summer Light view Branch list Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "320 test summer": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
@@ -381,7 +435,7 @@
   "labels": []
  },
  "375 /privacy": {
-  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in that browser tab, so a reload doesn't lose it: your cuts on the tree you are on, your numbers for the trees you finished, the numbers they are compared with, and if you opened the good answer. All of this goes away when you close the tab. If your browser brings a closed tab back, it may bring this back too. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out If an email from me sent you here, reply to it. If you found this page another way, there is no contact address here yet. I have no saved answers to look up, because this version saves none. Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
+  "seen": "Cut Here Privacy The tree grows on your device. Your cuts, your scores and what you pick for \"Make it like my tree\" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. What stays on your device The ten-tree page keeps your progress in this browser on your device, so you can close it and carry on later: your cuts on the tree you are on and on the first tree, your numbers for the trees you finished, if your cuts helped, the numbers they are compared with, and if you opened the good answer. None of it is sent. The ten-tree progress stays until you press \"Start over\" or clear this site's data in your browser. Anyone who uses this browser after you can see it. The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for \"Make it like my tree\". Codes you can send me I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date. The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used \"Make it like my tree\", it says that. It doesn't say what you picked, but the numbers could give me a good guess. The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Who else sees something Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules. Questions, or something to take out Questions about this page? Reach me through my GitHub profile: github.com/Vedu-2011 If you are under 13, ask a parent before you send me anything. Last updated December 27, 2026. Try it How the score works",
   "labels": []
  },
  "375 about": {
@@ -482,21 +536,23 @@
   ]
  },
  "375 test about": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy About these ten trees Close Everybody gets the same ten practice trees. Each one grows for one summer after your cuts. At the end you get a code to send back. Drag to turn the tree. Pinch, or scroll, to zoom in. In summer, tap a leafy part to see how much sun it gets. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only in this browser tab, so a reload won't lose it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% Remove Shorten Next branch Bigger branch See next summer Light view Branch list How it works Close The goal: next summer, more of the tree in good light, without losing lit spots. You can cut off up to 25%. Tap near a branch to pick it, then press Remove or Shorten. \"Next branch\" goes to the one beside it. Undo puts a cut back. Press \"See next summer\" when you're done. Drag to turn the tree. Press + or pinch to zoom in, and tap the small tree to see all of it again. In summer, tap a leafy part to see how much sun it gets. Most trees get shadier each summer, cut or not. So I hold your tree against the same tree with no cuts, not against last summer. Everybody gets the same ten practice trees, and each one grows for one summer after your cuts. The first one is the easiest. At the end you get a code to send back. Good light is the share of the young wood that gets at least 30% of full sun. That mark comes from Virginia Tech's guide to pruning apple trees. Young wood is 1 to 3 years old. Most of the leaves and fruit grow there. Lit spots counts the pieces of young wood that get that light. Each piece is about 6 cm long. Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a plain cut on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut. For older, neglected fruit trees, Purdue's home orchard guide says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree. This is a teaching model of one kind of tree. It is not advice for a real tree. What this score can't show Privacy Everything runs on your device, and nothing is sent. Your progress is kept only on this device, so you can close the page and carry on later. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
- "375 test end": {
-  "seen": "Too shady for fruit Cut Here All 10 trees done About Thank you! Your result code 2HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-0J Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy",
+ "375 test end, 0 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! None of your trees passed the test this time. That is common on a first try: on these ten trees, only about 1 in 4 single cuts helps. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code See one tree done well Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 60% 300 50% 480 80% 305 25% 2 61% 301 50% 480 80% 305 25% 3 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 242 lit spots, which is 58% of its young wood, and 12 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
    "Good light and lit spots on each tree, next summer",
    "Tree 1",
    "Tree 2",
@@ -511,34 +567,59 @@
    "Average"
   ]
  },
- "375 test rules": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+ "375 test end, 3 helped": {
+  "seen": "Cut Here All 10 trees done How it works Thank you! Your cuts helped on 3 of 10 trees. Your result code 3HYV-VZJ8-CY6J-HY0D-JVF2-MK50-4VKE-H72K-R299-M1KB-GMB4-DQMM-NFY0-07 Copy the code Paste this code in your reply, and tell me one thing that confused you. Tree You No cuts Simple rules Cut off 1 ✓ 60% 300 50% 480 80% 305 25% 2 ✓ 61% 301 50% 480 80% 305 25% 3 ✓ 62% 302 50% 480 80% 305 25% 4 63% 303 50% 480 80% 305 25% 5 64% 304 50% 480 80% 305 25% 6 65% 305 50% 480 80% 305 25% 7 66% 306 50% 480 80% 305 25% 8 67% 307 50% 480 80% 305 25% 9 68% 308 50% 480 80% 305 25% 10 69% 309 50% 480 80% 305 25% All 65% 305 50% 480 80% 305 25% Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average. ✓ means your cuts helped. I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good. The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else. This is a teaching model of one kind of tree. It is not advice for a real tree. Privacy Do the ten trees again Next to no cuts, good light is down 1 point and lit spots are down 10. To count, good light has to go up a point or more. Try next: keep the branches that get sun. What you cut off had 12 lit spots on it. Light view shows which ones are dark.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 232 lit spots, which is 57% of its young wood, and 13 fruit",
+   "Good light and lit spots on each tree, next summer",
+   "Tree 1, helped",
+   "Tree 2, helped",
+   "Tree 3, helped",
+   "Tree 4",
+   "Tree 5",
+   "Tree 6",
+   "Tree 7",
+   "Tree 8",
+   "Tree 9",
+   "Tree 10",
+   "Average"
+  ]
+ },
+ "375 test rules": {
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list The simple rules Close The computer followed this list on the same tree. You can compare your cuts with it. Take off dead branches. Where two branches rub, take off the thinner one. Take off branches that grow back into the middle of the tree. Take off branches that grow almost straight up. Then take off the branches with the least light, until about a quarter of the tree is gone. Leave main limbs and tiny twigs for last, and never cut more than 25%. After your own summer you can also press \"Show me a good answer\" to see a plan the computer searched for. Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
+  "labels": [
+   "The tree",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "375 test start": {
-  "seen": "Cut Here Tree 1 of 10 Undo About Tap a branch to cut it. Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept. Last summer Good light Lit spots Cut off Your tree 75% 305 0% No cuts 75% 305 0% See next summer Light view Branch list Simple rules after your cuts A teaching model of one kind of tree. It is not advice for a real tree. Privacy Cut what you think should go, up to 25% of the tree. Next summer shows two numbers: how much of the tree gets good light, and how many lit spots you kept.",
+  "seen": "Cut Here Tree 1 of 10 Undo How it works Tap a branch to cut it. Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%. Last summer Good light Lit spots Cut off Your tree 74% 163 0% Remove Shorten Next branch Bigger branch See next summer Light view Branch list Goal: next summer, more of the tree in good light, without losing lit spots. Cut up to 25%.",
   "labels": [
    "The tree",
-   "A fruit tree in winter with 71 branches. Use the branch list to pick one.",
+   "A fruit tree in winter with 32 branches. Use the branch list to pick one.",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
   ]
  },
  "375 test summer": {
-  "seen": "Too shady for fruit Cut Here Tree 1 of 10 Undo About This is next summer. New growth Too shady Fruit With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots. This summer Good light Lit spots Cut off Your tree 70% 458 3% No cuts 71% 480 0% Simple rules 78% 409 24% Next tree Show me a good answer Light view Branch list Simple rules A teaching model of one kind of tree. It is not advice for a real tree. Privacy With that branch gone, 4 shady spots got good light and 8 lit spots went dark. About the same share gets good light as with no cuts, and you have 22 fewer lit spots.",
+  "seen": "Try one like this Cut Here Tree 1 of 10 Helped on 0 of 1 so far Undo How it works Next summer: not a win yet. New growth Too shady Fruit Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next. This summer Good light Lit spots Cut off Your tree 60% 215 4% No cuts 60% 223 0% Simple rules 72% 217 25% A model, not advice for a real tree. Privacy Show me a good answer Simple rules Next tree Light view Branch list Next to no cuts, good light is the same and lit spots are down 8. To count, good light has to go up a point or more. The middle branch at the front is still there. With it gone too, good light would be 63%, not 60%. Try one like it next.",
   "labels": [
    "The tree",
-   "The tree next summer: 458 lit spots, which is 70% of its young wood, and 45 fruit",
+   "The tree next summer: 215 lit spots, which is 60% of its young wood, and 18 fruit",
    "Turn the tree left",
+   "Zoom out",
+   "Zoom in",
    "Turn the tree right",
    "Your tree",
    "Score"
