@@ -86,6 +86,7 @@ if (mine === undefined) {
     try {
       cuts = METHODS[m]!(tree).map(({ node, kind }) => ({ node, kind }));
     } catch (e) {
+      if (!String(e).includes("no way to cut this tree inside the budget")) throw e;
       // One tree without a plan must not keep the others waiting. bench/no_plan.py says what happens to it.
       appendFileSync(`${out}/${m}.no-plan.jsonl`, JSON.stringify({ shape: t.shape, seed: t.seed, why: String(e) }) + "\n");
       continue;

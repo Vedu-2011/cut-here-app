@@ -78,7 +78,7 @@ def against(rows, me="solver"):
 
 def final(folder):
     sums = dict(reversed(line.split("  ", 1)) for line in (folder / "SHA256SUMS").read_text().splitlines())
-    have = {f"./{p.relative_to(folder).as_posix()}": hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file() and p.name != "SHA256SUMS"}
+    have = {f"./{p.relative_to(folder).as_posix()}": hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file() and p.name not in ("SHA256SUMS", ".DS_Store")}
     if odd := sorted(k for k in sums.keys() | have.keys() if sums.get(k) != have.get(k)):
         raise ValueError(f"{len(odd)} saved files don't match SHA256SUMS, for example {odd[0]}")
     main, shaken = stats.read(folder / "main.jsonl")[0], stats.read(folder / "shaken.jsonl")[1]
@@ -161,13 +161,15 @@ def duels(minus):
 def three(f):
     """Who leads after three summers, solver or simple rule, in words."""
     t = f["threeSummers"]
-    d, m = t["solverMinus"]["rule"]["share30"], t["methods"]
+    d, m, first = t["solverMinus"]["rule"]["share30"], t["methods"], f["solverMinus"]["rule"]["share30"]
     figures = f"{m['solver']['share30']['mean']:.1f}% against {m['rule']['share30']['mean']:.1f}%, a difference of {span(d)} points"
     if d["low"] > 0:
-        return f"The solver is still ahead of the simple rule: {figures}."
+        return f"The solver is {'still ' if first['low'] > 0 else 'then '}ahead of the simple rule: {figures}."
     if d["high"] < 0:
         return f"**The solver is then behind the simple rule:** {figures}."
-    return f"**The solver's lead over the simple rule is then gone:** {figures}."
+    if first["low"] > 0:
+        return f"**The solver's lead over the simple rule is then gone:** {figures}."
+    return f"There is no clear difference between the solver and the simple rule then: {figures}."
 
 
 def page(f, folder):
@@ -193,7 +195,7 @@ def page(f, folder):
         "\nNot everyone has the same tools. The solver and the greedy ones may also shorten a branch. The plain AI can only take whole branches off, and random cuts and the simple rule shorten one only when nothing else fits the wood budget. Some of the solver's lead can come from that.",
         "\n" + (f"The plain AI answered for all {ai['trees']} trees. {ai['secondTries']} needed a second try, and {ai['misses']} were bad twice. Those count as misses: the harness finished the AI's list with the simple rule's, and an answer nobody could read became the rule's own cuts." +
                 (f" On its {ai['goodAnswersOnly']['trees']} good answers alone the AI gets {span(ai['goodAnswersOnly']['plainAi'])}, and the solver minus the AI is {span(ai['goodAnswersOnly']['solverMinus'])} points." if "goodAnswersOnly" in ai else "") if ai
-                else "**The plain AI did not play.** No result for it exists, and under the rules of `bench/FROZEN.md` it can't be added later."),
+                else "**The plain AI did not play.** It was planned as a rival, but it was left out before any score was seen, and under the rules of `bench/FROZEN.md` it can't be added later."),
         "\n## By type of tree",
         *(f"{title}:\n\n" + md(["Method", *SHAPES.values()], [[NAMES[k], *(span(d["byShape"][s][key]) for s in SHAPES)] for k, d in m.items()]) + "\n" for key, _, title in BY_SHAPE),
         "Young wood in good light, gain in points:\n",

@@ -29,7 +29,7 @@ The 240 test trees of `bench/split.json`, 60 each of open center, one trunk, neg
 
 All of them take off 23 to 25% of the live wood, except `none`.
 
-**Not everyone has the same tools.** The solver and the greedy ones may also shorten a branch, and on the practice trees about 7 in 10 of the solver's cuts do. The plain AI and random cuts can only take whole branches off. So can the rule. The rule and random shorten one branch only when nothing else fits the wood budget. Some of the solver's lead can come from that, and the result page has to say so.
+**Not everyone has the same tools.** The solver and the greedy ones may also shorten a branch, and on the 80 practice trees 628 of the solver's 909 cuts do (rehearsal, dead branches counted). The plain AI and random cuts can only take whole branches off. So can the rule. The rule and random shorten one branch only when nothing else fits the wood budget. Some of the solver's lead can come from that, and the result page has to say so.
 
 If a method finds no plan inside the budget for a tree, it gets the simple rule's cuts there (`no_plan.py`), and the result page names the tree. This happened on none of the practice trees.
 
@@ -63,11 +63,11 @@ M="none random rule plain-ai=$F/ai/cuts greedy=$F/cuts/greedy greedy-any=$F/cuts
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/main.jsonl --jobs 4 --methods $M
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/shaken.jsonl --jobs 4 --shake --methods rule solver=$F/cuts/solver
 python3 bench/later.py test $F/main.jsonl $F/later.jsonl $M --jobs 4
-(cd $F && find . -type f ! -name SHA256SUMS | sort | xargs shasum -a 256 > SHA256SUMS)
-python3 bench/final_report.py $F bench/FINAL.json docs/RESULT.md
+(cd $F && find . -type f ! -name SHA256SUMS ! -name .DS_Store | sort | xargs shasum -a 256 > SHA256SUMS)
+python3 bench/plan_tag.py && python3 bench/final_report.py $F bench/FINAL.json docs/RESULT.md
 ```
-- `plan_tag.py` stops everything if a script, the solver, the harness or this plan changed since the tag.
-- If the plain AI is left out: skip its line, take `plain-ai=$F/ai/cuts` out of `$M`, and add `--no-plain-ai` to the first `run.py` line.
+- `plan_tag.py` stops everything if a script, the solver, the harness or this plan changed since the tag. So the status line at the top is updated before the tag, not after. Notes on bugs go in `FROZEN.md`, which it doesn't watch.
+- If the plain AI is left out: skip its line, take `plain-ai=$F/ai/cuts` out of `$M`, and add `--no-plain-ai` to the first `run.py` line. If it had started on the test trees, move its folder to `bench/results/ai-unfinished/` first and say so on the result page.
 - In zsh, write `${=M}` for `$M`.
 - `run.py` first tries all cuts without scoring. Then it writes `bench/results/TEST-RUN.json` and only goes on with the same code and cuts. Commit that file at once.
 - If anything stops, the same command goes on from the saved trees. A finished tree is never scored again.

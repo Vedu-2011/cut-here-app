@@ -72,6 +72,10 @@ class Report(unittest.TestCase):
         self.assertEqual((len(f["lostToRule"]), f["solverMinus"]["rule"]["treesLost"]), (80, 80))
         self.assertIn("left 50.0% of young wood in good light; the simple pruning rule left 60.0%", f["sentence"])
 
+    def test_words_after_three_summers(self):
+        for solver, later, words in ((0.7, 0.02, "is still ahead"), (0.5, 0.02, "is then ahead"), (0.7, 0, "is then gone"), (0.5, 0, "no clear difference"), (0.5, -0.02, "then behind")):
+            self.assertIn(words, final_report.three(self.folder(solver=solver, later=later)))
+
     def test_without_the_ai(self):
         f = self.folder(ai=False)
         self.assertIsNone(f["plainAi"])

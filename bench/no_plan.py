@@ -28,7 +28,9 @@ def main(which, folder, *methods):
         for e in empty:
             tree = engine.grow(e["seed"], e["shape"], e["years"])
             cuts = baselines.simple_rule(tree, score.leaf_size(False))
-            run.cuts_path(Path(folder) / m, e).write_text(json.dumps(engine.cuts_file(tree, cuts)))
+            path = run.cuts_path(Path(folder) / m, e)
+            path.with_suffix(".part").write_text(json.dumps(engine.cuts_file(tree, cuts)))
+            path.with_suffix(".part").rename(path)
         print(f"{m}: {len(listed)} trees without a plan")
 
 
