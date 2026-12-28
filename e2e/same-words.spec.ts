@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
  * A new look must not change a word. e2e/words-page-2.json holds what the page said before the new look, screen by screen,
  * with every line break and space made the same. This reads the page again and fails on any difference.
  * The words of /test and /privacy changed on purpose after the first tester (Dec 27, 2026), and were saved again then.
+ * Saved once more the same day, when the test result went on / and /method.
  *
  * To save the words of another build: WRITE_WORDS=1 AT=http://localhost:3411 npx playwright test e2e/same-words.spec.ts
  */

@@ -10,6 +10,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "this fil
 
 const SHOTS = process.env.SHOTS;
 const FIXED = "This is one good way to cut it, by this model's score. After three summers with no more pruning its lead is gone.";
+const PHONE = "Phones get this quicker, slightly weaker plan. In my test, with time to finish, it left 72.8% in good light, not 74.7%.";
 const SIZES = [
   { width: 320, height: 568, touch: true },
   { width: 375, height: 812, touch: true },
@@ -165,8 +166,13 @@ for (const { width, height, touch } of SIZES) {
       expect(new Set(sizes).size).toBe(1);
       await expect(page.locator("#good-says")).toHaveText(FIXED);
       await expect(page.locator("#good-note")).toContainText(/On 80 practice trees .* \d+\.\d points .* \d+\.\d points behind/);
+      // The quick search says that it is the weaker one. The long search has nothing to say here.
+      const quick = await page.evaluate(() => innerWidth < 900 || matchMedia("(pointer: coarse)").matches);
+      expect(quick).toBe(touch);
+      if (quick) await expect(page.locator("#good-phone")).toHaveText(PHONE);
+      await expect(page.locator("#good-phone")).toBeVisible({ visible: quick });
       await shot(page, "5-compare");
-      await fits(page, ["#good-row", "#good-says", "#good-back", "#good-again", "#good-light"]);
+      await fits(page, ["#good-row", ...(quick ? ["#good-phone"] : []), "#good-says", "#good-back", "#good-again", "#good-light"]);
 
       await page.locator("#good-light").click();
       await expect(page.locator("#good-light")).toHaveAttribute("aria-pressed", "true");
@@ -269,6 +275,11 @@ for (const { width, height, touch } of SIZES) {
       await shot(page, "test-1-plan");
       await compare(page);
       expect(await numbers(page, "#lit")).toEqual(mine);
+      await expect(page.locator("#good-phone")).toBeVisible({ visible: touch });
+      // The words of /method open over the tree, and the result is in them here too.
+      await page.locator("#good-note .link").click();
+      await expect(page.locator("dialog[open] #final")).toBeVisible();
+      await page.keyboard.press("Escape");
       await shot(page, "test-2-compare");
       await fits(page, ["#good-says", "#good-back"]);
 

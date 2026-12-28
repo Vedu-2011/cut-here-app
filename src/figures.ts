@@ -43,7 +43,7 @@ export function figures(): Record<string, string> {
 
 interface Spread { mean: number; low: number; high: number }
 interface Gap { gain: number; low: number; high: number }
-type Method = "none" | "rule" | "plain-ai" | "greedy-any" | "quick" | "solver";
+type Method = "none" | "random" | "rule" | "plain-ai" | "greedy-any" | "quick" | "solver";
 
 /** The parts of bench/FINAL.json the pages use. bench/final_report.py writes that file. Shares are in %, gaps in points. */
 export interface Final {
@@ -52,13 +52,13 @@ export interface Final {
   holds: boolean;
   sentence: string;
   bars: { bar: string; pass: boolean }[];
-  methods: Record<Method, { share30: Spread; lit30: Spread; woodRemoved: Spread }>;
+  methods: Record<Method, { share30: Spread; share20: Spread; lit30: Spread; woodRemoved: Spread }>;
   solverMinus: Record<Exclude<Method, "solver">, { share30: Gap }>;
   liveBranchesCut: Record<"greedy-any" | "solver", { mean: number }>;
-  threeSummers: { methods: Record<Method, { share30: Spread }>; solverMinus: Record<"rule", { share30: Gap }> };
+  threeSummers: { methods: Record<Method, { share30: Spread }>; solverMinus: Record<"random" | "rule", { share30: Gap }> };
 }
 
-/** The run on the 240 kept-back trees, or null as long as it hasn't happened. */
+/** The run on the 240 kept-back trees, or null without the file. The pages ask for its numbers, so then their build stops. */
 export function readFinal(file: string | URL = new URL("../bench/FINAL.json", import.meta.url)): Final | null {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Final : null;
 }
@@ -79,13 +79,17 @@ export function finalFigures(f: Final): Record<string, string> {
   const ahead = f.solverMinus.rule.share30, any = f.solverMinus["greedy-any"].share30, later = f.threeSummers.solverMinus.rule.share30;
   // The words around these say who is ahead, and by how little. If one ever turns around, the words must change too.
   if (!(ahead.low > 0 && solver.lit30.mean > rule.lit30.mean && none.lit30.mean > solver.lit30.mean && f.solverMinus["plain-ai"].share30.low > 0
-    && f.solverMinus.quick.share30.low > 0 && any.gain > 0 && any.gain < 1 && later.high < 0 && later.gain > -1)) {
+    && f.solverMinus.quick.share30.low > 0 && any.gain > 0 && any.gain < 1 && later.high < 0 && later.gain > -1
+    && f.threeSummers.solverMinus.random.share30.high < 0 && solver.share20.mean > rule.share20.mean)) {
     throw new Error("The test result changed sides. Rewrite the sentences on the pages.");
   }
   const wood = Object.entries(f.methods).filter(([name]) => name !== "none").map(([, m]) => m.woodRemoved.mean);
   return {
     "test-trees": String(f.trees),
     "test-solver": one(solver.share30.mean),
+    "test-none": one(none.share30.mean),
+    "test-solver-20": one(solver.share20.mean),
+    "test-rule-20": one(rule.share20.mean),
     "test-wood-low": String(Math.floor(Math.min(...wood))),
     "test-wood-high": String(Math.ceil(Math.max(...wood))),
     "test-gain": ahead.gain.toFixed(2),
@@ -97,6 +101,7 @@ export function finalFigures(f: Final): Record<string, string> {
     "test-ai": one(f.methods["plain-ai"].share30.mean),
     "test-solver-later": one(f.threeSummers.methods.solver.share30.mean),
     "test-rule-later": one(f.threeSummers.methods.rule.share30.mean),
+    "test-random-later": one(f.threeSummers.methods.random.share30.mean),
     "test-any-behind": one(any.gain),
     "test-any-cuts": one(f.liveBranchesCut["greedy-any"].mean),
     "test-solver-cuts": one(f.liveBranchesCut.solver.mean),
@@ -122,9 +127,9 @@ export function missFigures(text = readFileSync(new URL("../docs/CALIBRATION.md"
     if (!Number.isFinite(none) || !Number.isFinite(rule)) throw new Error(`docs/CALIBRATION.md has no row "${name}".`);
     return rule! - none!;
   };
-  const now = gain("as set"), fewer = gain("leaf area per meter: 0.2");
-  if (!(fewer > 0 && fewer < now)) throw new Error("Fewer leaves no longer make cutting matter less. Rewrite the page.");
-  return { "miss-out": String(outside), "miss-checks": String(inside + outside), "leaf-gain": one(now), "leaf-gain-fewer": one(fewer) };
+  const now = gain("as set"), fewer = gain("leaf area per meter: 0.2"), half = gain("leaf area per meter: 0.13 (canopy k 0.25)");
+  if (!(half > 0 && half < fewer && fewer < now)) throw new Error("Fewer leaves no longer make cutting matter less. Rewrite the page.");
+  return { "miss-out": String(outside), "miss-checks": String(inside + outside), "leaf-gain": one(now), "leaf-gain-fewer": one(fewer), "leaf-gain-half": one(half) };
 }
 
 /** Everything the build fills in. */
@@ -132,8 +137,8 @@ export function allFigures(final: Final | null = readFinal()): Record<string, st
   return { ...figures(), ...missFigures(), ...(final ? finalFigures(final) : {}) };
 }
 
-/** Empty for the sentence, with room for one link to the test behind it. */
-const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end -->((?: <a href="\/method#the-test" target="_blank">How I tested it<\/a>)?)<\/p>/g;
+/** Empty for the sentence, with room for what kind of trees these are and one link to the test behind it. */
+const SLOT = /<p id="final"([^>]*?) hidden><!-- final:start --><!-- final:end -->((?: Computer-grown trees, one summer later\. <a href="\/method#the-test" target="_blank">How I tested it<\/a>)?)<\/p>/g;
 
 /** Puts the numbers into a page, and the final sentence into its slot. A slot with anything typed in it stops the build. */
 export function fillFigures(html: string, numbers: Record<string, string>, final: Final | null): string {

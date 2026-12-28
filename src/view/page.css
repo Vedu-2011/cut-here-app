@@ -264,7 +264,7 @@ h2 { font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; }
 #good-done::-webkit-progress-bar { background: var(--tint); }
 #good-done::-webkit-progress-value { background: var(--ink); transition: width 0.3s; }
 #good-done::-moz-progress-bar { background: var(--ink); }
-body.answer:not(.compare) #score, body.answer:not(.compare) #panel > .small-print, body.answer #final { display: none; }
+body.answer:not(.compare) #score, body.answer:not(.compare) #panel > .small-print, body.answer #panel > #final { display: none; }
 body.answer:not(.compare) #say { min-height: 126px; }
 body.compare #say { min-height: 0; }
 body.compare #score { --name: 29; --share: 24; }
@@ -495,6 +495,8 @@ body.over :is(#panel, .round, .key, #undo, #marks) { display: none; }
   body.choosing #say { min-height: 40px; }
 }
 @media (max-width: 359px) {
+  /* One line each, or the label hides the short tree under it. */
+  #pair figcaption { left: 4px; top: 4px; padding: 2px 6px; white-space: nowrap; }
   body.ten #panel #do-tree button { font-size: 13px; padding: 2px; }
   body.ten #panel #do-tree #next { font-size: 15px; padding-inline: 8px; }
   body.ten #line { font-size: 22px; }

@@ -48,6 +48,9 @@ for (const size of SIZES) {
       await expect(page.locator("#say")).toContainText(/^In the example, that helped/);
       await expect(page.locator("body")).toHaveAttribute("data-air", "winter");
       await expect(page.locator("#undo")).toBeDisabled();
+      // The one test result, whole and on the screen, with the way to its limits.
+      await expect(page.locator("#final")).toHaveText("On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%. Computer-grown trees, one summer later. How I tested it");
+      await expect(page.locator("#final")).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.querySelector("main")!.scrollHeight - innerHeight])).toEqual([size.width, 0]);
       await shot(page, "example-4-your-turn");
       // Plays once.
@@ -116,6 +119,17 @@ for (const size of SIZES) {
       await expect(page.locator("#pair")).toBeHidden();
       await expect(line(page)).toHaveText("Tap a branch to cut it.");
       expect(errors).toEqual([]);
+    });
+
+    test("How I tested it opens the test and its limits", async ({ page, context }) => {
+      await page.goto("/?tree=48");
+      await ready(page);
+      const opened = context.waitForEvent("page");
+      await page.locator("#final a").click();
+      const method = await opened;
+      await expect(method.locator("#the-test")).toBeInViewport();
+      await expect(method.locator("#final")).toBeVisible();
+      expect(await method.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
     });
 
     test("Make it like my tree: three choices, the same tree each time, nothing kept", async ({ page }) => {

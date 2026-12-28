@@ -119,7 +119,7 @@ describe("the slot for the final result", () => {
     expect(finalSentence(real)).toBe(real.sentence);
     expect(readFileSync("docs/RESULT.md", "utf8")).toContain(`> ${real.sentence}`);
     const first = fillFigures(page("index.html"), allFigures(), real);
-    expect(first).toContain(`<p id="final" class="small-print">${real.sentence} <a href="/method#the-test" target="_blank">How I tested it</a></p>`);
+    expect(first).toContain(`<p id="final" class="small-print">${real.sentence} Computer-grown trees, one summer later. <a href="/method#the-test" target="_blank">How I tested it</a></p>`);
     const method = fillFigures(page("method.html"), allFigures(), real);
     expect(method).toContain(`<p id="final">${real.sentence}</p>`);
     expect(method).toContain('id="the-test"');
@@ -140,6 +140,7 @@ describe("the slot for the final result", () => {
   it("stops the build when a number would make the words around it untrue", () => {
     for (const change of [
       (f: Final) => { f.threeSummers.solverMinus.rule.share30.high = 0.1; },
+      (f: Final) => { f.threeSummers.solverMinus.random.share30.high = 0.1; },
       (f: Final) => { f.methods.none.lit30.mean = 340; },
       (f: Final) => { f.solverMinus["greedy-any"].share30.gain = -0.1; },
       (f: Final) => { f.solverMinus.quick.share30.low = -0.1; },
@@ -156,6 +157,9 @@ describe("the slot for the final result", () => {
     expect([n["test-solver"], n["test-ai"], n["test-quick"]]).toEqual([share(now, "**Solver**"), share(now, "Plain AI"), share(now, "Solver, phone setting")]);
     expect([n["test-solver-lit"], n["test-rule-lit"], n["test-none-lit"]]).toEqual([lit("**Solver**"), lit("Simple rule"), lit("No cuts")]);
     expect([n["test-solver-later"], n["test-rule-later"]]).toEqual([share(later, "**Solver**"), share(later, "Simple rule")]);
+    expect(n["test-random-later"]).toBe(share(later, "Random cuts"));
+    expect(n["test-none"]).toBe(share(now, "No cuts"));
+    expect([n["test-solver-20"], n["test-rule-20"]]).toEqual([cells(now, "**Solver**")[3]!.split(" ")[0], cells(now, "Simple rule")[3]!.split(" ")[0]]);
     expect(text).toContain(`greedy makes ${n["test-any-cuts"]} cuts per tree on living branches, against ${n["test-solver-cuts"]}. The solver minus that greedy: +${n["test-any-behind"]} (`);
     expect(text).toMatch(new RegExp(`the whole 95% interval is above 0 \\| \\+${n["test-gain-low"]!.slice(0, 3)}\\d* to \\+${n["test-gain-high"]!.slice(0, 3)}`));
     for (const name of ["Random cuts", "Simple rule", "Plain AI", "Best greedy, 12 cuts", "Best greedy, no cut limit", "Solver, phone setting", "**Solver**"]) {
@@ -166,7 +170,7 @@ describe("the slot for the final result", () => {
   });
 
   it("what the growth model misses is counted in docs/CALIBRATION.md", () => {
-    expect(missFigures()).toEqual({ "miss-out": "5", "miss-checks": "12", "leaf-gain": "5.2", "leaf-gain-fewer": "3.7" });
+    expect(missFigures()).toEqual({ "miss-out": "5", "miss-checks": "12", "leaf-gain": "5.2", "leaf-gain-fewer": "3.7", "leaf-gain-half": "1.6" });
     expect(readFileSync("docs/CALIBRATION.md", "utf8")).toContain("Twelve whole-tree checks have a published range. Seven fall inside, five outside.");
     expect(() => missFigures("nothing here")).toThrow(/no table/);
   });
@@ -177,13 +181,13 @@ describe("the slot for the final result", () => {
     for (const key of Object.keys(finalFigures(real))) if (key !== "test-solver") expect(section, key).toContain(`{{${key}}}`);
     for (const key of Object.keys(missFigures())) expect(section, key).toContain(`{{${key}}}`);
     const typed = section.replace(/\{\{[^}]*\}\}|<!--[\s\S]*?-->|<[^>]*>/g, "").match(/\d[\d.]*/g);
-    expect(typed).toEqual(["95"]);
+    expect(typed).toEqual(["95", "20", "30", "200"]);
     for (const tag of ["frozen-plan", "frozen-result"]) expect(section).toContain(`https://github.com/Vedu-2011/cut-here/tree/${tag}"`);
     expect(section).toContain("separate light judge, same growth model");
     for (const name of PAGES) expect(fillFigures(page(name), allFigures(), real), name).not.toMatch(/\bindependent|proven|expert approved/i);
   });
 
   it("the phone's weaker plan is said beside the fixed sentence on both pages, and hidden until a phone made it", () => {
-    for (const name of ["index.html", "test.html"]) expect(page(name)).toContain('<p id="good-phone" hidden>Phones get this quicker, slightly weaker plan: {{test-quick}}% in good light in my test, not {{test-solver}}%.</p>');
+    for (const name of ["index.html", "test.html"]) expect(page(name)).toContain('<p id="good-phone" hidden>Phones get this quicker, slightly weaker plan. In my test, with time to finish, it left {{test-quick}}% in good light, not {{test-solver}}%.</p>');
   });
 });
