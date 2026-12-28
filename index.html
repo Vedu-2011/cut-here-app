@@ -6,13 +6,19 @@
     <meta name="theme-color" content="#B9C3CC" />
     <meta name="description" content="A fruit tree you can practice pruning on. Cut a branch, then see what next summer brings." />
     <title>Cut Here</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cut Here" />
+    <meta property="og:title" content="Cut Here" />
+    <meta property="og:description" content="A fruit tree you can practice pruning on. Cut a branch, then see what next summer brings." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/view/page.css" />
   </head>
   <body data-air="winter">
-    <canvas id="tree" role="img" aria-label="A fruit tree in winter"></canvas>
-    <div id="marks" aria-hidden="true"></div>
+    <section aria-label="The tree">
+      <canvas id="tree" role="img" aria-label="A fruit tree in winter"></canvas>
+      <div id="marks" aria-hidden="true"></div>
+    </section>
     <main>
       <header>
         <div class="name">
@@ -118,6 +124,7 @@
             <button id="good-light" type="button" aria-pressed="false">Light view</button>
           </div>
         </div>
+        <p class="small-print foot"><a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       </section>
     </main>
 

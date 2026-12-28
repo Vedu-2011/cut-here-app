@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#FFFAF2" />
     <meta name="description" content="What Cut Here keeps, what it sends, and what stays on your device." />
     <title>Cut Here: privacy</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cut Here" />
+    <meta property="og:title" content="Cut Here: privacy" />
+    <meta property="og:description" content="What Cut Here keeps, what it sends, and what stays on your device." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/view/method.css" />
@@ -15,55 +19,62 @@
       <p class="back"><a href="/">Cut Here</a></p>
       <h1>Privacy</h1>
       <!-- feedback:off -->
-      <p>The tree grows on your device. Your cuts, your scores and what you pick for "Make it like my tree" are never sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking.</p>
+      <p>The tree grows on your device. Your cuts, your scores and what you pick for "Make it like my tree" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking.</p>
       <!-- /feedback:off -->
       <!-- feedback:on -->
-      <p>The tree grows on your device. Your cuts, your scores and what you pick for "Make it like my tree" are never sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. One thing can be sent, and only if you tap it: your answer to "Did this help?"</p>
+      <p>The tree grows on your device. Your cuts, your scores and what you pick for "Make it like my tree" are not sent anywhere. There are no accounts, no cookies, no ads, no AI and no visitor tracking. One thing can be sent, and only if you tap it: your answer to "Did this help?"</p>
 
       <h2>"Did this help?"</h2>
-      <p>When you tap Yes, No or It broke, this is saved:</p>
+      <p>When you tap Yes, No or It broke, this is sent to be saved:</p>
       <ul>
         <li>Which of the three you tapped.</li>
         <li>The version number of the app.</li>
         <li>The day, but not the time. Days change at midnight UTC.</li>
         <li>Your note, if you wrote one. It is optional and 200 letters at most.</li>
       </ul>
-      <p>Each answer is filed under the web address of this site and a running number for its day: first, second, third. It is saved without a name, your internet address, the kind of device or browser, which page you were on, or anything about your tree.</p>
+      <p>Each answer gets a running number for its day: first, second, third. I don't save your name, your internet address, the kind of device or browser, which page you were on, or anything about your tree. The only way those could get in is if you write them in the note.</p>
       <p>Please don't write names or contact details in the note. Before it is saved, the server takes out what looks like an email address, a phone number, a link or an @name. It can miss some, and it also takes out long rows of plain numbers.</p>
-      <p>I use the answers to fix the app and to say how many times somebody tapped each button. That is a count of taps, not of people, because nobody is tracked. I may publish the counts. I never publish the notes on this site or give them to an AI. I keep the answers for as long as I work on this app.</p>
+      <p>I use the answers to fix the app and to say how many times somebody tapped each button. That is a count of taps, not of people, because nobody is tracked. I may publish the counts. I don't publish the notes or give them to an AI. I keep the answers for as long as I work on this app. Nothing deletes them by itself.</p>
 
       <h2>Stopping floods</h2>
-      <p>The server turns a connection away after about 20 tries in an hour. That limit is rough, because each copy of the server counts for itself. It saves 300 answers a day at most, from everybody together. To count tries, the server holds a scrambled form of your internet address in its working memory. After an hour it no longer counts, and it is dropped when the next answer comes in or when that server shuts down. It is never saved.</p>
+      <p>The server turns a connection away after about 40 tries in a day. That limit is rough, because each copy of the server counts for itself. Netlify, which hosts the site, also turns away a connection that sends many answers in one minute. At most 300 answers a day are saved, from everybody together.</p>
+      <p>To count tries, the server holds a scrambled form of your internet address in its working memory. It is never saved. It is dropped at midnight UTC, or before that if the server shuts down. A server that is asleep at midnight drops it as soon as it wakes up.</p>
       <!-- /feedback:on -->
 
       <h2>What stays on your device</h2>
       <ul>
-        <li>The <a href="/test">ten-tree page</a> keeps your progress in that browser tab, so a reload doesn't lose it. It is gone when you close the tab.</li>
-        <li>The page address can hold the number of the tree you are looking at, such as ?tree=48. It never holds what you picked for "Make it like my tree".</li>
+        <li>The <a href="/test">ten-tree page</a> keeps your progress in that browser tab, so a reload doesn't lose it: your cuts on the tree you are on, your numbers for the trees you finished, the numbers they are compared with, and if you opened the good answer.</li>
         <!-- feedback:on -->
-        <li>Once the page has asked "Did this help?", it remembers that in that browser tab, so a reload doesn't ask again. It is gone when you close the tab.</li>
+        <li>Once the page has asked "Did this help?", it remembers that in that browser tab, so a reload doesn't ask again.</li>
         <!-- /feedback:on -->
+      </ul>
+      <p>All of this goes away when you close the tab. If your browser brings a closed tab back, it may bring this back too.</p>
+      <p>The page address can hold the number of the tree you are looking at, such as ?tree=48. If you reload the page or go from it to another page of this site, Netlify can see that number too. If you share the link, the number is in it. It never holds what you picked for "Make it like my tree".</p>
+
+      <h2>Codes you can send me</h2>
+      <p>I only get a code if you send it to me yourself. Your browser makes it, and it holds no name and no date.</p>
+      <ul>
         <!-- feedback:off -->
-        <li>The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. I only get it if you send it to me yourself.</li>
+        <li>The short code you get after a summer with a cut holds the app version, your two numbers, how much you cut off, how many cuts you made, and which tree it was. If you used "Make it like my tree", it says that. It doesn't say what you picked, but the numbers could give me a good guess.</li>
         <!-- /feedback:off -->
-        <li>The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. I only get it if you send it to me yourself.</li>
+        <li>The long code at the end of the ten trees holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number.</li>
       </ul>
 
       <h2>Who else sees something</h2>
       <!-- feedback:off -->
-      <p>Netlify hosts this site. Like any host, it sees your internet address, your browser's name and the page you ask for when it sends you the page, and it may keep its own logs.</p>
+      <p>Netlify hosts this site. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs.</p>
       <!-- /feedback:off -->
       <!-- feedback:on -->
-      <p>Netlify hosts this site and stores the answers. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and it may keep its own logs. I don't copy any of that into the answers.</p>
+      <p>Netlify hosts this site and stores the answers. Like any host, it sees your internet address, your browser's name, the time and the page you ask for, and that an answer was sent. It may keep its own logs of that. I don't copy any of it into the answers.</p>
       <!-- /feedback:on -->
       <p>The fonts come from this site too. The links to Virginia Tech, Purdue and the University of Vermont open their own websites, which have their own rules.</p>
 
       <h2>Questions, or something to take out</h2>
       <!-- feedback:off -->
-      <p>Reply to the email that sent you here. I have no saved answers to look up, because this version saves none.</p>
+      <p>If an email from me sent you here, reply to it. If you found this page another way, there is no contact address here yet. I have no saved answers to look up, because this version saves none.</p>
       <!-- /feedback:off -->
       <!-- feedback:on -->
-      <p>Reply to the email that sent you here. I can't tell which answer is yours. If you wrote something in a note that you want gone, tell me the day and the words, and I'll delete it.</p>
+      <p>If an email from me sent you here, reply to it. If you found this page another way, there is no contact address here yet, so please leave out anything you may want back. I can't tell which answer is yours. If you wrote something in a note that you want gone, tell me the day and the words, and I'll delete it.</p>
       <!-- /feedback:on -->
       <p>If you are under 13, ask a parent before you send me anything.</p>
       <p>Last updated December 27, 2026.</p>

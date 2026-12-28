@@ -1,14 +1,17 @@
 import { mkdtempSync, readFileSync } from "node:fs";
+import { BlobsServer } from "@netlify/blobs/server";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { APP_VERSION, BODY_MOST, cleanNote, readSent } from "../src/feedback/answer.ts";
-import { blobSlots } from "../src/feedback/blobs.ts";
+import { blobSlots, STORES, storeFor } from "../src/feedback/blobs.ts";
 import { cell, count, notesFile, table } from "../src/feedback/count.ts";
 import { handle } from "../src/feedback/handle.ts";
 import { Limit, network } from "../src/feedback/limit.ts";
 import { DAY_MOST, save } from "../src/feedback/slots.ts";
 import type { Slots } from "../src/feedback/slots.ts";
+import { forSearch, siteFrom, withAddress } from "../src/address.ts";
+import feedback, { config } from "../functions/feedback.ts";
 import { keepFlagged } from "../src/flag.ts";
 import { fileSlots } from "../tools/file-slots.ts";
 
@@ -101,49 +104,75 @@ describe("what the server turns away, saving nothing", () => {
 });
 
 describe("floods", () => {
-  test("one connection gets 20 an hour, and others still get through", async () => {
+  test("one connection gets 40 a day, and others still get through", async () => {
     const slots = memory();
     const post = server(slots);
     const got = [];
-    for (let i = 0; i < 25; i++) got.push((await post(YES)).status);
-    expect(got).toEqual([...Array(20).fill(204), ...Array(5).fill(429)]);
-    expect(slots.all.size).toBe(20);
+    for (let i = 0; i < 45; i++) got.push((await post(YES)).status);
+    expect(got).toEqual([...Array(40).fill(204), ...Array(5).fill(429)]);
+    expect(slots.all.size).toBe(40);
     expect((await post(YES, { address: "203.0.113.8" })).status).toBe(204);
   });
   test("writing another address in a header doesn't help", async () => {
     const post = server();
     const got = [];
-    for (let i = 0; i < 21; i++) got.push((await post(YES, { headers: { "x-forwarded-for": `198.51.100.${i}`, "x-nf-client-connection-ip": `198.51.100.${i}` } })).status);
+    for (let i = 0; i < 41; i++) got.push((await post(YES, { headers: { "x-forwarded-for": `198.51.100.${i}`, "x-nf-client-connection-ip": `198.51.100.${i}` } })).status);
     expect(got.at(-1)).toBe(429);
   });
-  test("after an hour the count starts again and old connections are forgotten", () => {
-    const limit = new Limit(1, 1000);
-    expect([limit.allow("a", 0), limit.allow("a", 999), limit.allow("a", 1000)]).toEqual([true, false, true]);
-    limit.allow("b", 1500);
-    limit.allow("c", 5000);
-    expect(limit.size).toBe(1);
+  describe("the day", () => {
+    afterEach(() => { vi.useRealTimers(); });
+    test("at midnight UTC everything is forgotten, also when nobody comes", () => {
+      vi.useFakeTimers({ now: NOW });
+      const limit = new Limit(1);
+      const key = () => (limit as unknown as { key: Buffer }).key.toString("hex");
+      expect([limit.allow("a", new Date()), limit.allow("a", new Date())]).toEqual([true, false]);
+      const before = key();
+      vi.advanceTimersByTime(1000);
+      expect(limit.size).toBe(1);
+      vi.advanceTimersByTime(1500);
+      expect(limit.size).toBe(0);
+      expect(key()).not.toBe(before);
+      expect(limit.allow("a", new Date())).toBe(true);
+    });
+    test("a server that slept through midnight forgets at the next request", () => {
+      const limit = new Limit(1);
+      limit.allow("a", NOW);
+      limit.allow("b", NOW);
+      expect(limit.allow("a", new Date("2026-12-30T08:00:00Z"))).toBe(true);
+      expect(limit.size).toBe(1);
+    });
+    test("a full day isn't asked about again, and the next day is open", async () => {
+      const slots = memory();
+      for (let i = 1; i <= DAY_MOST; i++) slots.all.set(`2026-12-28/${String(i).padStart(4, "0")}`, "{}");
+      let asked = 0;
+      const limit = new Limit();
+      const post = server({ ...slots, names: (start) => { asked++; return slots.names(start); } }, limit);
+      for (const address of ["a", "b", "c"]) expect((await post(YES, { address })).status).toBe(429);
+      expect(asked).toBe(1);
+      expect(limit.allow("d", new Date("2026-12-29T00:00:01Z"))).toBe(true);
+    });
   });
   test("its memory has an end, a flood pushes out the oldest and not the next visitor, and no address is in it", () => {
-    const limit = new Limit(5, 1000, 3);
-    expect(["a", "b", "c", "d"].map((who) => limit.allow(who, 0))).toEqual([true, true, true, true]);
+    const limit = new Limit(5, 3);
+    expect(["a", "b", "c", "203.0.113.7"].map((who) => limit.allow(who, NOW))).toEqual([true, true, true, true]);
     expect(limit.size).toBe(3);
-    limit.allow("203.0.113.7", 2000);
-    expect([...(limit as unknown as { seen: Map<string, unknown> }).seen.keys()].join()).not.toContain("203");
+    expect([...(limit as unknown as { seen: Map<string, unknown> }).seen.keys()].join()).not.toContain("203.0");
   });
   test("a home's long addresses count as one", () => {
     expect(network("2001:db8:1:2:aaaa::1")).toBe(network("2001:0db8:0001:0002:ffff:1:2:3"));
-    expect(network("2001:db8::1")).toBe("2001:db8:0:0");
-    expect(network("2001:db8:1:3::1")).not.toBe(network("2001:db8:1:2::1"));
+    expect(network("2001:db8::1")).toBe("2001:db8:0");
+    expect(network("2001:db8:1:3::1")).toBe(network("2001:db8:1:2::1"));
+    expect(network("2001:db8:2::1")).not.toBe(network("2001:db8:1::1"));
     expect(network("::ffff:203.0.113.7")).toBe("203.0.113.7");
   });
   test("300 a day from everybody, even all at once, and the next day is open again", async () => {
     const slots = memory();
     for (let i = 0; i < DAY_MOST - 4; i++) slots.all.set(`2026-12-28/${String(i + 1).padStart(4, "0")}`, "{}");
     const got = await Promise.all(Array.from({ length: 9 }, () => save(slots, "2026-12-28", { answer: "no", version: 1 })));
-    expect(got.filter(Boolean)).toHaveLength(4);
+    expect(got.filter((how) => how === "saved")).toHaveLength(4);
     expect(slots.all.size).toBe(DAY_MOST);
     expect((await server(slots)(YES)).status).toBe(429);
-    expect(await save(slots, "2026-12-29", { answer: "no", version: 1 })).toBe(true);
+    expect(await save(slots, "2026-12-29", { answer: "no", version: 1 })).toBe("saved");
   });
 });
 
@@ -151,6 +180,30 @@ test("a store that can't be reached gives a quiet 503", async () => {
   const broken: Slots = { names: () => Promise.reject(new Error("secret name of the store")), put: async () => true, read: async () => null };
   const reply = await server(broken)(YES);
   expect([reply.status, await reply.text()]).toEqual([503, ""]);
+});
+
+test("a request that breaks off halfway gives a quiet 503 and saves nothing", async () => {
+  const slots = memory();
+  const body = new ReadableStream<Uint8Array>({ pull(c) { c.error(new Error("aborted")); } });
+  const request = new Request(`${HERE}/api/feedback`, { method: "POST", headers: { origin: HERE, "content-type": "application/json" }, body, duplex: "half" } as RequestInit);
+  expect((await handle(request, { address: "a", limit: new Limit(), slots: () => slots, now: () => NOW })).status).toBe(503);
+  expect(slots.all.size).toBe(0);
+});
+
+test("deleting answers never blocks new ones and never opens room past the cap", async () => {
+  const slots = memory();
+  const one = { answer: "no", version: 1 } as const;
+  for (let i = 0; i < 40; i++) await save(slots, "2026-12-28", one);
+  for (let i = 1; i <= 35; i++) slots.all.delete(`2026-12-28/${String(i).padStart(4, "0")}`);
+  expect(await save(slots, "2026-12-28", one)).toBe("saved");
+  expect(slots.all.has("2026-12-28/0041")).toBe(true);
+  slots.all.set("2026-12-28/0300", "{}");
+  slots.all.delete("2026-12-28/0041");
+  expect(await save(slots, "2026-12-28", one)).toBe("full");
+});
+
+test("Netlify is told to count too, and only for this one route", () => {
+  expect(config).toEqual({ path: "/api/feedback", rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] } });
 });
 
 describe("the note", () => {
@@ -213,11 +266,15 @@ describe("the counts", () => {
     expect(rows).toEqual([{ day: "2026-12-28", version: 1, yes: 2, no: 0, broke: 0 }, { day: "2026-12-29", version: 1, yes: 0, no: 1, broke: 0 }]);
     expect(odd).toBe(2);
     expect(table(rows, odd)).not.toContain("1+1");
-    expect(notesFile(notes)).toContain(`"yes","'=1+1"`);
+    expect(notesFile(notes)).toContain(`"2026-12-28/0002","2026-12-28","1","yes","'=1+1"`);
   });
   test("a spreadsheet can't run a note", () => {
-    for (const start of ["=", "+", "-", "@", " =", "\t="]) expect(cell(`${start}1`)).toBe(`"'${start}1"`);
+    for (const start of ["=", "+", "-", "@", " ="]) expect(cell(`${start}1`)).toBe(`"'${start}1"`);
+    expect(cell("\t=1")).toBe(`"'\t'=1"`);
     expect(cell('say "hi"')).toBe('"say ""hi"""');
+    // Where a spreadsheet splits at ; the rest would stand at the start of a cell.
+    expect(cell("hi;=1+1")).toBe(`"hi;'=1+1"`);
+    expect(cell('hi";@A1')).toBe(`"hi"";'@A1"`);
   });
 });
 
@@ -233,25 +290,61 @@ test("a note made to be slow to clean is still quick", () => {
   expect(performance.now() - from).toBeLessThan(1500);
 });
 
-test("answers given at two addresses are counted apart", async () => {
-  const all = new Map<string, string>();
-  const store = {
-    list: async ({ prefix }: { prefix: string }) => ({ blobs: [...all.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }),
-    set: async (key: string, text: string) => ({ modified: !all.has(key) && !!all.set(key, text) }),
-    get: async (key: string) => all.get(key) ?? null,
-  };
-  const [real, preview] = ["cut-here.example", "test--cut-here.example"].map((host) => blobSlots(store as never, host));
-  await save(real!, "2026-12-28", { answer: "yes", version: 1 });
-  await save(preview!, "2026-12-28", { answer: "no", version: 1 });
-  expect([...all.keys()]).toEqual(["cut-here.example/2026-12-28/0001", "test--cut-here.example/2026-12-28/0001"]);
-  expect((await count(real!)).rows).toEqual([{ day: "2026-12-28", version: 1, yes: 1, no: 0, broke: 0 }]);
+test("only the published site fills the real store; all previews share the other one", () => {
+  expect(storeFor("production")).toBe(STORES.live);
+  for (const other of ["deploy-preview", "branch-deploy", "dev", "", undefined]) expect(storeFor(other)).toBe(STORES.previews);
 });
 
 test("Netlify's store is asked to refuse a used name", async () => {
   const calls: unknown[] = [];
   const store = { set: async (...all: unknown[]) => { calls.push(all); return { modified: false }; } };
-  expect(await blobSlots(store as never, "h").put("d/0001", "x")).toBe(false);
-  expect(calls).toEqual([["h/d/0001", "x", { onlyIfNew: true }]]);
+  expect(await blobSlots(store as never).put("d/0001", "x")).toBe(false);
+  expect(calls).toEqual([["d/0001", "x", { onlyIfNew: true }]]);
+});
+
+test("the real function, with Netlify's own store program on this computer", async () => {
+  const store = new BlobsServer({ directory: mkdtempSync(join(tmpdir(), "cut-here-blobs-")), token: "made-up" });
+  const { port } = await store.start();
+  const at = `http://localhost:${port}`;
+  vi.stubEnv("NETLIFY_BLOBS_CONTEXT", Buffer.from(JSON.stringify({ edgeURL: at, uncachedEdgeURL: at, siteID: "made-up", deployID: "made-up", token: "made-up" })).toString("base64"));
+  try {
+    const post = (context: string, note: string) => feedback(new Request(`${HERE}/api/feedback`, {
+      method: "POST", headers: { origin: HERE, "content-type": "application/json", "user-agent": "SomeBrowser/9" }, body: JSON.stringify({ ...YES, note }),
+    }), { ip: "203.0.113.7", deploy: { context } });
+    expect([(await post("production", "one")).status, (await post("production", "two")).status, (await post("branch-deploy", "three")).status]).toEqual([204, 204, 204]);
+    const { getStore } = await import("@netlify/blobs");
+    const day = new Date().toISOString().slice(0, 10);
+    for (const [name, notes] of [[STORES.live, ["one", "two"]], [STORES.previews, ["three"]]] as const) {
+      const slots = blobSlots(getStore({ name, consistency: "strong" }));
+      expect((await slots.names("")).sort()).toEqual(notes.map((_, i) => `${day}/000${i + 1}`));
+      expect(await Promise.all(notes.map((_, i) => slots.read(`${day}/000${i + 1}`)))).toEqual(notes.map((note) => JSON.stringify({ ...YES, note })));
+      expect(await slots.put(`${day}/0001`, "again")).toBe(false);
+    }
+  } finally {
+    vi.unstubAllEnvs();
+    await store.stop();
+  }
+});
+
+describe("the site's address", () => {
+  const page = "<title>x</title>\n";
+  test("without one, nothing is made up", () => {
+    expect(withAddress(page, "index.html", "")).toBe(page);
+    expect(Object.keys(forSearch(""))).toEqual(["robots.txt"]);
+  });
+  test("with one, pages, robots.txt and the sitemap name it; the page for testers isn't listed", () => {
+    const site = siteFrom("https://cut-here.example/");
+    expect(withAddress(page, "/index.html", site)).toContain('rel="canonical" href="https://cut-here.example/"');
+    expect(withAddress(page, "/method.html", site)).toContain('rel="canonical" href="https://cut-here.example/method"');
+    expect(withAddress(`${page}<meta name="robots" content="noindex" />`, "/test.html", site)).not.toContain("canonical");
+    const files = forSearch(site);
+    expect(files["robots.txt"]).toContain("Sitemap: https://cut-here.example/sitemap.xml");
+    expect(files["sitemap.xml"]!.match(/<loc>.*?<\/loc>/g)).toEqual(["/", "/method", "/privacy"].map((p) => `<loc>https://cut-here.example${p}</loc>`));
+    expect(Object.values(files).join()).not.toMatch(/test|api/);
+  });
+  test("anything else is refused", () => {
+    for (const bad of ["http://cut-here.example", "https://cut-here.example/x", "cut-here"]) expect(() => siteFrom(bad)).toThrow();
+  });
 });
 
 describe("off means off", () => {

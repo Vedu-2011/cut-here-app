@@ -3,7 +3,8 @@ import type { Answer } from "./answer.ts";
 import type { Slots } from "./slots.ts";
 
 export interface Row { day: string; version: number; yes: number; no: number; broke: number }
-export interface Note { day: string; version: number; answer: Answer; note: string }
+/** `place` is where it is saved, for when somebody asks me to delete theirs. */
+export interface Note { place: string; day: string; version: number; answer: Answer; note: string }
 
 /** Every saved answer, by day and version. `odd` = saved things that aren't an answer. They are never counted as one. */
 export async function count(slots: Slots): Promise<{ rows: Row[]; notes: Note[]; odd: number }> {
@@ -26,7 +27,7 @@ export async function count(slots: Slots): Promise<{ rows: Row[]; notes: Note[];
     const row = rows.get(key) ?? { day, version, yes: 0, no: 0, broke: 0 };
     row[answer]++;
     rows.set(key, row);
-    if (note) notes.push({ day, version, answer, note });
+    if (note) notes.push({ place: name, day, version, answer, note });
   }
   return { rows: [...rows.values()].sort((a, b) => a.day.localeCompare(b.day) || a.version - b.version), notes, odd };
 }
@@ -43,10 +44,13 @@ export function table(rows: readonly Row[], odd: number): string {
   ].join("\n");
 }
 
-/** One cell of a file for a spreadsheet. A cell that starts like a formula gets a ' in front, so it stays text. */
+/**
+ * One cell of a file for a spreadsheet. A cell that starts like a formula gets a ' in front, so it stays text.
+ * In many countries spreadsheets split at ; and not at , so what stands behind a mark that may split gets one too.
+ */
 export const cell = (x: string | number) => {
-  const text = String(x);
+  const text = String(x).replace(/([;,|\t\r\n"]\s*)(?=[=+\-@])/g, "$1'");
   return `"${(/^\s*[=+\-@\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
 };
 export const notesFile = (notes: readonly Note[]) =>
-  [["day", "version", "answer", "note"], ...notes.map((n) => [n.day, n.version, n.answer, n.note])].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  [["place", "day", "version", "answer", "note"], ...notes.map((n) => [n.place, n.day, n.version, n.answer, n.note])].map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";

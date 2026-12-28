@@ -7,6 +7,8 @@
 # It may go on only after the security check has passed. tools/put-function.ts fills dist-functions.
 [build.environment]
   FEEDBACK = "off"
+  # The final address, such as "https://cut-here.example". Fills the canonical links, robots.txt and sitemap.xml. Empty until there is one.
+  SITE_URL = ""
 
 [functions]
   directory = "dist-functions"

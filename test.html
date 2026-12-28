@@ -7,13 +7,19 @@
     <meta name="description" content="Ten practice trees to prune. Cut branches, see next summer, and get a code to send back." />
     <meta name="robots" content="noindex" />
     <title>Cut Here: ten trees</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cut Here" />
+    <meta property="og:title" content="Cut Here: ten trees" />
+    <meta property="og:description" content="Ten practice trees to prune. Cut branches, see next summer, and get a code to send back." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/view/page.css" />
   </head>
   <body class="ten" data-air="winter">
-    <canvas id="tree" role="img" aria-label="A fruit tree in winter"></canvas>
-    <div id="marks" aria-hidden="true"></div>
+    <section aria-label="The tree">
+      <canvas id="tree" role="img" aria-label="A fruit tree in winter"></canvas>
+      <div id="marks" aria-hidden="true"></div>
+    </section>
     <main>
       <header>
         <div class="name">
@@ -91,7 +97,7 @@
             <button id="good-light" type="button" aria-pressed="false">Light view</button>
           </div>
         </div>
-        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree.</p>
+        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       </section>
 
       <section id="end" aria-labelledby="end-title" hidden>
@@ -110,7 +116,7 @@
         <p class="small-print">Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average.</p>
         <p class="small-print">I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good.</p>
         <p class="small-print">The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else.</p>
-        <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
+        <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
       </section>
     </main>
 
@@ -144,7 +150,7 @@
       <p>Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a <b>plain cut</b> on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree.</p>
       <p>This is a teaching model of one kind of tree. It is not advice for a real tree. <a href="/method" target="_blank">What this score can't show</a> <a href="/privacy" target="_blank">Privacy</a></p>
-      <p>Everything runs on your device, and nothing is sent. <span id="saved">Your progress stays in this tab, so a reload won't lose it. Close the tab and it's gone.</span></p>
+      <p>Everything runs on your device, and nothing is sent. <span id="saved">Your progress is kept only in this browser tab, so a reload won't lose it.</span></p>
     </dialog>
     <p id="live" role="status" class="hidden"></p>
     <script type="module" src="/src/test.ts"></script>
