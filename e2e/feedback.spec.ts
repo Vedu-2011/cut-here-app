@@ -138,7 +138,7 @@ for (const size of SIZES) {
       await cutOne(page);
       await summer(page);
       await expect(page.locator("#reply")).toBeVisible({ timeout: 9000 });
-      await expect(page.locator("#reply")).toContainText("This code is your result. If you were asked to try the app, send the code back with one thing that confused you.");
+      await expect(page.locator("#reply")).toContainText("This code is your result. If you were asked to try this, send it with one thing that confused you.");
       const held = decodeOne(await page.locator("#reply-code").innerText());
       const number = async (id: string) => parseInt(await page.locator(id).innerText(), 10);
       expect(held).toEqual({ version: 1, score: await number("#lit"), spots: await number("#spots"), cut: await number("#cut"), cuts: 1, tree: 1 });
