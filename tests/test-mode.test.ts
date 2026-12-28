@@ -313,6 +313,12 @@ describe("a round of ten", () => {
     for (const text of [null, "", "{", "null", "7", "[]", old, good.replace("5", "500"), good.replace(`"rules":{"score":5`, `"rules":{"score":"5"`), first]) {
       expect(new TenTrees(engine, memory(text)).number, String(text)).toBe(1);
     }
+    // Text where a cut belongs: the tree opens uncut, and the text is not saved again.
+    let kept = JSON.stringify({ version: VERSION, done: [], cuts: [{ node: 5, kind: "<b>" }], first: [{ node: 5, kind: "thin", junk: "<b>" }], seen: true, more: "<b>" });
+    const odd = new TenTrees(engine, { read: () => kept, write: (text) => void (kept = text) });
+    expect(odd.moments).toHaveLength(1);
+    odd.keep(odd.moments[0]!);
+    expect(JSON.parse(kept)).toEqual({ version: VERSION, done: [], cuts: [], seen: false, opened: false, first: [{ node: 5, kind: "thin" }] });
     const wrongCut = JSON.stringify({ version: VERSION, done: [], cuts: [{ node: 999999, kind: "thin" }], seen: true });
     expect(new TenTrees(engine, memory(wrongCut)).moments).toHaveLength(1);
   });

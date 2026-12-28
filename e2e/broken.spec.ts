@@ -17,6 +17,7 @@ const DAMAGED: [string, unknown][] = [
   ["a page of HTML", EVIL],
   ["HTML where cuts belong", { version: VERSION, done: [], cuts: [{ node: EVIL, kind: EVIL }], first: [EVIL], seen: true, opened: EVIL }],
   ["HTML beside good numbers", { version: VERSION, done: [{ ...fine, opened: EVIL, helped: EVIL, name: EVIL }], cuts: [], first: [{ node: EVIL, kind: "thin" }], seen: false }],
+  ["HTML inside a cut that fits", { version: VERSION, done: [], cuts: [{ node: 5, kind: EVIL }], first: [{ node: 5, kind: "thin", junk: EVIL }], seen: true }],
   ["HTML where a number belongs", { version: VERSION, done: [{ ...fine, score: EVIL }], cuts: [], seen: false }],
   ["a hundred thousand cuts", { version: VERSION, done: [], cuts: Array(100_000).fill({ node: 5, kind: "thin" }), seen: true }],
   ["ten done trees and broken cuts", { version: VERSION, done: Array(10).fill({ ...fine, helped: false }), cuts: [null], first: [null, 7], seen: true }],
@@ -43,8 +44,9 @@ for (const [name, value] of DAMAGED) {
       // Saved whole again, so the next visit is fine too.
       const kept = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
       expect(kept).toMatchObject({ version: VERSION, cuts: [] });
-      expect(JSON.stringify(kept.done)).not.toContain("<");
     }
+    // Nothing strange is left in the save either.
+    if (await page.locator("#progress").innerText() !== "Tree 1 again") expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).not.toMatch(/<|junk/);
     expect(errors).toEqual([]);
   });
 }
