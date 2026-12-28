@@ -1,7 +1,7 @@
 """The plain-AI rival: Claude gets the simple rule's own branch table and the same wood budget, and picks the cuts.
 
-    python3 bench/plain_ai.py practice OUTDIR [--first 10] [--jobs 3]
-    python3 bench/plain_ai.py test OUTDIR [--jobs 3]        (needs the tag frozen-plan)
+    python3 cli/plain_ai.py practice OUTDIR [--first 10] [--jobs 3]
+    python3 cli/plain_ai.py test OUTDIR [--jobs 3]        (needs the tag frozen-plan)
 
 It runs `claude -p` with no tools, no settings, no project files and no memory, from an empty folder, on the Claude Code plan.
 Never with an API key: every ANTHROPIC_ and CLAUDE variable is taken out of its environment.
@@ -17,6 +17,7 @@ and after that down the simple rule's list. An answer nobody can read ends up as
 scored, and it is counted in the open: the report also gives the AI's score on its good answers alone.
 A usage limit or a broken connection is not an answer: the script waits and asks again. A missing login stops it at once.
 
+It lives here and not in bench/, because nothing in bench/ but engine.py may start another program.
 It never scores anything and never sees a score.
 """
 import argparse
@@ -30,11 +31,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import baselines
-import engine
-import plan_tag
-import run
-import score
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bench"))
+import baselines  # noqa: E402
+import engine  # noqa: E402
+import plan_tag  # noqa: E402
+import run  # noqa: E402
+import score  # noqa: E402
 
 MODEL, EFFORT, TRIES = "claude-opus-5-6", "high", 2
 LOGIN = re.compile(r"authenticat|not logged in|/login|auth login|invalid api key", re.I)

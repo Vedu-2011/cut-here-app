@@ -7,8 +7,8 @@ The folder holds main.jsonl and shaken.jsonl from run.py, later.jsonl from later
 Every interval, pair and bar comes from stats.py, unchanged. It works on a whole practice run too, and then says so.
 """
 import argparse
+import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -77,9 +77,10 @@ def against(rows, me="solver"):
 
 
 def final(folder):
-    done = subprocess.run(["shasum", "-a", "256", "-c", "SHA256SUMS"], cwd=folder, capture_output=True, text=True)
-    if done.returncode:
-        raise ValueError(f"the saved files don't match SHA256SUMS: {done.stdout[-300:]}{done.stderr[-300:]}")
+    sums = dict(reversed(line.split("  ", 1)) for line in (folder / "SHA256SUMS").read_text().splitlines())
+    have = {f"./{p.relative_to(folder).as_posix()}": hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file() and p.name != "SHA256SUMS"}
+    if odd := sorted(k for k in sums.keys() | have.keys() if sums.get(k) != have.get(k)):
+        raise ValueError(f"{len(odd)} saved files don't match SHA256SUMS, for example {odd[0]}")
     main, shaken = stats.read(folder / "main.jsonl")[0], stats.read(folder / "shaken.jsonl")[1]
     trees = {(r["shape"], r["seed"]) for r in main}
     which = next((n for n in ("practice", "test") if trees == {(t["shape"], t["seed"]) for t in run.split(n)}), None)

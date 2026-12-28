@@ -46,7 +46,7 @@ To say "the solver beats the simple rule", all four must hold.
 If one fails, the claim is dropped and the result is published anyway, with every tree the solver lost.
 
 ## The plain AI
-- `bench/plain_ai.py`: `claude -p`, model `claude-opus-5-6`, effort `high`, no tools, no project files, no memory, from an empty folder. On the Claude Code plan, never with an API key.
+- `cli/plain_ai.py`: `claude -p`, model `claude-opus-5-6`, effort `high`, no tools, no project files, no memory, from an empty folder. On the Claude Code plan, never with an API key.
 - A bad answer gets one more try, with the reason. Bad twice is a miss. The harness then goes down the AI's list and after that the simple rule's, so an answer nobody can read ends up as the rule's own cuts. The tree still counts. The page gives the number of misses, and the AI's score on its good answers alone.
 - Every answer is saved with the question that got it.
 - It plays on all 240 trees or not at all. `run.py` wants cuts for every tree from every method, and `FROZEN.md` says a missing AI can't be added later. So a shorter list isn't possible without changing the harness.
@@ -58,7 +58,7 @@ git tag frozen-plan && git push origin frozen-plan
 F=bench/results/frozen
 JOBS=4 node cli/solve.ts test $F/cuts solver quick greedy greedy-any
 python3 bench/no_plan.py test $F/cuts solver quick greedy greedy-any
-python3 bench/plain_ai.py test $F/ai
+python3 cli/plain_ai.py test $F/ai
 M="none random rule plain-ai=$F/ai/cuts greedy=$F/cuts/greedy greedy-any=$F/cuts/greedy-any quick=$F/cuts/quick solver=$F/cuts/solver"
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/main.jsonl --jobs 4 --methods $M
 python3 bench/plan_tag.py && python3 bench/run.py --set test --out $F/shaken.jsonl --jobs 4 --shake --methods rule solver=$F/cuts/solver

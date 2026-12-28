@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import plain_ai  # it puts bench/ on the path, so it goes first
 import baselines
 import engine
-import plain_ai
 import run
 import score
 
