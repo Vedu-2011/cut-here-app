@@ -51,7 +51,7 @@ Young wood is 1 to 3 years old, where the fruit forms in this tree. Good light i
 | Nobody, no cuts | 62.9% | 49.3% | 364 | 0 |
 | The simple rule | 68.4% | 54.6% | 331 | 8.3 |
 | A plain AI, Claude Opus 5.6 | 68.9% | 53.9% | 330 | 6.6 |
-| **The app's full plan** | **74.7%** | **54.0%** | **351** | **11.5** |
+| **The app's full plan** | **74.7%** | 54.0% | 351 | 11.5 |
 
 Averages over the 240 trees; cuts include dead branches. The plan and what would count as passing were saved before any of those trees was grown, and the test ran once. The app's plan beat the simple rule on 235 of the 240. When 14 of the growth settings were each moved up and down by a quarter, with the same cuts, the smallest lead in those 28 runs was 4.4 points.
 
@@ -74,7 +74,7 @@ Four things changed because of that:
 - The tree is bigger, and when you zoom in a small whole tree stays in the corner.
 - The goal stays on the tree screen.
 
-Jeff is the only outside person so far. More growers were asked on Monday Dec 28 and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
+Jeff is the only outside person so far, and hasn't tried the new version yet. More growers were asked on Monday Dec 28 and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
 
 ## How it works
 
@@ -94,7 +94,7 @@ Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its ans
 
 ## What it can't do
 
-- **The lead doesn't last.** After three summers with no more pruning, the app's trees end a little behind the simple rule: 54.0% in good light against 54.6%. And trees with no cuts keep the most lit spots, so part of the rise in good light is shady wood that is gone.
+- **The lead doesn't last.** After three summers with no more pruning, the app's trees end a little behind the simple rule and even random cuts: 54.0% in good light against 54.6% and 54.7%. And trees with no cuts keep the most lit spots, so part of the rise in good light is shady wood that is gone.
 - **The tree is not a perfect copy.** It misses one of the 7 pruning rules: branches near the trunk should grow more, and here they don't. Of 12 whole-tree facts that were checked, like height, 5 were outside published ranges. It may also have too many leaves for its size. So it's for practice, not advice for a real tree.
 - **It isn't known yet if practice makes people better.** And don't expect your first cut to help: of 83 single cuts tried on five trees, only 9 helped.
 - **It leaves a lot out.** There is no weather, disease, water or soil, and only one kind of tree. Many growth numbers are guesses. The amount of leaf is the weakest spot, and it was not one of the 14 settings that were moved. For that and the other guesses, only simple ways to prune were checked, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md). [`docs/MODEL.md`](docs/MODEL.md) has the full list.
@@ -114,7 +114,7 @@ More people on the ten trees, to see if they get better. Then people who prune f
 | Best single cut each time, up to 12 | 70.8% | 53.4% | 338 | 10.1 |
 | Best single cut each time, no limit | 74.2% | 53.6% | 353 | 18.1 |
 | The app's quick plan for phones | 72.8% | 53.5% | 346 | 11.1 |
-| **The app's full plan** | **74.7%** | **54.0%** | **351** | **11.5** |
+| **The app's full plan** | **74.7%** | 54.0% | 351 | 11.5 |
 
 - Every row with cuts took off about a quarter of the wood. The simple rule did only a little better than random cuts.
 - **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind the simple rule and random cuts.
