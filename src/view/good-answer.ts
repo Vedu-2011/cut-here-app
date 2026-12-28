@@ -161,7 +161,7 @@ export function goodAnswer(host: Host) {
 
   function planWords() {
     const { cuts, removed, finished } = answer;
-    const early = finished ? "" : stopped ? " You stopped me early, so there may be a better one." : " I stopped after a few seconds, so there may be a better one.";
+    const early = finished ? "" : stopped ? " You stopped me early, so there may be a better one." : " I stopped early to keep it quick, so there may be a better one.";
     return `${cuts.length} cut${cuts.length === 1 ? " takes" : "s take"} off ${amount(removed)} of the tree. ${host.scene ? "Tap a number" : "Press Next cut"} to see why.${early}`;
   }
 
