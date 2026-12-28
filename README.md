@@ -16,7 +16,7 @@ I wanted a tree where you can cut, see next summer, and take it back.
 
 ## Try it
 
-**Live:** [LIVE LINK]
+**Live:** https://final--cut-here-previews.netlify.app
 
 **On your own computer.** You need [Node](https://nodejs.org) 22.18 or newer.
 
@@ -160,7 +160,9 @@ git diff harness-v1 -- bench/split.json bench/make_split.py bench/score.py bench
 python3 bench/final_report.py bench/results/frozen bench/FINAL.json docs/RESULT.md --check
 ```
 
-The first two print dates: the first scores, then the plan, an hour earlier. The third prints nothing, because the judge never changed. The last one works the result out again from the raw files, without growing or scoring a tree. It should print four lines that start with PASS. This rests on git dates and my word. Nobody outside watched the run.
+The first two print dates: the first scores, then the plan, an hour earlier. The third prints nothing, because the judge never changed. The last one works the result out again from the raw files, without growing or scoring a tree. It should print four lines that start with PASS. This repo is a cleaned copy of the private working repo. Dates and messages are the same, but the commit ids changed: [`docs/COMMIT-IDS.md`](docs/COMMIT-IDS.md) says what was taken out and lists old and new ids.
+
+This rests on git dates and my word. Nobody outside watched the run.
 
 ## Run the tests
 
