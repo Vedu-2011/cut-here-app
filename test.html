@@ -45,19 +45,26 @@
 
       <section id="panel" aria-label="Your tree">
         <p id="say"></p>
+        <progress id="good-done" max="1" value="0" aria-label="How far the search is" hidden></progress>
         <table id="score" aria-label="Score">
           <thead>
             <tr><th scope="col" id="when">Last summer</th><th scope="col">Good light</th><th scope="col">Lit spots</th><th scope="col">Cut off</th></tr>
           </thead>
           <tbody>
             <tr class="yours"><th scope="row">Your tree</th><td id="lit"></td><td id="spots"></td><td id="cut"></td></tr>
+            <tr class="yours" id="good-row" hidden><th scope="row">Good answer</th><td id="lit-good"></td><td id="spots-good"></td><td id="cut-good"></td></tr>
             <tr class="uncut"><th scope="row">No cuts</th><td id="lit-uncut"></td><td id="spots-uncut"></td><td>0%</td></tr>
             <tr class="uncut" id="rules-row"><th scope="row">Simple rules</th><td id="lit-rules"></td><td id="spots-rules"></td><td id="cut-rules"></td></tr>
           </tbody>
         </table>
+        <div id="good-note" hidden>
+          <p id="good-says">This is one good way to cut it, by this model's score. After three summers with no more pruning its lead is gone.</p>
+          <p class="small-print">On {{trees}} practice trees the long search beat simple rules by {{gain}} points of good light after one summer. After three it was {{behind}} points behind. <a href="/method#good-answer" target="_blank">How I checked</a></p>
+        </div>
         <div class="stack">
           <div id="do-tree">
             <button id="next" type="button" class="main">See next summer</button>
+            <button id="good" type="button">Show me a good answer</button>
             <button id="light" type="button" aria-pressed="false">Light view</button>
             <button id="list-open" type="button">Branch list</button>
             <button id="rules-open" type="button">Simple rules <small></small></button>
@@ -67,6 +74,21 @@
             <button id="shorten" type="button" class="cut dashed"><span>Shorten it</span><small></small></button>
             <button id="bigger" type="button">Bigger branch</button>
             <button id="cancel" type="button">Cancel</button>
+          </div>
+          <div id="do-wait" inert>
+            <button id="good-stop" type="button" class="main">Stop and show the best so far</button>
+            <button id="good-cancel" type="button">Back to my tree</button>
+          </div>
+          <div id="do-plan" inert>
+            <button id="good-next" type="button" class="main">See next summer</button>
+            <button id="good-step" type="button">Next cut</button>
+            <button id="good-list" type="button">All cuts</button>
+            <button id="good-leave" type="button">My tree</button>
+          </div>
+          <div id="do-compare" inert>
+            <button id="good-back" type="button" class="main">Back to my tree</button>
+            <button id="good-again" type="button">See the cuts again</button>
+            <button id="good-light" type="button" aria-pressed="false">Light view</button>
           </div>
         </div>
         <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree.</p>
@@ -87,11 +109,15 @@
         </table>
         <p class="small-print">Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average.</p>
         <p class="small-print">I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good.</p>
-        <p class="small-print">The code holds your two numbers for each tree, how much you cut off, how many cuts you made, and a version number. Nothing else. The app's own pruning plan isn't ready yet, so it isn't in this table.</p>
+        <p class="small-print">The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else.</p>
         <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree.</p>
       </section>
     </main>
 
+    <dialog id="cuts" aria-labelledby="cuts-title">
+      <div class="top"><h2 id="cuts-title">The cuts, in order</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <ol></ol>
+    </dialog>
     <dialog id="list" aria-labelledby="list-title">
       <div class="top"><h2 id="list-title">Branches, biggest first</h2><button type="button" class="quiet" data-close>Close</button></div>
       <ul></ul>
@@ -107,7 +133,7 @@
         <li>Then take off the branches with the least light, until about a quarter of the tree is gone.</li>
         <li>Leave main limbs and tiny twigs for last, and never cut more than 25%.</li>
       </ol>
-      <p>The app's own pruning plan isn't ready yet. For now you can compare with no cuts and with these rules.</p>
+      <p>After your own summer you can also press "Show me a good answer" to see a plan the computer searched for.</p>
     </dialog>
     <dialog id="about" aria-labelledby="about-title">
       <div class="top"><h2 id="about-title">About these ten trees</h2><button type="button" class="quiet" data-close>Close</button></div>

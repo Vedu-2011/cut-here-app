@@ -34,9 +34,14 @@ export const LIMIT = MOST;
 /** The two numbers of one tree, as the page shows them: good light in whole percent, and lit spots. */
 export interface Pair { score: number; spots: number }
 /** One finished tree: the player's numbers, beside the same tree with no cuts and with the simple rules. */
-export interface Finished extends Played { none: Pair; rules: Pair }
+export interface Finished extends Played {
+  none: Pair;
+  rules: Pair;
+  /** The good answer was opened, after the player's own summer. It never changes the numbers. */
+  opened: boolean;
+}
 
-interface Saved { version: number; done: Finished[]; cuts: Cut[]; seen: boolean }
+interface Saved { version: number; done: Finished[]; cuts: Cut[]; seen: boolean; opened: boolean }
 
 /** This tab's own storage. Some browsers refuse it: then the round still works, but a reload starts over. */
 export interface Store { read(): string | null; write(text: string): void }
@@ -49,6 +54,8 @@ export class TenTrees {
   done: Finished[] = [];
   /** The tree being played, from its first look on: what the page opens with, oldest first. */
   moments: Moment[] = [];
+  /** The good answer for the tree being played was opened. */
+  opened = false;
   private readonly engine: ViewEngine;
   private readonly store: Store;
 
@@ -56,7 +63,9 @@ export class TenTrees {
     this.engine = engine;
     this.store = store;
     const saved = this.read();
-    this.done = saved?.done ?? [];
+    // A tab from before the good answer says nothing about it, so it wasn't opened.
+    this.done = (saved?.done ?? []).map((d) => ({ ...d, opened: d.opened === true }));
+    this.opened = saved?.opened === true;
     this.moments = [this.fresh()];
     try {
       for (const cut of saved?.cuts ?? []) this.moments.push(makeCut(engine, this.moments.at(-1)!, cut));
@@ -72,7 +81,7 @@ export class TenTrees {
   get finished() { return this.done.length === TEN.length; }
   /** 1 to 10. */
   get number() { return Math.min(this.done.length + 1, TEN.length); }
-  get code() { return encode({ version: VERSION, trees: this.done }); }
+  get code() { return encode({ version: VERSION, trees: this.done, opened: this.done.map((d) => d.opened) }); }
 
   private fresh(): Moment {
     const { seed, shape, years } = TEN[this.number - 1]!;
@@ -82,7 +91,7 @@ export class TenTrees {
   /** Keeps what is on the page now, so a reload comes back to it. */
   keep(now: Moment) {
     const cuts = now.tree.pastCuts.map(({ node, kind }) => ({ node, kind }));
-    this.write({ version: VERSION, done: this.done, cuts, seen: now.phase === "summer" });
+    this.write({ version: VERSION, done: this.done, cuts, seen: now.phase === "summer", opened: this.opened });
   }
 
   /** What the simple rules make of the tree being played, one summer later. */
@@ -94,12 +103,13 @@ export class TenTrees {
 
   /** Closes this tree. Gives the next one, or null after the tenth. */
   next(summer: Moment, rules: Score): Moment | null {
-    this.done.push({ ...pair(summer.score), cut: whole(summer.score.cut), cuts: summer.wounds.length, none: pair(summer.uncutScore), rules: pair(rules) });
+    this.done.push({ ...pair(summer.score), cut: whole(summer.score.cut), cuts: summer.wounds.length, none: pair(summer.uncutScore), rules: pair(rules), opened: this.opened });
     if (this.finished) {
       this.keep(summer);
       return null;
     }
-    this.write({ version: VERSION, done: this.done, cuts: [], seen: false });
+    this.write({ version: VERSION, done: this.done, cuts: [], seen: false, opened: false });
+    this.opened = false;
     this.moments = [this.fresh()];
     return this.moments[0]!;
   }

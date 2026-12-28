@@ -34,9 +34,27 @@ describe("the result code", () => {
     expect(decode(encode(many)).trees[9]).toEqual({ score: 50, spots: 799, cut: 20, cuts: 14 });
   });
 
+  it("also holds on which trees the good answer was opened, in two characters more", () => {
+    for (let n = 0; n < 1024; n++) {
+      const r = { ...some(n), opened: Array.from({ length: 10 }, (_, i) => (n >> i) % 2 === 1) };
+      expect(decode(encode(r))).toEqual(r);
+      if (n === 0) expect(encode(r).replaceAll("-", "")).toHaveLength(54);
+    }
+    expect(() => encode({ ...some(1), opened: [true] })).toThrow();
+    // Cut short by two, it isn't taken for a code from before the button.
+    for (let n = 0; n < 1024; n++) {
+      const code = encode({ ...some(n), opened: Array.from({ length: 10 }, (_, i) => (n >> i) % 2 === 1) }).replaceAll("-", "");
+      const short = code.slice(0, -2);
+      let read = null;
+      try { read = decode(short); } catch { continue; }
+      // One in 32 gets past a single check character. Even then the ten trees are right, and it says nothing about opening.
+      expect(read).toEqual(some(n));
+    }
+  });
+
   it("refuses a code with any one character changed, and any two swapped unless they sit 31 apart", () => {
-    for (let n = 0; n < 5; n++) {
-      const code = encode(some(n)).replaceAll("-", "");
+    for (let n = 0; n < 5; n++) for (const more of [{}, { opened: Array.from({ length: 10 }, (_, i) => i % (n + 1) === 0) }]) {
+      const code = encode({ ...some(n), ...more }).replaceAll("-", "");
       for (let i = 0; i < code.length; i++) {
         for (const letter of LETTERS) {
           if (letter !== code[i]) expect(() => decode(code.slice(0, i) + letter + code.slice(i + 1)), `${code} ${i} ${letter}`).toThrow();
@@ -176,12 +194,39 @@ describe("a round of ten", () => {
     expect(game.finished).toBe(true);
     const again = new TenTrees(engine, store);
     expect(again.code).toBe(game.code);
-    expect(decode(again.code)).toEqual({ version: VERSION, trees: game.done.map(({ score, spots, cut, cuts }) => ({ score, spots, cut, cuts })) });
+    expect(decode(again.code)).toEqual({ version: VERSION, trees: game.done.map(({ score, spots, cut, cuts }) => ({ score, spots, cut, cuts })), opened: Array(10).fill(false) });
     expect(game.done[0]!.cuts).toBe(1);
     expect(game.done[0]!.cut).toBe(Math.round(cut.score.cut * 100));
     expect(game.done[0]!.spots).toBe(summer.score.spots);
     expect(game.done[0]!.none).toEqual({ score: Math.round(summer.uncutScore.lit * 100), spots: summer.uncutScore.spots });
     expect(game.done[1]).toMatchObject({ cuts: 0, cut: 0, rules: { score: 50, spots: 40 } });
+  });
+
+  it("remembers for each tree if the good answer was opened, over a reload too, and a tab from before the button still loads", () => {
+    const store = memory();
+    let game = new TenTrees(engine, store);
+    const summer = nextSummer(engine, cutOne(game));
+    const before = { score: Math.round(summer.score.lit * 100), spots: summer.score.spots };
+    game.keep(summer);
+    expect(game.opened).toBe(false);
+    game.opened = true;
+    game.keep(summer);
+    game = new TenTrees(engine, store);
+    expect(game.opened).toBe(true);
+    game.next(game.moments.at(-1)!, game.rules());
+    expect(game.done[0]).toMatchObject({ ...before, opened: true });
+    expect(game.opened).toBe(false);
+    game = new TenTrees(engine, store);
+    expect(game.opened).toBe(false);
+    for (let i = 2; i <= 10; i++) game.next(nextSummer(engine, game.moments[0]!), { lit: 0.5, spots: 40, fruit: 1, cut: 0.2 });
+    expect(decode(new TenTrees(engine, store).code).opened).toEqual([true, ...Array(9).fill(false)]);
+
+    const old = JSON.parse(store.text!);
+    delete old.opened;
+    for (const d of old.done) delete d.opened;
+    const from = new TenTrees(engine, memory(JSON.stringify(old)));
+    expect(from.number).toBe(10);
+    expect(decode(from.code).opened).toEqual(Array(10).fill(false));
   });
 
   it("starts at tree 1 when the tab holds nothing, junk, or an older version", () => {

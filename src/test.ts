@@ -26,6 +26,8 @@ const store: Store = {
 
 const game = new TenTrees(engine, store);
 let rules: ReturnType<TenTrees["rules"]> | null = null;
+/** What the page showed last: the player's own tree, never the good answer. */
+let own = game.moments.at(-1)!;
 
 function showEnd() {
   document.body.classList.add("over");
@@ -65,8 +67,13 @@ openPage(openScene(), {
   opening: game.moments,
   limit: LIMIT,
   nextWords: () => (game.number < TEN.length ? "Next tree" : "Get my code"),
+  opened() {
+    game.opened = true;
+    game.keep(own);
+  },
   shown(now) {
     if (wasOver) return;
+    own = now;
     const summer = now.phase === "summer";
     $("progress").textContent = `Tree ${game.number} of ${TEN.length}`;
     // The rules wait until the cuts are made, so everybody starts with their own idea.

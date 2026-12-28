@@ -23,12 +23,13 @@ for (const code of codes) {
       console.log(`\n${code}\nfirst page, app version ${r.version}, ${tree}\n  good light ${r.score}%  lit spots ${orMore(r.spots, MOST_SPOTS)}  cut off ${r.cut}%  cuts ${orMore(r.cuts, MOST_CUTS)}`);
       continue;
     }
-    const { version, trees } = decode(code);
+    const { version, trees, opened } = decode(code);
     console.log(`\n${code}`);
     console.log(version === VERSION ? `version ${version}` : `version ${version}: OTHER TREES OR LIGHT than the version ${VERSION} in this copy. Don't mix these scores.`);
-    trees.forEach((t, i) => console.log(`  tree ${String(i + 1).padStart(2)}  ${version === VERSION ? TEN[i]!.group.padEnd(6) : ""}  good light ${String(t.score).padStart(3)}%  lit spots ${orMore(t.spots, MOST_SPOTS)}  cut off ${t.cut}%  cuts ${orMore(t.cuts, MOST_CUTS)}`));
+    trees.forEach((t, i) => console.log(`  tree ${String(i + 1).padStart(2)}  ${version === VERSION ? TEN[i]!.group.padEnd(6) : ""}  good light ${String(t.score).padStart(3)}%  lit spots ${orMore(t.spots, MOST_SPOTS)}  cut off ${t.cut}%  cuts ${orMore(t.cuts, MOST_CUTS)}${opened?.[i] ? "  opened the good answer" : ""}`));
     const mean = (part: "score" | "spots" | "cut") => trees.reduce((sum, t) => sum + t[part], 0) / trees.length;
     console.log(`  average  good light ${mean("score").toFixed(1)}%  lit spots ${mean("spots").toFixed(0)}  cut off ${mean("cut").toFixed(1)}%`);
+    console.log(opened ? `  opened the good answer on ${opened.filter(Boolean).length} of ${trees.length} trees, each time after their own summer` : "  from before the page had a good answer");
   } catch (e) {
     console.error(`\n${code}\n  REJECTED. ${(e as Error).message}`);
     process.exitCode = 1;
