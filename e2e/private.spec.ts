@@ -64,6 +64,16 @@ test("built with the question off, no file can send anything", () => {
   expect(files.filter((f) => f.endsWith(".map"))).toEqual([]);
 });
 
+test("the tree number goes nowhere when a file or another page is asked for", async ({ page }) => {
+  const from: (string | undefined)[] = [];
+  page.context().on("request", (r) => void r.allHeaders().then((h) => from.push(h.referer), () => {}));
+  await open(page, "/?tree=48");
+  const [other] = await Promise.all([page.context().waitForEvent("page"), page.locator('a[href="/privacy"]').first().evaluate((a: HTMLElement) => a.click())]);
+  await other.waitForLoadState("networkidle");
+  expect(from.filter(Boolean).length).toBeGreaterThan(3);
+  expect(from.filter((r) => r?.includes("tree"))).toEqual([]);
+});
+
 test("robots.txt answers and lists no address", async ({ request, baseURL }) => {
   const reply = await request.get(`${baseURL}/robots.txt`);
   expect(reply.status()).toBe(200);

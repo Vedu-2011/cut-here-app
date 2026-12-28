@@ -85,7 +85,8 @@ export class TenTrees {
     this.moments = [this.fresh()];
     try {
       for (const cut of saved?.cuts ?? []) this.moments.push(makeCut(engine, this.moments.at(-1)!, cut));
-      if (saved?.seen) this.moments.push(nextSummer(engine, this.moments.at(-1)!));
+      // Past the limit the page offers no summer, so a save that has one was changed by hand. It opens in winter, where Undo works.
+      if (saved?.seen && this.moments.at(-1)!.score.cut <= LIMIT) this.moments.push(nextSummer(engine, this.moments.at(-1)!));
     } catch {
       // Cuts that don't fit this tree: open it uncut.
       this.moments = [this.fresh()];
