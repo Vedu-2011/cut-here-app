@@ -43,7 +43,7 @@ export interface Finished extends Played {
 
 interface Saved { version: number; done: Finished[]; cuts: Cut[]; seen: boolean; opened: boolean }
 
-/** This tab's own storage. Some browsers refuse it: then the round still works, but a reload starts over. */
+/** This browser's own storage. Some browsers refuse it: then the round still works, but a reload starts over. */
 export interface Store { read(): string | null; write(text: string): void }
 
 const whole = (x: number) => Math.round(x * 100);
@@ -56,6 +56,8 @@ export class TenTrees {
   moments: Moment[] = [];
   /** The good answer for the tree being played was opened. */
   opened = false;
+  /** Somebody was here before and did something. */
+  readonly returning: boolean;
   private readonly engine: ViewEngine;
   private readonly store: Store;
 
@@ -63,8 +65,8 @@ export class TenTrees {
     this.engine = engine;
     this.store = store;
     const saved = this.read();
-    // A tab from before the good answer says nothing about it, so it wasn't opened.
     this.done = (saved?.done ?? []).map((d) => ({ ...d, opened: d.opened === true }));
+    this.returning = saved !== null && (saved.done.length > 0 || saved.cuts.length > 0 || saved.seen);
     this.opened = saved?.opened === true;
     this.moments = [this.fresh()];
     try {
@@ -112,6 +114,14 @@ export class TenTrees {
     this.opened = false;
     this.moments = [this.fresh()];
     return this.moments[0]!;
+  }
+
+  /** Forgets every tree and opens the first one again. */
+  restart() {
+    this.done = [];
+    this.opened = false;
+    this.moments = [this.fresh()];
+    this.keep(this.moments[0]!);
   }
 
   private write(saved: Saved) {

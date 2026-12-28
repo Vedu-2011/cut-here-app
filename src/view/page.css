@@ -277,6 +277,18 @@ body.compare #rules-row { display: none; }
 #cuts li span { padding-top: 4px; font-weight: 400; line-height: 1.4; }
 
 /* /test: ten trees, then the code. */
+/* No finger may move or zoom the page itself: only the tree zooms, and long lists scroll. */
+body.ten { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.ten :is(main, dialog, button, a) { touch-action: pan-y; }
+.link { min-height: 0; padding: 0; position: relative; background: none; box-shadow: none; font-weight: 600; line-height: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.link::after { content: ""; position: absolute; inset: -12px -6px; }
+.page h3 { font: 800 18px/1.2 "Bricolage Grotesque", sans-serif; padding: 14px 0 6px; }
+.page p, .page ul { max-width: 60ch; padding-bottom: 8px; }
+.page ul { padding-left: 20px; display: grid; gap: 8px; }
+.page a { font-weight: 600; text-underline-offset: 3px; }
+.page.page[open] { max-height: 88dvh; }
+.ask-first[open] { display: grid; gap: 10px; padding-top: 18px; }
+.ask-first .main { min-height: 54px; }
 body.ten h1 { font-size: 14px; padding-left: 19px; }
 body.ten h1::before { width: 13px; height: 13px; margin-top: -6.5px; }
 body.ten h1::after { left: 1.5px; width: 10px; height: 2.5px; margin-top: -1.25px; }

@@ -130,12 +130,12 @@ test("a reload keeps the cuts, the summer and the tree", async ({ page }) => {
   await page.reload();
   await expect(progress(page)).toHaveText("Tree 2 of 10");
   await expect(page.locator("#cut")).toHaveText("0%");
-  expect(await page.evaluate(() => [localStorage.length, document.cookie, Object.keys(sessionStorage)])).toEqual([0, "", ["cut-here-ten-trees"]]);
+  expect(await page.evaluate(() => [Object.keys(localStorage), document.cookie, sessionStorage.length])).toEqual([["cut-here-ten-trees"], "", 0]);
 });
 
 test("a browser that refuses storage still plays on", async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("no", "SecurityError"); } });
+    for (const kind of ["localStorage", "sessionStorage"]) Object.defineProperty(window, kind, { get() { throw new DOMException("no", "SecurityError"); } });
   });
   const seen = watch(page);
   await open(page);
@@ -203,9 +203,9 @@ test("the code can be copied where the new way to copy is refused", async ({ pag
   await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("no")); });
   await open(page);
   await page.evaluate(() => {
-    const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
+    const s = JSON.parse(localStorage.getItem("cut-here-ten-trees")!);
     s.done = Array.from({ length: 10 }, () => ({ score: 60, spots: 300, cut: 9, cuts: 2, none: { score: 50, spots: 310 }, rules: { score: 80, spots: 305 } }));
-    sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+    localStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
   });
   await page.reload();
   await page.locator("#copy").click();
@@ -248,9 +248,9 @@ for (const [width, height] of [[320, 568], [375, 667], [375, 812], [812, 375], [
 
     // Straight to the end.
     await page.evaluate(() => {
-      const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
+      const s = JSON.parse(localStorage.getItem("cut-here-ten-trees")!);
       s.done = Array.from({ length: 10 }, (_, i) => ({ score: 60 + i, spots: 300 + i, cut: 25, cuts: i, none: { score: 50, spots: 480 }, rules: { score: 80, spots: 305 } }));
-      sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+      localStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
     });
     await page.reload();
     await expect(page.locator("#end")).toBeVisible();

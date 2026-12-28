@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 import { forSearch, siteFrom, withAddress } from "./src/address.ts";
 import { figures, fillFigures, readFinal } from "./src/figures.ts";
 import { keepFlagged } from "./src/flag.ts";
+import { withOverlays } from "./src/overlay.ts";
 
 // Set PORT to use another port. strictPort: stop if that port is taken.
 const port = Number(process.env.PORT ?? 3410);
@@ -14,6 +15,8 @@ const site = siteFrom(process.env.SITE_URL);
 export default defineConfig({
   define: { __FEEDBACK__: JSON.stringify(feedback) },
   plugins: [
+    // /test carries the words of /method and /privacy, so no link there leaves the tree. First, so the next two fill them in too.
+    { name: "pages-over-the-tree", transformIndexHtml: { order: "pre", handler: (html) => withOverlays(html) } },
     { name: "feedback-flag", transformIndexHtml: { order: "pre", handler: (html) => keepFlagged(html, feedback) } },
     { name: "saved-figures", transformIndexHtml: { order: "pre", handler: (html) => fillFigures(html, figures(), readFinal()) } },
     {

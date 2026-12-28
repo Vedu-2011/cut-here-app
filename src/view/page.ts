@@ -57,7 +57,15 @@ export interface Round {
   next(now: Moment): Moment | null;
 }
 
-export function openPage(scene: TreeScene | null, round: Round | null = null) {
+/** What the round can do to the page from outside. */
+export interface Page {
+  /** Opens another tree, oldest moment first, as if the page had just started with it. */
+  show(moments: readonly Moment[]): void;
+  /** Closes what lies over the tree, or lets go of the picked branch. false when there is nothing to close. */
+  closeTop(): boolean;
+}
+
+export function openPage(scene: TreeScene | null, round: Round | null = null): Page {
   const past: Moment[] = round ? [...round.opening] : [start(engine, seedFrom(location.search))];
   let now: Moment = past.pop()!;
   let picked: Picked | null = null;
@@ -595,7 +603,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
   const list = $<HTMLDialogElement>("list");
   const about = $<HTMLDialogElement>("about");
   for (const d of document.querySelectorAll("dialog")) {
-    d.querySelector<HTMLButtonElement>("[data-close]")!.onclick = () => d.close();
+    for (const b of d.querySelectorAll<HTMLButtonElement>("[data-close]")) b.onclick = () => d.close();
     d.addEventListener("click", (e) => e.target === d && d.close());
   }
   button("about-open").onclick = () => about.showModal();
@@ -794,4 +802,24 @@ export function openPage(scene: TreeScene | null, round: Round | null = null) {
     addCutLine(EXAMPLE.first, "Cut here", null);
   }
   document.body.dataset.ready = "yes";
+
+  return {
+    show(moments) {
+      good.close();
+      setLight(false);
+      past.splice(0, past.length, ...moments);
+      now = past.pop()!;
+      shown = now.score;
+      refresh();
+      scene?.resetZoom();
+    },
+    closeTop() {
+      const over = document.querySelector<HTMLDialogElement>("dialog[open]");
+      if (over) over.close();
+      else if (good.on) good.back();
+      else if (picked) select(null);
+      else return false;
+      return true;
+    },
+  };
 }

@@ -255,13 +255,13 @@ for (const { width, height, touch } of SIZES) {
       // Pressed while my own summer still grows: that only ends the growing. My own result comes first.
       await page.locator("#good").click();
       await expect(page.locator("body")).not.toHaveClass(/answer/);
-      expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!).opened)).toBe(false);
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cut-here-ten-trees")!).opened)).toBe(false);
       await page.waitForFunction(() => document.getElementById("marks")!.style.visibility === "");
       await settle(page);
       await expect(page.locator("#good")).toBeVisible();
       await fits(page, ["#next", "#good"]);
       const mine = await numbers(page, "#lit");
-      const kept = () => page.evaluate(() => JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!));
+      const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("cut-here-ten-trees")!));
       expect((await kept()).opened).toBe(false);
 
       await answer(page, !touch);
@@ -287,9 +287,9 @@ for (const { width, height, touch } of SIZES) {
 
       // The rest of the round, filled in, to read the code itself.
       await page.evaluate(() => {
-        const s = JSON.parse(sessionStorage.getItem("cut-here-ten-trees")!);
+        const s = JSON.parse(localStorage.getItem("cut-here-ten-trees")!);
         while (s.done.length < 10) s.done.push({ ...s.done[0], opened: false });
-        sessionStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
+        localStorage.setItem("cut-here-ten-trees", JSON.stringify(s));
       });
       await page.reload();
       const code = decode(await page.locator("#code").innerText());

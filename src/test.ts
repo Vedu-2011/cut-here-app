@@ -3,6 +3,7 @@ import { engine } from "./view/engine-port.ts";
 import { dress } from "./view/look.ts";
 import { openScene } from "./view/open-scene.ts";
 import { openPage } from "./view/page.ts";
+import { stay } from "./view/stay.ts";
 import { percent } from "./view/story.ts";
 import { LIMIT, TEN, TenTrees } from "./view/ten-trees.ts";
 import type { Store } from "./view/ten-trees.ts";
@@ -11,28 +12,46 @@ import type { Store } from "./view/ten-trees.ts";
 
 const $ = (id: string) => document.getElementById(id)!;
 
-/** Progress lives in this tab only. A browser that refuses storage still plays all ten trees, just not across a reload. */
+const dialog = (id: string) => $(id) as HTMLDialogElement;
+
+/**
+ * Progress lives in this browser, on this device, and is saved after every cut. A closed tab, a call or a phone that
+ * drops the page from memory loses nothing. A browser that refuses storage still plays all ten trees in one go.
+ */
 const KEY = "cut-here-ten-trees";
+const read = () => {
+  try { return localStorage.getItem(KEY); } catch { return null; }
+};
+/** What this tab read or saved last. If something else is there later, another tab has played on. */
+let mine = read();
 const store: Store = {
-  read() {
-    try { return sessionStorage.getItem(KEY); } catch { return null; }
-  },
+  read,
   write(text) {
-    try { sessionStorage.setItem(KEY, text); } catch {
+    mine = text;
+    try { localStorage.setItem(KEY, text); } catch {
       // A reload will start over, so don't promise anything else.
-      $("saved").textContent = "This browser won't save your progress, so don't reload the page before you have your code.";
+      $("saved").textContent = "This browser won't save your progress, so don't close or reload the page before you have your code.";
     }
   },
 };
+const saves = () => mine !== null && read() === mine;
+document.addEventListener("visibilitychange", () => {
+  const there = read();
+  if (!document.hidden && there !== null && there !== mine) location.reload();
+});
 
 const game = new TenTrees(engine, store);
 let rules: ReturnType<TenTrees["rules"]> | null = null;
 /** What the page showed last: the player's own tree, never the good answer. */
 let own = game.moments.at(-1)!;
 
+function over(yes: boolean) {
+  document.body.classList.toggle("over", yes);
+  $("end").hidden = !yes;
+}
+
 function showEnd() {
-  document.body.classList.add("over");
-  $("end").hidden = false;
+  over(true);
   $("progress").textContent = "All 10 trees done";
   $("line").textContent = "Thank you!";
   $("code").textContent = game.code;
@@ -64,7 +83,7 @@ $("copy").onclick = async () => {
 $("rules-open").onclick = () => ($("rules") as HTMLDialogElement).showModal();
 
 const wasOver = game.finished;
-openPage(openScene(), {
+const page = openPage(openScene(), {
   opening: game.moments,
   limit: LIMIT,
   nextWords: () => (game.number < TEN.length ? "Next tree" : "Get my code"),
@@ -73,7 +92,7 @@ openPage(openScene(), {
     game.keep(own);
   },
   shown(now) {
-    if (wasOver) return;
+    if (game.finished) return;
     own = now;
     const summer = now.phase === "summer";
     $("progress").textContent = `Tree ${game.number} of ${TEN.length}`;
@@ -95,8 +114,54 @@ openPage(openScene(), {
     return next;
   },
 });
+
+// ---- Coming back, starting over, and not leaving by accident ----
+
+const treesDone = () => (game.done.length === 1 ? "1 tree" : `${game.done.length} trees`);
+/** Starting over throws work away, so it takes two presses of the same button. */
+function startOver(id: string, then: () => void) {
+  const b = $(id);
+  const words = b.textContent;
+  let sure = false;
+  const calm = () => {
+    sure = false;
+    b.textContent = words;
+  };
+  b.onclick = () => {
+    if (!sure) {
+      sure = true;
+      b.textContent = `Press again to erase ${game.done.length ? `your ${treesDone()}` : "your cuts"}`;
+      return;
+    }
+    calm();
+    then();
+    game.restart();
+    over(false);
+    page.show(game.moments);
+  };
+  b.onblur = calm;
+}
+startOver("start-over", () => dialog("again").close());
+startOver("round-again", () => {});
+
 if (wasOver) {
   $("live").textContent = "";
   showEnd();
+} else if (game.returning && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type !== "reload") {
+  // A reload in the same tab goes straight on. Somebody who comes back later is asked.
+  $("carry-on").textContent = `Carry on at tree ${game.number}`;
+  $("again-says").textContent = `${game.done.length ? `You finished ${treesDone()}.` : "You started the first tree."} Everything is still here, on this device.`;
+  dialog("again").showModal();
 }
+
+for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-page]")) b.onclick = () => {
+  const over = dialog(`page-${b.dataset.page}`);
+  // One page over the tree at a time, so "Close" always comes back to it.
+  for (const d of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) if (d !== over) d.close();
+  if (!over.open) over.showModal();
+  const at = b.dataset.at ? $(b.dataset.at) : null;
+  over.scrollTop = at ? at.offsetTop - 60 : 0;
+};
+
+stay(page.closeTop, () => (saves() ? `You are on tree ${game.number} of ${TEN.length}. Your trees are saved on this device, so you can carry on later.` : `You are on tree ${game.number} of ${TEN.length}. This browser won't save your trees, so leaving starts over.`));
 dress();

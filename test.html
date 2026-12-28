@@ -65,7 +65,7 @@
         </table>
         <div id="good-note" hidden>
           <p id="good-says">This is one good way to cut it, by this model's score. After three summers with no more pruning its lead is gone.</p>
-          <p class="small-print">On {{trees}} practice trees the long search beat simple rules by {{gain}} points of good light after one summer. After three it was {{behind}} points behind. <a href="/method#good-answer" target="_blank">How I checked</a></p>
+          <p class="small-print">On {{trees}} practice trees the long search beat simple rules by {{gain}} points of good light after one summer. After three it was {{behind}} points behind. <button type="button" class="link" data-page="method" data-at="method-good-answer">How I checked</button></p>
         </div>
         <div class="stack">
           <div id="do-tree">
@@ -97,7 +97,7 @@
             <button id="good-light" type="button" aria-pressed="false">Light view</button>
           </div>
         </div>
-        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+        <p class="small-print">A teaching model of one kind of tree. It is not advice for a real tree. <button type="button" class="link" data-page="privacy">Privacy</button></p>
       </section>
 
       <section id="end" aria-labelledby="end-title" hidden>
@@ -116,7 +116,8 @@
         <p class="small-print">Each % is the share of young wood in good light. The number beside it is how many lit spots there are. The last number is how much you cut off. The bottom row is the average.</p>
         <p class="small-print">I picked trees that pruning can help: on each one, the simple rules raise the share by at least 5 points. So expect that column to look good.</p>
         <p class="small-print">The code holds your two numbers for each tree, how much you cut off, how many cuts you made, if you opened the good answer, and a version number. Nothing else.</p>
-        <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>
+        <p class="small-print">This is a teaching model of one kind of tree. It is not advice for a real tree. <button type="button" class="link" data-page="privacy">Privacy</button></p>
+        <button id="round-again" type="button">Do the ten trees again</button>
       </section>
     </main>
 
@@ -149,8 +150,28 @@
       <p><b>Lit spots</b> counts the pieces of young wood that get that light. Each piece is about 6 cm long.</p>
       <p>Look at both. Cut off shady wood and the share goes up, even if you lose good wood too. To check a cut, the computer makes a <b>plain cut</b> on the same tree: about the same amount of wood, picked with a simple list. I only say your cut helped if you kept at least as many lit spots as the plain cut.</p>
       <p>For older, neglected fruit trees, <a href="https://www.purdue.edu/hla/sites/yardandgarden/pruning-the-home-orchard/" rel="noreferrer" target="_blank">Purdue's home orchard guide</a> says not to take off more than 25% of the live wood in one season. Here that limit is used for every tree.</p>
-      <p>This is a teaching model of one kind of tree. It is not advice for a real tree. <a href="/method" target="_blank">What this score can't show</a> <a href="/privacy" target="_blank">Privacy</a></p>
-      <p>Everything runs on your device, and nothing is sent. <span id="saved">Your progress is kept only in this browser tab, so a reload won't lose it.</span></p>
+      <p>This is a teaching model of one kind of tree. It is not advice for a real tree. <button type="button" class="link" data-page="method" data-at="method-limits">What this score can't show</button> <button type="button" class="link" data-page="privacy">Privacy</button></p>
+      <p>Everything runs on your device, and nothing is sent. <span id="saved">Your progress is kept only on this device, so you can close the page and carry on later.</span></p>
+    </dialog>
+    <dialog id="page-method" class="page" aria-labelledby="page-method-title">
+      <div class="top"><h2 id="page-method-title" tabindex="-1">How the score works</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <!-- page:method -->
+    </dialog>
+    <dialog id="page-privacy" class="page" aria-labelledby="page-privacy-title">
+      <div class="top"><h2 id="page-privacy-title" tabindex="-1">Privacy</h2><button type="button" class="quiet" data-close>Close</button></div>
+      <!-- page:privacy -->
+    </dialog>
+    <dialog id="again" class="ask-first" aria-labelledby="again-title">
+      <h2 id="again-title">Welcome back</h2>
+      <p id="again-says"></p>
+      <button id="carry-on" type="button" class="main" data-close></button>
+      <button id="start-over" type="button">Start over</button>
+    </dialog>
+    <dialog id="leave" class="ask-first" aria-labelledby="leave-title">
+      <h2 id="leave-title">Leave the trees?</h2>
+      <p id="leave-says"></p>
+      <button type="button" class="main" data-close>Keep going</button>
+      <button id="leave-now" type="button">Leave</button>
     </dialog>
     <p id="live" role="status" class="hidden"></p>
     <script type="module" src="/src/test.ts"></script>

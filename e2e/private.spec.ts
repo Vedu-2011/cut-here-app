@@ -73,14 +73,24 @@ test("robots.txt answers and lists no address", async ({ request, baseURL }) => 
 for (const size of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 1440, height: 900 }]) {
   test(`the privacy link can be reached and pressed, ${size.width} by ${size.height}`, async ({ page, baseURL }) => {
     await page.setViewportSize(size);
-    for (const path of ["/", "/test"]) {
-      await page.goto(`${baseURL}${path}`);
-      const link = page.locator('a[href="/privacy"]:visible').last();
-      await link.scrollIntoViewIfNeeded();
-      const [popup] = await Promise.all([page.waitForEvent("popup"), link.click()]);
-      await expect(popup.getByRole("heading", { name: "Privacy" })).toBeVisible();
-      await popup.close();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
-    }
+    await page.goto(`${baseURL}/`);
+    const link = page.locator('a[href="/privacy"]:visible').last();
+    await link.scrollIntoViewIfNeeded();
+    const [popup] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+    await expect(popup.getByRole("heading", { name: "Privacy" })).toBeVisible();
+    // Without the way back and the date, both pages say the same words.
+    const words = (await popup.locator("main > :not(h1, .back)").allInnerTexts()).join("\n");
+    await popup.close();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+
+    // On /test it opens over the tree, so nobody is taken away from their trees.
+    await page.goto(`${baseURL}/test`);
+    await page.waitForSelector("body[data-ready=yes]");
+    const here = page.getByRole("button", { name: "Privacy" }).last();
+    await here.scrollIntoViewIfNeeded();
+    await here.click();
+    await expect(page.locator("#page-privacy").getByRole("heading", { name: "Privacy" })).toBeVisible();
+    expect((await page.locator("#page-privacy > :not(.top)").allInnerTexts()).join("\n")).toBe(words);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
   });
 }
