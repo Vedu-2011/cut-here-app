@@ -265,6 +265,8 @@ h2 { font: 800 20px/1.2 "Bricolage Grotesque", sans-serif; }
 #good-done::-webkit-progress-value { background: var(--ink); transition: width 0.3s; }
 #good-done::-moz-progress-bar { background: var(--ink); }
 body.answer:not(.compare) #score, body.answer:not(.compare) #panel > .small-print, body.answer #panel > #final { display: none; }
+/* The one question needs the room on a phone. */
+#panel:has(#ask:not([hidden])) > #final { display: none; }
 body.answer:not(.compare) #say { min-height: 126px; }
 body.compare #say { min-height: 0; }
 body.compare #score { --name: 29; --share: 24; }

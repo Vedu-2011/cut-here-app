@@ -458,6 +458,8 @@ for (const viewport of SIZES) test.describe(`${viewport.width} wide`, () => {
       await page.locator("#next").tap();
       await expect(page.locator("#when")).toHaveText("This summer");
       await hintReady(page);
+      // The summer grows for two seconds, and a press before that only skips to its end. The hint can be quicker.
+      await page.waitForTimeout(2100);
       const line = await page.locator("#line").innerText();
       expect(line.replace(/\s+/g, " ")).toMatch(/^Next summer: (that helped|not a win yet)\.$/);
       if (line.includes("that helped")) helped++;
