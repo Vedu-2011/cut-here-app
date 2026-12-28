@@ -22,7 +22,7 @@ here = Path(__file__).parent
 n = len(list(here.glob("asked-*")))
 (here / f"asked-{n}").write_text(json.dumps({"prompt": sys.stdin.read(), "args": sys.argv[1:], "names": sorted(os.environ), "folder": os.listdir()}))
 reply = json.loads((here / "replies.json").read_text())[n]
-print(json.dumps(reply))
+print(json.dumps(reply | {"modelUsage": {"claude-opus-5-6": {}}}))
 sys.exit(1 if reply["is_error"] else 0)
 """
 
@@ -102,6 +102,12 @@ class PlainAI(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "only a person can fix"):
             self.play("Failed to authenticate: this login reached its time limit", error=True)
         self.assertFalse(list((self.out / "answers").iterdir()))
+
+    def test_the_wall(self):
+        wall = {"from": [-3, 1.5], "to": [3, 1.5], "height": 3}
+        self.assertEqual(plain_ai.wall_words(wall), " So does a solid wall 3 m high and 6 m wide, 1.5 m south of the trunk.")
+        with self.assertRaises(ValueError):
+            plain_ai.wall_words(wall | {"to": [3, 2]})
 
     def test_reading(self):
         self.assertEqual(plain_ai.read_answer('{"cut": [1]}\n{ "cut": [3, 2, 3] }'), [3, 2])

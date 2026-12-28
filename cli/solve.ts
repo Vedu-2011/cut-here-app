@@ -74,14 +74,22 @@ if (mine === undefined) {
     fork(process.argv[1]!, process.argv.slice(2), { env: { ...process.env, CUT_HERE_PART: `${i}/${parts}` } }).on("exit", done);
   })));
   if (codes.some((c) => c !== 0)) process.exit(1);
-  console.log(`${jobs.length} cuts files in ${out}`);
+  const lost = jobs.filter(({ file }) => !existsSync(file)).length;
+  console.log(`${jobs.length - lost} cuts files in ${out}${lost ? `, and ${lost} trees without a plan` : ""}`);
 } else {
   const [i, parts] = mine.split("/").map(Number);
   for (const { m, t, file } of jobs.filter((_, k) => k % parts! === i)) {
     if (existsSync(file)) continue;
     const tree = grow(t.seed, t.shape, t.years);
     const start = performance.now();
-    const cuts = METHODS[m]!(tree).map(({ node, kind }) => ({ node, kind }));
+    let cuts: Cut[];
+    try {
+      cuts = METHODS[m]!(tree).map(({ node, kind }) => ({ node, kind }));
+    } catch (e) {
+      // One tree without a plan must not keep the others waiting. bench/no_plan.py says what happens to it.
+      appendFileSync(`${out}/${m}.no-plan.jsonl`, JSON.stringify({ shape: t.shape, seed: t.seed, why: String(e) }) + "\n");
+      continue;
+    }
     const ms = Math.round(performance.now() - start);
     const after = cut(tree, cuts);
     const alive = new Set(tree.nodes.filter((n) => n.alive).map((n) => n.id));

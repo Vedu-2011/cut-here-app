@@ -13,7 +13,8 @@ Stop it any time and run it again: it goes on. An answer that is saved is never 
 
 A good answer names real branches and takes off 23 to 25%. A bad one gets one more try, with the reason it was bad.
 Bad twice = a miss. Then the harness's own budget filler goes down the AI's list, in the AI's order, like it does for the rule,
-and after that down the simple rule's list. So a miss is still scored, it helps the AI, and it is counted in the open.
+and after that down the simple rule's list. An answer nobody can read ends up as the simple rule's own cuts. So a miss is still
+scored, and it is counted in the open: the report also gives the AI's score on its good answers alone.
 A usage limit or a broken connection is not an answer: the script waits and asks again. A missing login stops it at once.
 
 It never scores anything and never sees a score.
@@ -31,6 +32,7 @@ from pathlib import Path
 
 import baselines
 import engine
+import plan_tag
 import run
 import score
 
@@ -39,7 +41,7 @@ LOGIN = re.compile(r"authenticat|not logged in|/login|auth login|invalid api key
 SYSTEM = "You are an expert at pruning fruit trees. Think the choice through, then answer in exactly the format you are asked for."
 ASK = """This is a fruit tree in winter. Choose which branches to cut off.
 
-GOAL: next summer, after the tree has grown for one more season, as large a share as possible of its 1 to 3 year old wood should get at least 30% of full sun. Light comes from the whole sky, evenly. Leaves and wood block it. The tree answers cuts with new shoots, and those make shade too.
+GOAL: next summer, after the tree has grown for one more season, as large a share as possible of its 1 to 3 year old wood should get at least 30% of full sun. Light comes from the whole sky, evenly. Leaves and wood block it.{wall} The tree answers cuts with new shoots, and those make shade too.
 
 WOOD BUDGET: together the cuts must take off between 23% and 25% of the tree's live wood, measured as branch length. Aim for 24%. Outside 23 to 25% the answer doesn't count. Make as many or as few cuts as you like.
 
@@ -63,7 +65,8 @@ Check that your shares add up to between 23 and 25 before you answer. Finish wit
 {{"cut": [id, id, id]}}"""
 AGAIN = """
 
-You answered this before with {{"cut": {cut}}}. That didn't count: {why} Choose again, in the same format."""
+You answered this before{before}. That didn't count: {why} Choose again, in the same format."""
+WALL = " So does a solid wall {height:g} m high and {wide:g} m wide, {far:g} m south of the trunk."
 
 
 def table(rows):
@@ -72,6 +75,13 @@ def table(rows):
         lines.append(f"{r['id']},{r['growsFrom']},{100 * r['share']:.3f},{r['degreesFromUp']:.0f},{r['heightOfBase']:.2f},"
                      f"{100 * r['thickness']:.1f},{r['age']},{r['youngPieces']},{100 * r['light']:.0f},{' '.join(map(str, r['crosses']))}")
     return "\n".join(lines)
+
+
+def wall_words(wall):
+    (x0, z0), (x1, z1) = wall["from"], wall["to"]
+    if z0 != z1 or z0 <= 0 or x0 != -x1:
+        raise ValueError("a wall that isn't straight south of the trunk. The question has no words for it")
+    return WALL.format(height=wall["height"], wide=abs(x1 - x0), far=z0)
 
 
 def read_answer(text):
@@ -118,6 +128,8 @@ def ask_claude(prompt):
                     input=prompt, capture_output=True, text=True, cwd=empty, env=env, timeout=1200)
                 reply = json.loads(done.stdout)
                 if done.returncode == 0 and not reply.get("is_error") and isinstance(reply.get("result"), str):
+                    if not any(name.startswith(MODEL) for name in reply["modelUsage"]):
+                        raise RuntimeError(f"another model answered: {', '.join(reply['modelUsage'])}")
                     return reply
                 why = str(reply.get("result"))[:200]
                 if LOGIN.search(why):
@@ -136,7 +148,7 @@ def one_tree(entry, out):
         return
     tree = engine.grow(entry["seed"], entry["shape"], entry["years"])
     rows = baselines.branch_table(tree, score.leaf_size(False))
-    first = prompt = ASK.format(trunk=tree["nodes"][0]["id"], table=table(rows))
+    first = prompt = ASK.format(trunk=tree["nodes"][0]["id"], table=table(rows), wall="".join(map(wall_words, tree["walls"])))
     tried, good = [], None
     for k in range(1, TRIES + 1):
         path = out / "answers" / f"{name}-{k}.json"
@@ -155,7 +167,7 @@ def one_tree(entry, out):
         if not isinstance(verdict, str):
             good = verdict
             break
-        prompt = first + AGAIN.format(cut=json.dumps(ids), why=verdict)
+        prompt = first + AGAIN.format(before=f' with {{"cut": {json.dumps(ids)}}}' if ids else "", why=verdict)
     if good:
         cuts, removed = good
     else:
@@ -189,10 +201,7 @@ def main():
         if args.set == "test":
             if args.first:
                 raise ValueError("the test trees all play, or none")
-            if engine.git("rev-parse", "-q", "--verify", "refs/tags/frozen-plan").returncode:
-                raise ValueError("no test tree is grown before the tag frozen-plan")
-            if engine.git("show", "frozen-plan:bench/plain_ai.py").stdout != Path(__file__).read_bytes():
-                raise ValueError("this file changed since the tag frozen-plan")
+            plan_tag.check()
         elif args.first:
             step = len(trees) / args.first
             trees = [trees[int(i * step)] for i in range(args.first)]
