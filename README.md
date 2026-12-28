@@ -10,6 +10,10 @@ All three are the same tree, and show the top of the phone screen. The answer ha
 
 It is a teaching model of one kind of tree. It is not advice for a real tree.
 
+The first cut on a real fruit tree can't be undone, and you wait a year to see if it was right. A Utah State University horticulturist [put it this way](https://extension.usu.edu/news_sections/gardening/pruning_pointers): **"There is probably no gardening task that generates as much fear in home gardeners as fruit tree pruning."** About [14 million US households](https://ampleharvest.org/wp-content/uploads/2021/07/2014_0402_NGA-Garden-to-Table.pdf) grew fruit trees in 2013.
+
+I wanted a tree where you can cut, see next summer, and take it back.
+
 ## Try it
 
 **Live:** [LIVE LINK]
@@ -25,30 +29,102 @@ npm run dev
 
 Then open http://localhost:3410. No account, no key, no server.
 
-1. Watch the short example, or press **Try it yourself** to skip it. Then tap a branch.
-2. Press **Remove whole branch**, then **See next summer**.
-3. Press **Show me a good answer** to see what the search would cut.
+Press **Try it yourself** to skip the short example.
+
+## What you do in it
+
+1. **Tap a branch.** Take off the whole branch, or shorten it.
+2. **Press "See next summer."** The tree grows new shoots, leaves and fruit. Parts that sit too deep in the shade turn purple. Undo takes you back one step at a time, until the branch is there again.
+3. **See if it helped.** Light view makes the wood in good sun glow. You get two numbers: how much of the young wood is in good light, and how many lit spots are left. You need both: cutting off shady wood can raise the first without lighting one more twig.
+4. **Press "Show me a good answer."** Your phone or laptop searches for a plan and puts numbered cuts on the tree. Tap a number to see why that cut is there.
+5. **Press "Make it like my tree."** Pick its age, shape and crowding, and practice on one like it. It is not a scan of your tree.
+6. **Do the ten-tree practice.** It is at `/test`. Everybody gets the same ten, it saves your place, and at the end you get a short code with your result.
 
 ## The result
 
-**On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** The test ran once. Good light means at least 30% of full sun. Both took off about a quarter of the wood.
+**On 240 trees it had never seen, the app's plan left 74.7% of young wood in good light; the simple pruning rule left 68.4%.** A plain AI given the same branch lists left 68.9%.
 
-| One summer later | Young wood in good light |
-|---|---|
-| No cuts | 62.9% |
-| Random cuts | 66.7% |
-| Simple pruning rule | 68.4% |
-| Plain AI (Claude Opus 5.6) | 68.9% |
-| **The app's plan** | **74.7%** |
+Young wood is 1 to 3 years old, where the fruit forms in this tree. Good light is at least 30% of full sun, which [Virginia Tech](https://pubs.ext.vt.edu/422/422-021/422-021.html) says a tree needs for large, well-colored fruit. The simple rule takes off upright branches, then crossing ones, then the most shaded.
 
-What that doesn't show:
+| Who picked the cuts | Good light, next summer | Good light, third summer | Lit spots, next summer | Cuts |
+|---|---|---|---|---|
+| Nobody, no cuts | 62.9% | 49.3% | 364 | 0 |
+| The simple rule | 68.4% | 54.6% | 331 | 8.3 |
+| A plain AI, Claude Opus 5.6 | 68.9% | 53.9% | 330 | 6.6 |
+| **The app's full plan** | **74.7%** | **54.0%** | **351** | **11.5** |
 
-- **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind: 54.0%, against 54.6% for the rule and 54.7% for random cuts.
-- **A simpler search gets close.** Taking the best single cut again and again, with no limit on cuts, reached 74.2%. It used 18.1 cuts per tree, not 11.5.
-- **Phones get a weaker plan.** With time to finish, the phone search reached 72.8%. It is set to stop after five seconds, and nobody has timed it on a real phone yet.
-- **Cutting doesn't add lit spots.** Trees nobody cut had 364 pieces of young wood in good light. The app's trees had 351, and the rule's had 331.
+Averages over the 240 trees; cuts include dead branches. The plan and what would count as passing were saved before any of those trees was grown, and the test ran once. The app's plan beat the simple rule on 235 of the 240. When 14 of the growth settings were each moved up and down by a quarter, with the same cuts, the smallest lead in those 28 runs was 4.4 points.
 
-A separate light judge scored every plan, with the same growth model the app uses. So this is a test inside the app's own model. It says nothing yet about real trees. The full tables, with every rival and the trees where the app lost, are in [`docs/RESULT.md`](docs/RESULT.md).
+The scoring used separate light code but the same growth model, and a computer grew every tree. So this is a test inside the app's own model, not in an orchard.
+
+The other four rows, and what they show, are under [All eight rows](#all-eight-rows).
+
+## What a real person changed
+
+Jeff Johnson did all ten practice trees on a phone, with only a link and no instructions. Two things Jeff wrote back:
+
+> "at 4 trees in, I touch something and was thrown all the way out and had to start over."
+
+> "Full tree was too small. While zoomed in lost the context of what you were doing."
+
+Four things changed because of that:
+
+- It saves your place, so you can close it and carry on.
+- Branches are easier to tap. A tap picks the nearest one, and "Next branch" fixes a wrong pick.
+- The tree is bigger, and when you zoom in a small whole tree stays in the corner.
+- The goal stays on the tree screen.
+
+Jeff is the only outside person so far. More growers were asked on Monday Dec 28 and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
+
+## How it works
+
+**A tree that grows.** The tree is not a drawing. Buds compete for light, branches get thicker, shaded twigs die, and a shortened branch wakes the buds behind the cut. The growing starts from a [2009 computer graphics paper](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf). Only the paper was used, not anyone's code.
+
+**Checked against pruning guides.** 7 rules about how fruit trees grow came from university guides (most from [UMass](https://www.umass.edu/agriculture-food-environment/home-lawn-garden/fact-sheets/pruning-fruit-trees-rules-of-shoot-growth)) and were checked on 200 pairs of trees. 6 match, and 4 of those are not written into the code: they come out by themselves.
+
+**A search that plans ahead.** The solver plans up to 12 cuts, plus any dead branches. After every few cuts it grows the next summer, looks at the new shade and plans again. It runs on your own device. There is no AI inside the app.
+
+**What's new here.** [EduAPPLE](https://gemma.feri.um.si/eduapple/), a Windows and Linux download, already lets you cut a virtual apple tree and watch it grow, and a [2020 paper built on it](https://cs.purdue.edu/homes/bbenes/papers/Strnad20ESA.pdf) had a computer search for good cuts on eight tree models. What Cut Here adds: it opens in a phone browser with nothing to install, and it shows one result on 240 unseen trees beside a simple rule and a plain AI.
+
+## AI use
+
+AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), and approved the look. Recording the video in my own voice is my part too.
+
+Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
+
+## What it can't do
+
+- **The lead doesn't last.** After three summers with no more pruning, the app's trees end a little behind the simple rule: 54.0% in good light against 54.6%. And trees with no cuts keep the most lit spots, so part of the rise in good light is shady wood that is gone.
+- **The tree is not a perfect copy.** It misses one of the 7 pruning rules: branches near the trunk should grow more, and here they don't. Of 12 whole-tree facts that were checked, like height, 5 were outside published ranges. It may also have too many leaves for its size. So it's for practice, not advice for a real tree.
+- **It isn't known yet if practice makes people better.** And don't expect your first cut to help: of 83 single cuts tried on five trees, only 9 helped.
+- **It leaves a lot out.** There is no weather, disease, water or soil, and only one kind of tree. Many growth numbers are guesses. The amount of leaf is the weakest spot, and it was not one of the 14 settings that were moved. For that and the other guesses, only simple ways to prune were checked, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md). [`docs/MODEL.md`](docs/MODEL.md) has the full list.
+
+## What's next
+
+More people on the ten trees, to see if they get better. Then people who prune for a living, to say where the tree is wrong.
+
+## All eight rows
+
+| Who picked the cuts | Good light, next summer | Good light, third summer | Lit spots, next summer | Cuts |
+|---|---|---|---|---|
+| Nobody, no cuts | 62.9% | 49.3% | 364 | 0 |
+| Random cuts | 66.7% | 54.7% | 318 | 9.0 |
+| The simple rule | 68.4% | 54.6% | 331 | 8.3 |
+| A plain AI, Claude Opus 5.6 | 68.9% | 53.9% | 330 | 6.6 |
+| Best single cut each time, up to 12 | 70.8% | 53.4% | 338 | 10.1 |
+| Best single cut each time, no limit | 74.2% | 53.6% | 353 | 18.1 |
+| The app's quick plan for phones | 72.8% | 53.5% | 346 | 11.1 |
+| **The app's full plan** | **74.7%** | **54.0%** | **351** | **11.5** |
+
+- Every row with cuts took off about a quarter of the wood. The simple rule did only a little better than random cuts.
+- **It doesn't last.** After three summers with no more cuts, the app's trees were a little behind the simple rule and random cuts.
+- **A simpler search gets close.** The best single cut each time, with no limit, reached 74.2%, but it used 18.1 cuts per tree, not 11.5.
+- **Phones get a weaker plan.** The phone search had time to finish here. On a phone it is set to stop after five seconds, and nobody has timed it on a real phone yet.
+- **Cutting doesn't add lit spots.** Trees nobody cut have the most. Part of the rise in good light is shady wood that is gone.
+- **The tools weren't equal.** The app's solver can shorten a branch. The plain AI could only take whole ones off, and the simple rule shortens one only when nothing else fits. Some of the solver's lead may come from that.
+- All four pass marks held: ahead by at least 3 points, a lead that stays above zero across its whole margin of error, at least as many lit spots as the rule, and still ahead in the worst of the changed settings.
+
+Margins of error, types of tree and the trees where the app lost are in [`docs/RESULT.md`](docs/RESULT.md).
 
 ## Where to look
 
@@ -99,41 +175,9 @@ The second line needs Python 3 and nothing else. The last one opens the app in a
 
 Please don't use the 240 test trees to tune anything. The 80 practice trees are for that.
 
-## What one real tester changed
+## What it uses
 
-The app has a page for testers at `/test`, with ten trees in a row. Jeff Johnson did all ten on a phone. Because of that:
-
-- The app saves your place, so you can close it and carry on later.
-- Branches are easier to tap, and two buttons fix a wrong pick.
-- The tree is bigger, and the zoom keeps its place.
-- The goal is on the tree screen.
-
-As of Monday Dec 28: one person outside my home has tried it. Jeff Johnson finished all ten practice trees on a phone and cut a branch without being told how. Fifteen more fruit tree and gardening groups and growers were asked that morning; none had answered when this was written. Three of five people cutting a branch unaided was the bar set before the build, so that check is not measured yet. It is also not known if practice here makes anyone better at pruning.
-
-## Where the tree is wrong
-
-- The tree was checked against 7 pruning rules from university guides. 6 match, 2 of them only because the code does it directly. The miss: branches near the trunk should grow harder than branches far out, and in this tree they don't.
-- 12 facts about the whole tree, like its height, were held against published ranges. 5 were outside.
-- There is no weather, disease, water or soil, and only one kind of tree.
-- Many growth numbers are guesses. The 14 main ones were moved up and down by a quarter, one at a time, with the cuts kept the same. The app stayed ahead of the rule each time, by 4.4 points at least. That was not done for the amount of leaf, the weakest spot, or for the other guesses, like how far a leaf reaches. For those, only simple ways to prune were checked, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
-
-[`docs/MODEL.md`](docs/MODEL.md) has the full list.
-
-## Who did this before
-
-- [EduAPPLE](https://gemma.feri.um.si/eduapple/) is a free download that teaches apple pruning.
-- [Strnad and others, 2020](https://cs.purdue.edu/homes/bbenes/papers/Strnad20ESA.pdf) search for good cuts on a virtual tree.
-- The way the tree grows comes from [Palubicki and others, 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf). Only the paper was used, not anyone's code.
-
-I wanted one that opens from a link on a phone and shows how it did on trees it had never seen.
-
-## Tools
-
-AI use, stated plainly: Claude, Anthropic's AI, planned, wrote, tested and reviewed this app, including the tests, the test plan and this page. My part: I chose to enter, made the decisions the AI brought to me (for example what could be made public and what money could be spent), and approved the look. Recording the video in my own voice is my part too.
-
-There is no AI in the app. All the growing and searching happens on your own device. Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its answers are saved with the results.
-
-TypeScript, three.js, Vite and Web Workers for the app. Python for the judge. Vitest and Playwright for the tests.
+TypeScript, three.js, Vite and Web Workers for the app, Python for the light judge, Vitest and Playwright for tests.
 
 ## Sources and licence
 
