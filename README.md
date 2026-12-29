@@ -74,7 +74,15 @@ Four things changed because of that:
 - The tree is bigger, and when you zoom in a small whole tree stays in the corner.
 - The goal stays on the tree screen.
 
-Jeff is the only outside person so far. On Monday Dec 28, Jeff did all ten trees again on the new version. Good light averaged 57.6%, and it beat leaving the tree alone on 3 of the 10. Jeff also caught something wrong: "Shorten" often cut in the middle of a branch, not just above a side branch or bud, where a real pruner would. That is fixed for the cuts you make. More growers were asked that day and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
+Jeff is the only outside person so far. On Monday Dec 28, Jeff did all ten trees again on the new version. Good light averaged 57.6%, and it beat leaving the tree alone on 3 of the 10.
+
+> "I still didn't do well. But the app is fascinating. I can see it being valuable in training arborist."
+
+Jeff also caught something wrong: "Shorten" often cut in the middle of a branch, not just above a side branch or bud, where a real pruner would.
+
+> "Does your app take some other authority into consideration in assigning the shorten location?"
+
+That is fixed for the cuts you make. More growers were asked that day and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
 
 ## How it works
 
