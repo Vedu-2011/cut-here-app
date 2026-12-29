@@ -1,4 +1,4 @@
-import type { Tree, TreeNode } from "../contract.ts";
+import type { Cut, Tree, TreeNode } from "../contract.ts";
 import { liveLength } from "../contract.ts";
 
 /** Plain questions about a tree. No drawing in here. A "branch" is named by its first piece. */
@@ -61,18 +61,39 @@ export function chain(tree: Tree, first: number | null): number[] {
 }
 
 /**
- * Where "Shorten it" cuts. It is the piece that was tapped, moved in from the two ends so that a real stub stays and a
- * real piece comes off. The trunk keeps at least its lower half. null = too short to shorten.
+ * Would a real pruner shorten a branch to the end of this piece? Yes when it is alive, something alive grows beyond it, and either
+ * a live side branch grows from the same branch one piece further down, or it grew last season and its own bud is alive.
+ * Not a side branch at the very end of this piece: a heading cut takes everything beyond the piece, that side branch too. So a
+ * short stub of one piece stays above the side branch. It doesn't check that the side branch is big enough.
+ * Penn State: https://extension.psu.edu/making-the-cut-it-matters-when-pruning-trees
+ */
+export function goodSpot(tree: Tree, node: number): boolean {
+  const { byId, kids } = mapOf(tree);
+  const n = byId.get(node);
+  if (!n?.alive || !kids.get(node)?.some((k) => k.alive)) return false;
+  if (n.yearMade === tree.year && (n.bud === "active" || n.bud === "dormant")) return true;
+  return n.axis === "main" && n.parent !== null && kids.get(n.parent)!.some((k) => k.alive && k.axis === "side");
+}
+
+/** A cut that shortens a branch where a real pruner wouldn't. Only a plan or a save from before the rule can hold one. */
+export const badSpot = (tree: Tree, { node, kind }: Cut): boolean => kind === "head" && !goodSpot(tree, node);
+
+/**
+ * Where "Shorten it" cuts: the good spot nearest to the piece that was tapped, and the one further out when two are as near. It stays
+ * away from the two ends, so that a real piece stays and a real piece comes off. The trunk keeps at least its lower half.
+ * null = too short, or no good spot in that part.
  */
 export function shortenPoint(tree: Tree, first: number | null, tapped: number): number | null {
   const line = chain(tree, first);
-  const { kids } = mapOf(tree);
   const from = Math.max(first === null ? 1 : 0, Math.ceil(line.length * (first === null ? 0.5 : 0.25)) - 1);
   const to = Math.min(line.length - 2, Math.floor(line.length * 0.8) - 1);
-  if (to < from) return null;
-  const at = line.indexOf(tapped);
-  const spot = line[Math.min(to, Math.max(from, at < 0 ? Math.floor(line.length / 2) : at))]!;
-  return kids.has(spot) ? spot : null;
+  const on = line.indexOf(tapped);
+  const at = on < 0 ? Math.floor(line.length / 2) : on;
+  let best: number | null = null;
+  for (let i = from; i <= to; i++) {
+    if (goodSpot(tree, line[i]!) && (best === null || Math.abs(i - at) <= Math.abs(best - at))) best = i;
+  }
+  return best === null ? null : line[best]!;
 }
 
 /** Share of the tree's live wood in these pieces, 0 to 1. */

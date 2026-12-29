@@ -4,7 +4,7 @@ import type { Asked } from "../solver/client.ts";
 import type { Answer, PlannedCut } from "../solver/index.ts";
 // The same file client.ts starts. Fetched once with the page, so asking later needs no network.
 import workerFile from "../solver/worker.ts?worker&url";
-import { mapOf, nameOf } from "./branches.ts";
+import { badSpot, mapOf, nameOf } from "./branches.ts";
 import { engine } from "./engine-port.ts";
 import { lostTo, makeCuts, nextSummer, startOfWinter } from "./game.ts";
 import type { Moment, Score } from "./game.ts";
@@ -19,6 +19,10 @@ import { TOO_MUCH, amount, percent } from "./story.ts";
 /** A phone gets the quick search and five seconds. */
 const PHONE_MS = 5000;
 const FALL_MS = 850;
+
+/** The solver may shorten a branch where a real pruner wouldn't. It was tested that way, so its plans stay, and these words say so. */
+const NOT_HERE = "On a real tree, cut just above a side branch or bud, not here.";
+const SOME_NOT_HERE = "Some of these cuts aren't at a side branch or bud, as they should be on a real tree.";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const button = (id: string) => $<HTMLButtonElement>(id);
@@ -165,7 +169,7 @@ export function goodAnswer(host: Host) {
   function planWords() {
     const { cuts, removed, finished } = answer;
     const early = finished ? "" : stopped ? " You stopped it early, so there may be a better one." : " The search was kept short, so there may be a better one.";
-    return `${cuts.length} cut${cuts.length === 1 ? " takes" : "s take"} off ${amount(removed)} of the tree. ${host.scene ? "Tap a number" : "Press Next cut"} to see why.${early}`;
+    return `${cuts.length} cut${cuts.length === 1 ? " takes" : "s take"} off ${amount(removed)} of the tree. ${host.scene ? "Tap a number" : "Press Next cut"} to see why.${early}${cuts.some((c) => badSpot(bare.tree, c)) ? ` ${SOME_NOT_HERE}` : ""}`;
   }
 
   /** Which branch, and what to do with it. */
@@ -185,7 +189,7 @@ export function goodAnswer(host: Host) {
     if (i !== null) for (const part of document.querySelectorAll(`#marks .number.n${i}`)) part.classList.add("on");
     host.scene?.mark(all, i === null ? all : lost[i]!);
     line(i === null ? "One good way to cut it." : `Cut ${i + 1} of ${answer.cuts.length}`);
-    host.say(i === null ? planWords() : `${name(answer.cuts[i]!)} ${answer.cuts[i]!.reason}`);
+    host.say(i === null ? planWords() : `${name(answer.cuts[i]!)} ${answer.cuts[i]!.reason}${badSpot(bare.tree, answer.cuts[i]!) ? `\n${NOT_HERE}` : ""}`);
     $("panel").scrollTop = 0;
   }
 

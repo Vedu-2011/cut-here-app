@@ -200,7 +200,7 @@ for (const { width, height, touch } of SIZES) {
       await plan(page);
       console.log(`${width}: answer ${Date.now() - at} ms after Stop`);
       expect(page.workers()).toHaveLength(0);
-      await expect(page.locator("#say")).toContainText(/You stopped it early|Tap a number to see why\.$/);
+      await expect(page.locator("#say")).toContainText(/You stopped it early|Tap a number to see why\.( Some of these cuts aren't at a side branch or bud, as they should be on a real tree\.)?$/);
       expect(await page.locator("#marks .tag.number").count()).toBeGreaterThan(0);
       await settle(page);
       await page.locator("#good-leave").click();

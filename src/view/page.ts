@@ -28,7 +28,7 @@ const button = (id: string) => $<HTMLButtonElement>(id);
 interface Picked {
   /** First piece of the branch, or null for the trunk. */
   first: number | null;
-  /** The piece that stays as the new end when it is shortened, or null when it is too short for that. */
+  /** The piece that stays as the new end when it is shortened, or null when there is no good spot for that. */
   end: number | null;
   whole: Set<number>;
   beyond: Set<number>;
@@ -40,6 +40,8 @@ interface Pin { at: Vec3; element: HTMLElement; tag: HTMLElement; along: Vec3 | 
 const WELCOME = "Let light into more of the tree, and keep as many lit spots as you can.";
 const NO_PICTURE = "Your browser can't draw the tree (WebGL is off). You can still pick a branch from the branch list.";
 const NOT_A_SCAN = "This is a practice tree shaped like yours, not a scan of your tree.";
+/** Why "Shorten" is off. It fits both reasons, so nobody has to know which one it is. */
+const NO_SPOT = "too short, or no side branch or young bud to cut back to";
 const LIGHT_SOON = "Warm colors get more sun. The score waits for next summer.";
 const LIGHT_NOW = "Warm colors get more sun. This is the light with the leaves out right now. The score waits for next summer.";
 
@@ -449,15 +451,15 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       showPicked(name, picked);
       return;
     }
-    say(first === null ? "The trunk. You can shorten it, but not take it all."
+    say(first === null ? (end === null ? `The trunk. You can't take it off, and Shorten is off: ${NO_SPOT}.` : "The trunk. You can shorten it, but not take it all.")
+      : end === null ? `${name}. ${scene ? "Cut it at the red line" : "Take the whole branch off"}. Shorten is off: ${NO_SPOT}.`
       : !scene ? `${name}. Take the whole branch off, or shorten it.`
-      : end === null ? `${name}. Cut it at the red line.`
       : `${name}. Cut it at the solid red line, or shorten it at the dashed one.`);
     const [remove, shorten, bigger] = [button("remove"), button("shorten"), button("bigger")];
     remove.disabled = first === null;
     remove.querySelector("small")!.textContent = first === null ? "Not the trunk" : size(first, woodShare(now.tree, picked.whole));
     shorten.disabled = end === null;
-    shorten.querySelector("small")!.textContent = end === null ? "Too short for that" : size(end, woodShare(now.tree, picked.beyond));
+    shorten.querySelector("small")!.textContent = end === null ? "No good spot" : size(end, woodShare(now.tree, picked.beyond));
     bigger.disabled = biggerThan(picked) === null;
     scene?.draw();
   }
@@ -471,9 +473,9 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
 
   /** The picked branch on /test: its name where everybody looks, and what each cut takes under its button. */
   function showPicked(name: string, { first, end, whole, beyond }: Picked) {
-    const does = first === null ? "The trunk can be shortened, but not taken off."
+    const does = first === null ? (end === null ? `The trunk can't be taken off. Shorten is off: ${NO_SPOT}.` : "The trunk can be shortened, but not taken off.")
+      : end === null ? `Shorten is off: ${NO_SPOT}.`
       : !scene ? "Remove takes the whole branch. Shorten takes its end."
-      : end === null ? "Remove takes it off at the red line."
       : "Remove cuts at the solid red line. Shorten cuts at the dashed one.";
     $("line").textContent = name;
     say(does, false);
@@ -485,7 +487,7 @@ export function openPage(scene: TreeScene | null, round: Round | null = null): P
       b.setAttribute("aria-label", `${words}, ${part ?? why}`);
     };
     fill("remove", "Remove the whole branch", first === null ? null : size(first, woodShare(now.tree, whole)), "not the trunk");
-    fill("shorten", "Shorten the branch", end === null ? null : size(end, woodShare(now.tree, beyond)), "too short");
+    fill("shorten", "Shorten the branch", end === null ? null : size(end, woodShare(now.tree, beyond)), "no spot");
     button("bigger").disabled = biggerThan({ first, end, whole, beyond }) === null;
     follow(first);
     scene?.draw();

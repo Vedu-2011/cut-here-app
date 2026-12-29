@@ -10,6 +10,8 @@ import type { Page } from "@playwright/test";
  * /privacy alone was saved again on Dec 28, 2026, when it said more exactly what /test keeps.
  * The line under the code, after a summer, was changed by hand the same day: it no longer speaks of an email.
  * Saved once more on Dec 28, 2026: building and testing are no longer told as "I", and /method says who made the app.
+ * And again that evening: the good answer says which of its cuts aren't at a side branch or bud, and /method lists that limit
+ * and the first tester's second try.
  *
  * To save the words of another build: WRITE_WORDS=1 AT=http://localhost:3411 npx playwright test e2e/same-words.spec.ts
  */

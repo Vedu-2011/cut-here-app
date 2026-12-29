@@ -74,7 +74,7 @@ Four things changed because of that:
 - The tree is bigger, and when you zoom in a small whole tree stays in the corner.
 - The goal stays on the tree screen.
 
-Jeff is the only outside person so far, and hasn't tried the new version yet. More growers were asked on Monday Dec 28 and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
+Jeff is the only outside person so far. On Monday Dec 28, Jeff did all ten trees again on the new version. Good light averaged 57.6%, and it beat leaving the tree alone on 3 of the 10. Jeff also caught something wrong: "Shorten" often cut in the middle of a branch, not just above a side branch or bud, where a real pruner would. That is fixed for the cuts you make. More growers were asked that day and none had answered when this was written. The bar set before the build was three of five people cutting a branch unaided, and that is not measured yet.
 
 ## How it works
 
@@ -96,6 +96,7 @@ Claude Opus 5.6 was also one of the rivals in the test, as the plain AI. Its ans
 
 - **The lead doesn't last.** After three summers with no more pruning, the app's trees end a little behind the simple rule and even random cuts: 54.0% in good light against 54.6% and 54.7%. And trees with no cuts keep the most lit spots, so part of the rise in good light is shady wood that is gone.
 - **The tree is not a perfect copy.** It misses one of the 7 pruning rules: branches near the trunk should grow more, and here they don't. Of 12 whole-tree facts that were checked, like height, 5 were outside published ranges. It may also have too many leaves for its size. So it's for practice, not advice for a real tree.
+- **The good answer can cut in the wrong spot.** A real pruner shortens a branch back to a side branch or, on a one-year-old twig, to a bud ([Penn State](https://extension.psu.edu/making-the-cut-it-matters-when-pruning-trees)). Your own Shorten does that now, but on older wood it leaves a stub of about 6 cm above the side branch, and it doesn't check that the side branch is big enough. The good answer was tested before this was found, so it is unchanged, and the app marks those cuts. In the test on 240 trees, 908 of its 1,859 shortening cuts were just above a side branch or bud.
 - **It isn't known yet if practice makes people better.** And don't expect your first cut to help: of 83 single cuts tried on five trees, only 9 helped.
 - **It leaves a lot out.** There is no weather, disease, water or soil, and only one kind of tree. Many growth numbers are guesses. The amount of leaf is the weakest spot, and it was not one of the 14 settings that were moved. For that and the other guesses, only simple ways to prune were checked, and two of those settings change their order: [`docs/CALIBRATION.md`](docs/CALIBRATION.md). [`docs/MODEL.md`](docs/MODEL.md) has the full list.
 
